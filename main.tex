@@ -1,0 +1,114 @@
+%%%% IJCAI-27 main track submission. Preamble taken from the official ijcai27.tex.
+%%%% Do not change margins, fonts or spacing: style violations are rejected without review.
+
+\documentclass{article}
+\pdfpagewidth=8.5in
+\pdfpageheight=11in
+
+\usepackage{ijcai27}
+
+\usepackage{times}
+\usepackage{soul}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage[small]{caption}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{booktabs}
+% algorithm and algorithmic are in the template but not in BasicTeX. Uncomment them
+% after `sudo tlmgr install algorithms` (Overleaf has them) when the paper needs one.
+% \usepackage{algorithm}
+% \usepackage{algorithmic}
+\usepackage[switch]{lineno}
+
+% Not in the template: colours for \pending
+\usepackage{xcolor}
+
+% Comment out this line in the camera-ready submission
+\linenumbers
+
+\urlstyle{same}
+
+% amsthm is loaded by the template; do not alter its styling
+\newtheorem{example}{Example}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+
+% PDF Info Is REQUIRED.
+% Please leave this \pdfinfo block untouched both for the submission and
+% Camera Ready Copy. Do not include Title and Author information in the pdfinfo section
+\pdfinfo{
+/TemplateVersion (IJCAI.2027.0)
+}
+
+\input{macros}
+
+% Working title
+\title{Steering Pseudo-Boolean Solvers Towards Pigeonhole Lemmas with Constraint Priorities}
+
+% Double-blind review: no names, affiliations or e-mails
+\author{
+    Anonymous Submission
+}
+
+% Camera-ready only (authors as in the PoS 2026 paper, to be confirmed):
+% \author{
+%     Wilber Bermeo \and Jordi Coll \and Mateu Villaret
+%     \affiliations
+%     University of Girona (UdG), Girona, Spain
+%     \emails
+%     TODO
+% }
+
+\begin{document}
+
+\maketitle
+
+\input{abstract}
+
+% Budget: 7 pages for everything up to the conclusions, figures and tables included.
+% References (and the optional ethical statement) go on at most 2 extra pages.
+
+\section{Introduction}\label{sec:intro}
+% (1 p) Cutting planes vs resolution on pigeonhole formulas; PB solvers still miss short
+% refutations in practice. Contribution: constraint priorities. Application: the MSPSP,
+% where MaxSAT dominates. Summary of results.
+
+\section{Preliminaries}\label{sec:prelim}
+% (1 p) PB constraints, cutting planes, and conflict analysis in RoundingSat.
+% Pigeonhole: short cutting-planes proofs vs exponential resolution proofs, and why
+% conflict-driven solvers still miss them.
+
+\section{Constraint Priorities}\label{sec:priorities}
+% (1.25 p) Marked constraints propagated to a fixpoint before any other (rs-prio-dl).
+% Priority of learned constraints (lift ratio).
+% Priority on literals (rs-prio-lit) as the variant that does not help.
+
+\section{Application: Exposing the Pigeonhole in the MSPSP}\label{sec:mspsp}
+% (1 p) Time-indexed encoding. I1-I3 count activities only (third-person citation of the
+% prior MSPSP paper). I4, I5 and I4 over skill subsets tie activities to resources.
+% With unary-time they form the pigeonhole to prioritise; one addition gives I2.
+
+\section{Experiments}\label{sec:experiments}
+% (2 p) Priorities vs stock RoundingSat.
+% Each implied constraint and their combinations.
+% Where MaxSAT/SAT stall and PB succeeds (not a raw head-to-head).
+
+\section{Related Work}\label{sec:related}
+% (0.5 p) PB solving and combinatorial benchmarks, solver heuristics, and the MSPSP.
+
+\section{Conclusions}\label{sec:conclusions}
+% (0.25 p)
+
+% Optional, unnumbered, may go on the reference pages
+% \section*{Ethical Statement}
+
+% No Acknowledgements or Contribution Statement in the anonymous submission
+
+\bibliographystyle{named}
+\bibliography{references}
+
+\end{document}

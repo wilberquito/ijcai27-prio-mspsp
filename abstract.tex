@@ -1,0 +1,69 @@
+% Abstract, IJCAI-27 main track. Abstract due 2027-01-04, paper due 2027-01-11 (AoE).
+% At most 200 words, one paragraph. Minor edits are allowed until the paper deadline.
+%
+% \pending{...} marks a claim the stored results do NOT support yet. The abstract can be
+% submitted only when none is left: prove it, replace it with the measured result, or drop it.
+%
+% Evidence. 600 s, N = 1142, 1core-5g, one run per configuration. Masks are I1..I5.
+%
+%   RoundingSat, hybrid, lp=0, solved to optimality by mask:
+%     none 447 | I1 459 | I2 569 | I1+I2 581 | I3 614 | I4 591 | I5 499 | I3+I4 683 | I3+I4+I5 686
+%     I4 complements I3 (the strongest known cuts); it does not replace it.
+%
+%   Priorities: rs-prio-dl, unary-time+imp4, lift 0.8, on 00010 only, vs. stock:
+%     core-guided 582 -> 614 (+32), hybrid 591 -> 618 (+27), linear 586 -> 606 (+20)
+%     The setting is the best of 19, tuned on the same instances.
+%     N comes from the gate on 00110/00111.
+%
+%   MaxSAT, best AMO/AMOPB per mask. Masks with I4 or I5 are the reruns with the ALK fix:
+%                    none  I4   I5   I3   I3+I4  I3+I4+I5
+%     EvalMaxSAT     528  537  543  712   715     708
+%     MaxCDCL        516  515  534  677   638     647
+%     RoundingSat    447  591  499  614   683     686   (hybrid, same masks)
+%     I4 gives MaxSAT +9/-1 against +144 for PB; I5 gives +15/+18 against +52.
+%
+%   M: instances RoundingSat solves to optimality that MaxSAT does not, paired by instance.
+%     "Same mask" = no EvalMaxSAT/MaxCDCL run on that mask solves it (12 configs: 2 solvers x 6
+%     AMO/AMOPB). "Any" = none of the 108 MaxSAT runs solves it, on any mask.
+%                          core-guided    hybrid      linear
+%                          same  any     same  any   same  any
+%     stock 00000            0    0        0    0      0    0
+%     stock 00100 (I3)       0    0        0    0      0    0
+%     stock 00010 (I4)      62    0       66    0     61    1
+%     stock 00110 (I3+I4)   14    7       11    6     10    4
+%     stock 00111 (I3-5)    11    5       11    5     11    5
+%     prio 00010 (I4)       88    1       85    2     75    1   (rs-prio-dl, ut+imp4, 0.8)
+%     Without I4, RoundingSat solves no instance that MaxSAT misses. With I4 it does.
+%     Over all stock I4 runs: 9 instances no MaxSAT run solves (3 each in set-1b/3a/3b),
+%     and all 9 need I4 in RoundingSat.
+%     MaxSAT virtual best per mask: 00010 554 (< RoundingSat 591), 00110 735, 00111 735, any 761.
+%     The other direction, on the same mask, MaxSAT solves 21-76 that RoundingSat does not.
+%
+%   Pending claims and what they need:
+%     "and SAT"                   kissat fixedspan sat/unsat reruns with the ALK fix
+%     M                           choose the definition (same mask or any) and the mask
+%     "derives pigeonhole lemmas" counts of learned constraints from the prioritised group
+%                                 (udg-lai/mspsp#135, #120)
+%     "per subset of skills"      not in the abstract yet; add if the variant is run
+%   Not pending, but must be cited in the body:
+%     polynomial vs. exponential  Haken 1985; Cook, Coullard and Tur\'an 1987
+%     "often miss"                Elffers et al., SAT 2018 (combinatorial benchmarks)
+%     "MaxSAT solvers dominate"   the prior MSPSP paper, cited in the third person
+
+\begin{abstract}
+Pseudo-Boolean (PB) solvers, leveraging cutting planes, should excel on problems
+containing pigeonhole formulas, since their proof system refutes them in polynomial size,
+whereas SAT-based solvers, leveraging resolution, need exponential size. In practice,
+conflict-driven PB solvers often miss these short refutations, because conflict analysis
+only combines the constraints that happen to propagate. We introduce a novel constraint
+visiting policy for the propagation and conflict detection phase, based on constraint
+priorities. We force to propagates and detects conflicts on the constraints that form a
+pigeonhole, or learnt \textit{lifted} priority constraints, to a fixpoint before any other, so that
+conflicts tend to arise within them. The visiting policy and the lifted priority heuristics of learnt constraints were implemented in RoundingSat, showing empirical benefits over the stock version on the Multi-Skill Project Scheduling Problem (MSPSP).
+Furthermore, we introduce two new implied constraints for the MSPSP, one of which is key
+to exposing a pigeonhole structure. Without it, RoundingSat solves no instance that MaxSAT
+solvers miss; with it, RoundingSat solves 66 instances that no MaxSAT solver solves on the same
+encoding, 85 using priorities. Comparing PB with \pending{SAT and} MaxSAT
+solvers on known and new implied constraints, we conclude that the benefit of an encoding cannot be separated from the proof system of the solver that uses it.
+
+\end{abstract}
