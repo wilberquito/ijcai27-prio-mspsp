@@ -103,6 +103,25 @@
 \section{Conclusions}\label{sec:conclusions}
 % (0.25 p)
 
+% About 165 words: trim it if the 7 pages run out. Every sentence below is either how the
+% solver works or a direction; none is a measured result, so none needs \pending.
+\paragraph{Limitations and future work.}
+Our priority heuristics are deliberately simple. The pigeonhole constraints get
+high priority from the encoding, and a learned constraint is lifted once, when
+it is learned, if enough of the constraints in its conflict analysis have high
+priority; its priority never changes afterwards. Deletion ignores priorities:
+RoundingSat periodically removes about half of its learned constraints, ranked
+by LBD and activity. Yet the two interact. Since lifted constraints are visited
+first, they are more often the reason or the conflict, which bumps their
+activity and refreshes their LBD, so they may survive because of their priority
+rather than their usefulness. Lifting also reinforces itself, as the lift ratio
+counts high-priority reasons, and deletion is its only counterweight. We have
+not measured how long lifted constraints survive, nor how the prioritised part
+of the formula evolves over the conflicts. Deletion policies aware of
+priorities, for instance demoting an unused lifted constraint instead of
+deleting it, and lifting criteria that let a priority change over time, may
+improve on these results.
+
 % Optional, unnumbered, may go on the reference pages
 % \section*{Ethical Statement}
 
