@@ -51,25 +51,20 @@
 %     "MaxSAT solvers dominate"   the prior MSPSP paper, cited in the third person
 
 \begin{abstract}
-Pseudo-Boolean (PB) solvers, leveraging cutting planes, should excel on
+Conflict Driven pseudo-Boolean (PB) solvers, leveraging cutting planes, should excel on
     problems containing pigeonhole formulas, since their proof system refutes
     them in polynomial size, whereas SAT-based solvers, leveraging resolution,
     need exponential size. In practice, conflict-driven PB solvers often miss
     these short refutations, because conflict analysis only combines the
-    constraints that happen to propagate. We introduce a novel constraint
-    visiting policy for the propagation and conflict detection phase, based on
-    constraint priorities. We force to propagates and detects conflicts on the
-    constraints that form a pigeonhole, or learnt \textit{lifted} priority
-    constraints, to a fixpoint before any other, so that conflicts tend to
-    arise within them. The visiting policy and the lifted priority heuristics
-    of learnt constraints were implemented in RoundingSat, showing empirical
-    benefits over the stock version on the Multi-Skill Project Scheduling
+    constraints that happen to propagate. In order to exploit the cutting planes proof system
+    we introduce a priority constraint propagation and conflict detection for PB solvers.\pending{Priority Propagation (PriPro)}. The priority constraint propagation 
+    and lifted priority heuristics of learnt constraints were implemented in RoundingSat,
+    showing empirical benefits over the stock version on the Multi-Skill Project Scheduling
     Problem (MSPSP). Furthermore, we introduce two new implied constraints for
-    the MSPSP, one of which is key to exposing a pigeonhole structure. Without
+    the MSPSP, one of which is key for exposing a pigeonhole structure. Without
     it, RoundingSat solves no instance that MaxSAT solvers miss; with it,
-    RoundingSat solves 66 instances that no MaxSAT solver solves on the same
-    encoding, 85 using priorities. Comparing PB with \pending{SAT and} MaxSAT
-    solvers on known and new implied constraints, we conclude that the benefit
-    of an encoding cannot be separated from the proof system of the solver that
-    uses it.
+    RoundingSat solves 66 instances that no MaxSAT solver does on the same
+    encoding. Exposing a pigeonhole structure over the priority constraint propagation made the gap wider, RoundingSat solved 85 instances that no MaxSAT solver could.
+    
+    
 \end{abstract}
