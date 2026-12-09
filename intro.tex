@@ -1,12 +1,71 @@
-PB solvers inspired by state of the art SAT solvers, incur in a similar problem, they spent a large portion of it's runtime on propagation and conflict detection phase. For facing this problem, PB solver also incorporate the \emph{Watched Literal Scheme}, a generalization of the \emph{Two Watched Literal Scheme} used in SAT. Although the generalization is not trivial because PB not only support clauses, but also, cardinality constraints, pseudo Boolean constraints and each kind of constraints has its specif manner of keeping the invariant that the constraint is not violated or can propagate. In this paper we adapt the unit propagation using the Watched Scheme for  propagating and detecting conflicts on constraints that are part of pigeon structure. On the last decision level, we exhastively propagate over constraints that are considered high priority constraints and lifted high priority constraints, only propagating other constraints when no high priority constraints appear.
+Conflict-driven pseudo-Boolean (PB) solvers such as RoundingSat
+\cite{ElffersN18} learn by applying cutting-planes rules in conflict analysis,
+so they search in a proof system that is exponentially stronger than the
+resolution underlying CDCL SAT and MaxSAT solvers. The pigeonhole principle is
+the classic separation: every resolution refutation of the pigeonhole formulas
+has exponential size \cite{Haken85}, whereas cutting planes refutes them in
+polynomial size \cite{CookCT87}. In practice the advantage rarely shows.
+Conflict analysis only combines the conflicting constraint with the reasons of
+the literals it resolves on, that is, with the constraints that happened to
+propagate, and PB solvers often fail to find short cutting-planes refutations
+even on combinatorial formulas known to have them \cite{ElffersGNV18}. Having
+the right constraints in the formula is therefore not enough: they must also be
+the ones that propagate and conflict.
 
-Our main contributions are as follows: 
+SAT solvers have changed the order of propagation on purpose before. Binary
+clauses are commonly propagated before longer ones; Core First Unit Propagation
+moves the watches of clauses with low LBD to the front of each watch list
+\cite{Chen19}; and Priority Propagation (PriPro) partitions the watch lists in
+two and propagates the prioritised clauses of every pending literal to a
+fixpoint before visiting any other watch, prioritising recent resolvents and new
+learned clauses \cite{KaiserCM23}. Inspired by these variations, and by PriPro
+in particular, we bring prioritised propagation to PB solvers with a different
+aim. PriPro prioritises the clauses its heuristic deems useful, to make a SAT
+solver faster. We prioritise the constraints of the encoding that form a
+pigeonhole structure, so that conflict analysis combines them and the solver is
+steered towards the short cutting-planes derivation that resolution lacks.
 
+Moving from clauses to PB constraints is not only a matter of data structures.
+PB solvers generalise the two-watched-literal scheme to cardinality and general
+linear constraints \cite{Devriendt20}, and for general PB constraints RoundingSat
+keeps a slack: a counter that is decreased when a watched literal is falsified
+and restored on backtracking. A clause has no such state. With one propagation
+head per priority, the high-priority head runs ahead on the trail, so the same
+falsified literal may already be counted in the slack of high-priority
+constraints and not yet in that of low-priority ones. Keeping every slack
+consistent through conflicts and backtracking is the main change that priorities
+require in a PB solver.
+
+We apply priorities to the Multi-Skill Project Scheduling Problem (MSPSP).
+\citeauthor{BermeoCV26}~\shortcite{BermeoCV26} proposed time-indexed MaxSAT and
+PB encodings of the MSPSP, extended them with implied constraints from the
+literature that are naturally PB constraints, and found that MaxSAT solvers
+consistently outperform PB solvers on the problem, implied constraints included.
+In our previous work, we conjectured that PB solvers would benefit from an encoding that explicitly
+exposes the pigeonhole structure underlying the problem. This paper takes up
+that conjecture.
+
+Our main contributions are as follows:
 \begin{itemize}
-    \item We introduce a novel scheme to prioritise a part of the constraints database during propagation for PB. We use simple heuristic for dealing with the priority of learned constraints. Policies concist on listing none, lifting bsaed on the conflict type or a relation between the reasons and the number of visited constraints.
-    \item We introduce two new implied constraints one of which is usuful for introducing a more general pigeon structure
-    \item We steear RoundingSat toward shorter proof of unsatisfiability exploiting its proof system, as we force to propagate and detect conflict on constraints that generate the pigeon hole structure. The evaluation shows that PriPro is able to solve up to 11 more sat and up to 6 more unsat instances compared to the baseline solver CaDiCaL, despite the simplicity of the used prioritisation heuristics. PriPro consistently solves unsat instances significantly faster than the baseline solver.
-    \item We show how de modeling must be afected or related to the proof system under the formalsim you are using by means of a comparative performance with MaxSAT and UNSAT queries over a SAT solver and UNSAT queries using a PB solver.
-
+    \item Priority propagation for conflict-driven PB solvers, implemented in
+        RoundingSat. Constraints marked in the encoding and lifted high
+        priority constraints from conflict analysis, are propagated to a
+        fixpoint over the last decision level before any other constraint is
+        visited. This adapts PriPro \cite{KaiserCM23} from clauses to PB
+        constraints, with the slack recovered separately for each priority
+        (Section~\ref{sec:priorities}).
+    \item A simple policy for the priority of learned constraints: a learned
+    constraint gets high priority once, when it is learned, if enough of the
+    constraints in its conflict analysis have high priority, or it inherits the
+    priority of the conflicting constraint.
+    \item Two new implied constraints for the MSPSP. One of them, together with
+    the unary capacity of each resource over time, exposes a pigeonhole
+    structure in which units of skill demand are the pigeons and resources are
+    the holes (Section~\ref{sec:mspsp}).
+    \item A comparison with MaxSAT \pending{and SAT} solvers on the same
+    encodings, showing that which implied constraints pay off depends on the
+    proof system of the solver. The pigeonhole constraints help the PB solver
+    far more than the resolution-based ones, and with priorities the PB solver
+    solves instances that no MaxSAT solver solves on the same encoding
+    (Section~\ref{sec:experiments}).
 \end{itemize}
-

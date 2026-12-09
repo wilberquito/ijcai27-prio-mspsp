@@ -1,0 +1,145 @@
+% Sec. 3 body, \input from main.tex. How priorities work in RoundingSat (rs-prio-dl).
+% No measured results here: those go to Sec. 5.
+
+\subsection{Why a Pseudo-Boolean Solver}\label{sec:why-pb}
+
+A CDCL solver learns clauses by resolution, so its refutations are never
+shorter than the shortest resolution refutation, which is exponential for
+pigeonhole formulas \cite{Haken85}. RoundingSat learns by cutting planes: in
+conflict analysis it adds to the conflicting constraint the reason of each
+literal it resolves on, weakened and divided so that the literal cancels
+\cite{ElffersN18}. Cutting planes refutes pigeonhole formulas in polynomial size
+\cite{CookCT87}, but only if the right constraints are added together, and
+conflict analysis adds just the reasons it meets on the trail. The proof below
+gives the derivation for the pigeonhole structure of our encoding.
+
+% TODO(authors): proposition + polynomial-size cutting-planes refutation of the
+% pigeonhole structure (unary-time + I4, Sec.~\ref{sec:mspsp}). Written by the authors.
+\pending{Proposition and proof by the authors}
+
+Priorities add no rule to the solver. They change which constraints propagate
+and are found conflicting first, so that the constraints of this derivation are
+the conflicts and reasons that conflict analysis combines.
+
+\subsection{Priority Propagation}\label{sec:prio-prop}
+
+\begin{algorithm}[t]
+\caption{Priority propagation with two priorities}
+\label{alg:prio}
+\begin{algorithmic}[1]
+\REQUIRE trail $\tau$, heads $q_H = q_L$
+\WHILE{$q_L < |\tau|$}
+    \WHILE{$q_H < |\tau|$}
+        \STATE $\ell \gets \tau[q_H]$; $q_H \gets q_H + 1$
+        \STATE visit high-priority watches of $\overline{\ell}$; stop on conflict
+    \ENDWHILE
+    \STATE $n \gets |\tau|$
+    \WHILE{$q_L < |\tau|$ \AND $|\tau| = n$}
+        \STATE $\ell \gets \tau[q_L]$; $q_L \gets q_L + 1$
+        \STATE visit low-priority watches of $\overline{\ell}$; stop on conflict
+    \ENDWHILE
+\ENDWHILE
+\RETURN no conflict
+\end{algorithmic}
+\end{algorithm}
+
+Each literal has one watch list per priority, a constraint is watched only in
+the lists of its own priority, and the solver keeps one propagation head per
+priority on the trail: $q_H$ and $q_L$ for two priorities. Algorithm~\ref{alg:prio}
+first visits the high-priority watches of every pending literal, until no
+high-priority constraint propagates. Only then does it visit the low-priority
+watches of the next literal, and it goes back to the high-priority fixpoint as
+soon as that literal propagates something. When propagation starts all heads
+are equal, since the previous call reached a fixpoint or a backjump reset them,
+so the pending literals are the decision and the propagations of the last
+decision level. The high-priority constraints are thus propagated to a fixpoint
+over the whole last decision level before any low-priority constraint is
+visited.
+
+Algorithm~\ref{alg:prio} carries the propagation scheme of PriPro
+\cite{KaiserCM23} over from clauses to PB constraints. It returns to the
+high-priority list only when the low-priority one has propagated a literal,
+since otherwise the high-priority list has nothing new to visit.
+
+We also implemented a second, simpler variant that prioritises per literal. It
+keeps a single head and visits, for each literal in trail order, first its
+high-priority watches and then its low-priority ones. A
+high-priority constraint that becomes unit through a later literal still waits
+behind the low-priority watches of every literal before it, so the
+high-priority constraints never reach a fixpoint of their own. Its slack
+recovery is simpler too, since one head covers both lists: on a conflict in the
+low-priority list, the high-priority watches of the same literal, all already
+visited, are restored as well. We call the two variants \emph{priority by
+decision level} (Algorithm~\ref{alg:prio}) and \emph{priority by literal}.
+In Section~\ref{sec:experiments} we show that priority by literal gains much
+less than the alternative.
+
+% Evidence (PBO, 600 s, 1core-5g, lp=0, implied 00010, unary-time+imp4, best lift
+% setting, vs. stock RoundingSat 00010): by literal (rs-prio-lit) core-guided +9,
+% hybrid +7, linear -15 at worst; by decision level (rs-prio-dl) core-guided +32,
+% hybrid +27. mspsp data/analysis/smtapi/lsi/pbo/600s/1core-5g/rs-prio-{lit,dl}.
+
+For clarity, we present both variants with two priorities, which is also what
+our experiments use, but the implementation generalises them to $k > 2$
+priority levels. In priority by decision level, a level is visited only when
+all higher levels are at a fixpoint, and propagation returns to the highest
+level as soon as a lower one propagates a literal. In priority by literal, the
+lists of each literal are visited from the highest level to the lowest.
+% k is a compile-time constant (N_PRIORITIES in Priority.hpp); the constraint
+% header stores the priority in 2 bits, so k <= 4 without widening it.
+
+\subsection{Recovering the Slack}\label{sec:slack}
+
+RoundingSat propagates clauses and cardinality constraints with watched
+literals, as in SAT. For a general PB constraint $C$ of the form
+$\sum_i a_i \ell_i \ge d$ it uses counting or watched propagation
+\cite{Devriendt20}, which keep a slack
+\[
+  \sigma(C) = \sum_{i \,:\, \ell_i \text{ not falsified}} a_i \; - \; d
+\]
+over all the literals of $C$, or over its watched literals only. Visiting the
+watch of a falsified literal $\ell_i$ subtracts $a_i$ from the slack; $C$ is
+conflicting when $\sigma(C) < 0$, and it propagates every unassigned literal
+$\ell_j$ with $a_j > \sigma(C)$. When $\ell_i$ is unassigned again, $a_i$ must be
+added back. With a single head $q$, the solver relies on an invariant: a
+falsified literal is subtracted from the slack if and only if its position on
+the trail is below $q$. Backtracking restores the watches of a literal exactly
+when it removes a literal that $q$ has passed.
+
+With priorities, the invariant holds for each constraint against the head of
+its own list. Since $q_H$ runs ahead of $q_L$, a literal between the two heads
+has already been subtracted from the slack of the high-priority constraints
+that watch it, but not yet from that of the low-priority ones. We recover the
+slack at two points:
+\begin{itemize}
+    \item \emph{Backtracking.} Removing the last literal of the trail restores
+    its watches in the list of a priority, and steps back the head of that
+    priority, only if that head has passed the literal.
+    \item \emph{Conflict.} Propagation stops in the middle of one watch list.
+    Only the watches of that list already visited for the current literal are
+    restored, and only its head steps back. The other head stays where it is,
+    and backtracking restores the rest.
+\end{itemize}
+The heads differ only within the last decision level, and conflict analysis
+backjumps below it, so both heads are equal again when the next propagation
+starts. New constraints, learned or from the input, are attached only while the
+heads are equal, so their initial slack is computed as in RoundingSat. PriPro
+needs none of this: a clause watch keeps no counter, so moving
+or revisiting it requires no undo. One consequence is that a PB constraint can
+move to another priority without recomputing its slack only while the heads are
+equal, for instance right after a fixpoint. That is where PriPro-style upgrades
+and downgrades of priorities would have to take place.
+
+\subsection{Priority of Learned Constraints}\label{sec:prio-learned}
+
+The constraints of the input get their priority from the encoding: a comment
+line in the OPB file sets the priority of the constraints that follow it, and
+unmarked constraints have low priority. A learned constraint gets its priority
+once, when it is learned. With the \emph{lift} policy it gets high priority if
+at least a fraction $r$, the lift ratio, of the constraints used in its conflict
+analysis (the conflicting constraint and the reasons) have high priority, and
+low priority otherwise. With the \emph{inherit} policy it takes the priority of
+the conflicting constraint. In both cases its priority never changes afterwards.
+PriPro, in contrast, prioritises every new learned clause, upgrades resolvents
+of LBD at most 6 when they take part in a conflict, and downgrades all
+prioritised clauses at once at fixed events.
