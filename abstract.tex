@@ -47,25 +47,32 @@
 %     "per subset of skills"      not in the abstract yet; add if the variant is run
 %   Not pending, but must be cited in the body:
 %     polynomial vs. exponential  Haken 1985; Cook, Coullard and Tur\'an 1987
-%     "often miss"                Elffers et al., SAT 2018 (combinatorial benchmarks)
-%     "MaxSAT solvers dominate"   the prior MSPSP paper, cited in the third person
+%     "may never derive"          Vinyals et al., SAT 2018 (solver rules are not implicationally
+%                                 complete; on CNF they are resolution)
+%     "only combines ... propagate" Elffers et al., SAT 2018 (combinatorial benchmarks)
+%     "MaxSAT solvers beat PB"    the prior MSPSP paper, cited in the third person
+%   Weakly supported, check before submission:
+%     "help them about as much"   MaxSAT data covers I3 only: EvalMaxSAT +184, MaxCDCL +161,
+%                                 RoundingSat +167 (none -> I3). No MaxSAT runs for I1, I2.
+%     "66" and "85"               hybrid, same mask (00010). 85 uses the best of 19 priority
+%                                 settings, tuned on the same instances: say so in Sec. 5.
 
 \begin{abstract}
-Conflict Driven pseudo-Boolean (PB) solvers, leveraging cutting planes, should
-    excel on problems containing pigeonhole formulas, since their proof system
-    refutes them in polynomial size, whereas SAT-based solvers, leveraging
-    resolution, need exponential size. In practice, conflict-driven PB solvers
-    often miss these short refutations, because conflict analysis only combines
-    the constraints that happen to propagate. In order to exploit the cutting
-    planes proof system we introduce a priority constraint propagation and
-    conflict detection for PB solvers.\pending{Priority Propagation (PriPro)}.
-    The priority constraint propagation and lifted priority heuristics of
-    learnt constraints were implemented in RoundingSat, showing empirical
-    benefits over the stock version on the Multi-Skill Project Scheduling
-    Problem (MSPSP). Furthermore, we introduce two new implied constraints for
-    the MSPSP, one of which is key for exposing a pigeonhole structure. Without
-    it, RoundingSat solves no instance that MaxSAT solvers miss; with it,
-    RoundingSat solves 66 instances that no MaxSAT solver does on the same
-    encoding. Exposing a pigeonhole structure on top of the the priority propagation policy made the gap wider, RoundingSat solved 85 instances that no
-    MaxSAT solver could.
+Cutting planes refutes pigeonhole formulas in polynomial size, whereas
+resolution needs exponential size, so conflict-driven pseudo-Boolean (PB)
+solvers should outperform resolution-based ones wherever a pigeonhole appears.
+In practice two things stand in the way: the solver may never derive a
+pigeonhole that the encoding does not state, and conflict analysis only
+combines the constraints that happen to propagate. We address both on the
+Multi-Skill Project Scheduling Problem (MSPSP). Its model and its known implied
+constraints are natural PB constraints, yet MaxSAT solvers beat PB solvers on
+it, and those implied constraints help them about as much. We introduce two new
+implied constraints, one of which is key for 
+introducing a generalised pigeonhole structure. It helps
+PB solving far more than MaxSAT: on the same encoding, RoundingSat solves 66
+instances that no MaxSAT solver does, against none without it. We then bring
+priority propagation to PB solvers, so that the pigeonhole constraints, and the
+learned constraints derived mostly from them, are the first to propagate and
+conflict. Implemented in RoundingSat, priorities widen the gap to 85 instances.
+Which implied constraints pay off thus depends on the proof system of the solver.
 \end{abstract}

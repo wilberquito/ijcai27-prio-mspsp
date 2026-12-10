@@ -51,7 +51,11 @@ pdfinfo main.pdf | grep -i author
 
 ## Story
 
-The main contribution is constraint priorities in a PB solver (RoundingSat), and how they let cutting planes attack pigeonhole lemmas. The MSPSP is the application. Implied constraints I4 and I5, and I4 over skill subsets, expose the pigeonhole that priorities target. They are compared with the known I1–I3.
+Expose, then steer. Cutting planes beats resolution on pigeonhole formulas, but a PB solver gets that advantage only if (1) the encoding states the pigeonhole explicitly, since the solver may never derive it on its own (Vinyals et al., SAT 2018), and (2) those constraints are the ones that propagate and conflict, since conflict analysis only combines those.
+
+- **Expose (modelling).** On the MSPSP, the model and the known implied constraints I1–I3 are natural PB constraints, yet MaxSAT wins, and I3 helps MaxSAT about as much as RoundingSat. The new I4 is a generalised pigeonhole (units of skill demand are pigeons, resources are holes). It helps RoundingSat far more than MaxSAT. This step alone is already a win. I5, and I4 over skill subsets, are compared alongside it.
+- **Steer (solving).** Constraint priorities in RoundingSat propagate the pigeonhole constraints, and learned constraints lifted from them, first. This widens the gap.
+- **Takeaway.** Being a PB constraint is not enough. Which implied constraints pay off depends on the proof system of the solver.
 
 The comparison with MaxSAT/SAT shows where resolution-based solvers stall and PB succeeds. It is not a raw head-to-head.
 
