@@ -1,25 +1,41 @@
 % Sec. 3 body, \input from main.tex. How priorities work in RoundingSat (rs-prio-dl).
 % No measured results here: those go to Sec. 5.
 
-\subsection{Why a Pseudo-Boolean Solver}\label{sec:why-pb}
+A Conflict-Driven Clause Learning (CDCL) solver learns clauses by resolution, so none of its refutations is
+shorter than the shortest resolution refutation, which for pigeonhole formulas
+has exponential size \cite{Haken85}. A conflict-driven PB solver like
+RoundingSat instead learns by cutting planes: in conflict analysis it adds to
+the conflicting constraint the reason of each literal it resolves on, weakened
+and divided so that the literal cancels \cite{ElffersN18}. Cutting planes
+refutes pigeonhole formulas in polynomial size \cite{CookCT87}, but only if the
+right constraints are added together, and conflict analysis adds only the
+reasons it meets on the trail. Whether a PB solver finds the short refutation
+therefore depends on which constraints propagate and conflict.
 
-A CDCL solver learns clauses by resolution, so its refutations are never
-shorter than the shortest resolution refutation, which is exponential for
-pigeonhole formulas \cite{Haken85}. RoundingSat learns by cutting planes: in
-conflict analysis it adds to the conflicting constraint the reason of each
-literal it resolves on, weakened and divided so that the literal cancels
-\cite{ElffersN18}. Cutting planes refutes pigeonhole formulas in polynomial size
-\cite{CookCT87}, but only if the right constraints are added together, and
-conflict analysis adds just the reasons it meets on the trail. The proof below
-gives the derivation for the pigeonhole structure of our encoding.
+In a conflict-driven solver, which constraints propagate and which violated
+constraint is found first depend on the order in which the solver visits the
+constraints, typically using a \emph{watched-literal scheme}~\cite{MoskewiczMZZM01}. Propagation processes the
+literals on the trail one by one and visits the constraints that watch each of
+them. When several constraints could propagate the same literal, the first one
+visited becomes its reason, and when several are falsified, the first one
+visited is the conflict from which conflict analysis starts. Without a
+conflict, the order does not change which literals are propagated, only their
+reasons. \emph{Priority propagation}~\cite{KaiserCM23} makes this order a
+choice for CDCL SAT solvers: every clause has a priority, and the solver propagates the
+high-priority clauses to a fixpoint before it visits any low-priority one,
+returning to them as soon as a low-priority clause propagates a literal.
 
-% TODO(authors): proposition + polynomial-size cutting-planes refutation of the
-% pigeonhole structure (unary-time + I4, Sec.~\ref{sec:mspsp}). Written by the authors.
-\pending{Proposition and proof by the authors}
-
-Priorities add no rule to the solver. They change which constraints propagate
-and are found conflicting first, so that the constraints of this derivation are
-the conflicts and reasons that conflict analysis combines.
+As a result, a solver with priorities may explore the search space differently
+from the stock solver: literals may be propagated in a different order and
+with different reasons, a different constraint may be found conflicting, and
+conflict analysis may therefore learn a different constraint, with a different
+asserting literal. We exploit the proof system of PB solvers using priority propagation
+generalised to PB constraints: when the modeller knows that a set of
+constraints forms a pigeonhole structure, giving those constraints high
+priority makes them the first to propagate and conflict, so that conflict
+analysis combines them. This steers the solver towards the short
+cutting-planes refutation that the proof system admits but that the default
+propagation order may miss.
 
 \subsection{Priority Propagation}\label{sec:prio-prop}
 
@@ -88,47 +104,65 @@ lists of each literal are visited from the highest level to the lowest.
 % k is a compile-time constant (N_PRIORITIES in Priority.hpp); the constraint
 % header stores the priority in 2 bits, so k <= 4 without widening it.
 
+
 \subsection{Recovering the Slack}\label{sec:slack}
 
 RoundingSat propagates clauses and cardinality constraints with watched
-literals, as in SAT. For a general PB constraint $C$ of the form
+literals, as in SAT. For a general PB constraint $C$ in \emph{normalized form}
 $\sum_i a_i \ell_i \ge d$ it uses counting or watched propagation
 \cite{Devriendt20}, which keep a slack
 \[
-  \sigma(C) = \sum_{i \,:\, \ell_i \text{ not falsified}} a_i \; - \; d
+  slack(C) = \sum_{i \,:\, \ell_i \text{ not falsified}} a_i \; - \; d
 \]
 over all the literals of $C$, or over its watched literals only. Visiting the
 watch of a falsified literal $\ell_i$ subtracts $a_i$ from the slack; $C$ is
-conflicting when $\sigma(C) < 0$, and it propagates every unassigned literal
-$\ell_j$ with $a_j > \sigma(C)$. When $\ell_i$ is unassigned again, $a_i$ must be
-added back. With a single head $q$, the solver relies on an invariant: a
-falsified literal is subtracted from the slack if and only if its position on
-the trail is below $q$. Backtracking restores the watches of a literal exactly
-when it removes a literal that $q$ has passed.
+conflicting when $slack(C) < 0$, and it propagates every unassigned literal
+$\ell_j$ with $a_j > slack(C)$. The slack is the only state that $C$ keeps, so
+every propagation and conflict of $C$ is decided from it.
 
-With priorities, the invariant holds for each constraint against the head of
-its own list. Since $q_H$ runs ahead of $q_L$, a literal between the two heads
-has already been subtracted from the slack of the high-priority constraints
-that watch it, but not yet from that of the low-priority ones. We recover the
-slack at two points:
+With a single head $q$, the slack is kept exact by an invariant: $a_i$ has
+been subtracted from $slack(C)$ if and only if $\ell_i$ was falsified at a
+position of the trail below $q$. Backjumping preserves it by adding back the
+coefficients of each removed literal that $q$ has passed.
+
+With priorities, a constraint is watched only in the lists of its own
+priority, so the invariant holds for each constraint against the head of its
+priority, $q_H$ or $q_L$. Since $q_H$ runs ahead of $q_L$, a literal between
+the two heads has already been subtracted from the slack of the high-priority
+constraints that watch it, but not yet from that of the low-priority ones.
+Suppose, for instance, that the last decision level has put
+$\ell_1, \dots, \ell_5$ on the trail, that $q_H$ has passed all five, that
+$q_L$ has passed $\ell_1$ and $\ell_2$ without propagating, and that a
+low-priority constraint conflicts while the watches of $\ell_3$ are visited.
+We recover the slack at two points:
 \begin{itemize}
-    \item \emph{Backtracking.} Removing the last literal of the trail restores
-    its watches in the list of a priority, and steps back the head of that
-    priority, only if that head has passed the literal.
     \item \emph{Conflict.} Propagation stops in the middle of one watch list.
     Only the watches of that list already visited for the current literal are
-    restored, and only its head steps back. The other head stays where it is,
-    and backtracking restores the rest.
+    restored, and only its head steps back; the other head stays where it is.
+    In the example, the visited low-priority watches of $\ell_3$ are restored
+    and $q_L$ steps back before $\ell_3$, while $q_H$ stays after $\ell_5$.
+    \item \emph{Backjumping.} Removing the last literal of the trail restores
+    its watches in the list of a priority, and steps back the head of that
+    priority, only if that head has passed the literal. In the example,
+    removing $\ell_5$, $\ell_4$ and $\ell_3$ restores their high-priority
+    watches only, and removing $\ell_2$ and $\ell_1$ restores the watches of
+    both lists.
 \end{itemize}
 The heads differ only within the last decision level, and conflict analysis
 backjumps below it, so both heads are equal again when the next propagation
-starts. New constraints, learned or from the input, are attached only while the
-heads are equal, so their initial slack is computed as in RoundingSat. PriPro
-needs none of this: a clause watch keeps no counter, so moving
-or revisiting it requires no undo. One consequence is that a PB constraint can
-move to another priority without recomputing its slack only while the heads are
-equal, for instance right after a fixpoint. That is where PriPro-style upgrades
-and downgrades of priorities would have to take place.
+starts, and every slack agrees with a single head. Without
+this recovery, a coefficient counted for a literal that the head of its
+priority has not passed, or not added back for one it has, would make a
+constraint propagate literals it does not imply or report a conflict it does
+not have, or miss ones it does. 
+
+PriPro \cite{KaiserCM23} needs no such recovery, because a clause watch keeps
+no counter. Visiting it either moves the watch to another literal that is not
+falsified, propagates the other watched literal, or reports a conflict, and
+every watch configuration remains valid when literals are unassigned. Two
+heads at different positions therefore leave no clause in an inconsistent
+state, and backjumping only has to reset the heads. 
+
 
 \subsection{Priority of Learned Constraints}\label{sec:prio-learned}
 
