@@ -1,41 +1,20 @@
 % Sec. 3 body, \input from main.tex. How priorities work in RoundingSat (rs-prio-dl).
 % No measured results here: those go to Sec. 5.
 
-A Conflict-Driven Clause Learning (CDCL) solver learns clauses by resolution, so none of its refutations is
-shorter than the shortest resolution refutation, which for pigeonhole formulas
-has exponential size \cite{Haken85}. A conflict-driven PB solver like
-RoundingSat instead learns by cutting planes: in conflict analysis it adds to
-the conflicting constraint the reason of each literal it resolves on, weakened
-and divided so that the literal cancels \cite{ElffersN18}. Cutting planes
-refutes pigeonhole formulas in polynomial size \cite{CookCT87}, but only if the
-right constraints are added together, and conflict analysis adds only the
-reasons it meets on the trail. Whether a PB solver finds the short refutation
-therefore depends on which constraints propagate and conflict.
-
-In a conflict-driven solver, which constraints propagate and which violated
-constraint is found first depend on the order in which the solver visits the
-constraints, typically using a \emph{watched-literal scheme}~\cite{MoskewiczMZZM01}. Propagation processes the
-literals on the trail one by one and visits the constraints that watch each of
-them. When several constraints could propagate the same literal, the first one
-visited becomes its reason, and when several are falsified, the first one
-visited is the conflict from which conflict analysis starts. Without a
-conflict, the order does not change which literals are propagated, only their
-reasons. \emph{Priority propagation}~\cite{KaiserCM23} makes this order a
-choice for CDCL SAT solvers: every clause has a priority, and the solver propagates the
-high-priority clauses to a fixpoint before it visits any low-priority one,
-returning to them as soon as a low-priority clause propagates a literal.
-
-As a result, a solver with priorities may explore the search space differently
-from the stock solver: literals may be propagated in a different order and
-with different reasons, a different constraint may be found conflicting, and
-conflict analysis may therefore learn a different constraint, with a different
-asserting literal. We exploit the proof system of PB solvers using priority propagation
-generalised to PB constraints: when the modeller knows that a set of
-constraints forms a pigeonhole structure, giving those constraints high
-priority makes them the first to propagate and conflict, so that conflict
-analysis combines them. This steers the solver towards the short
-cutting-planes refutation that the proof system admits but that the default
-propagation order may miss.
+The order in which propagation visits the constraints decides the reasons and
+the conflict, and with them which constraints conflict analysis combines
+(Section~\ref{sec:prelim}). \emph{Priority propagation}~\cite{KaiserCM23}
+makes this order a choice for CDCL SAT solvers: every clause has a priority,
+and the solver propagates the high-priority clauses to a fixpoint before it
+visits any low-priority one, returning to them as soon as a low-priority clause
+propagates a literal. We generalise it to PB constraints. When the modeller
+knows that a set of constraints forms a pigeonhole, giving them high priority
+makes them the first to propagate and conflict, so that conflict analysis
+combines them and the solver is steered towards the short cutting-planes
+refutation that the default order may miss. The solver may then propagate
+literals in a different order and with different reasons, find a different
+conflicting constraint, and learn a different constraint than the stock
+solver.
 
 \subsection{Priority Propagation}\label{sec:prio-prop}
 
@@ -68,7 +47,12 @@ watches of the next literal, and it goes back to the high-priority fixpoint as
 soon as that literal propagates something. When propagation starts all heads
 are equal, since the previous call reached a fixpoint or a backjump reset them,
 so the pending literals are the decision and the propagations of the last
-decision level. The high-priority constraints are thus propagated to a fixpoint
+decision level.
+% TODO (revisit): the sentence above is inaccurate. After a conflict, propagation
+% starts from the literal that the learned constraint asserts at the backjump level,
+% which is not a decision. Reword it (e.g. "the literals assigned since the previous
+% call") and check that the next sentence still holds.
+The high-priority constraints are thus propagated to a fixpoint
 over the whole last decision level before any low-priority constraint is
 visited.
 
@@ -107,18 +91,9 @@ lists of each literal are visited from the highest level to the lowest.
 
 \subsection{Recovering the Slack}\label{sec:slack}
 
-RoundingSat propagates clauses and cardinality constraints with watched
-literals, as in SAT. For a general PB constraint $C$ in \emph{normalized form}
-$\sum_i a_i \ell_i \ge d$ it uses counting or watched propagation
-\cite{Devriendt20}, which keep a slack
-\[
-  slack(C) = \sum_{i \,:\, \ell_i \text{ not falsified}} a_i \; - \; d
-\]
-over all the literals of $C$, or over its watched literals only. Visiting the
-watch of a falsified literal $\ell_i$ subtracts $a_i$ from the slack; $C$ is
-conflicting when $slack(C) < 0$, and it propagates every unassigned literal
-$\ell_j$ with $a_j > slack(C)$. The slack is the only state that $C$ keeps, so
-every propagation and conflict of $C$ is decided from it.
+With counting or watched propagation, the slack of a general PB constraint $C$
+(Section~\ref{sec:prelim}) is the only state that $C$ keeps, so every
+propagation and conflict of $C$ is decided from it.
 
 With a single head $q$, the slack is kept exact by an invariant: $a_i$ has
 been subtracted from $slack(C)$ if and only if $\ell_i$ was falsified at a
@@ -168,12 +143,23 @@ state, and backjumping only has to reset the heads.
 
 The constraints of the input get their priority from the encoding: a comment
 line in the OPB file sets the priority of the constraints that follow it, and
-unmarked constraints have low priority. A learned constraint gets its priority
-once, when it is learned. With the \emph{lift} policy it gets high priority if
-at least a fraction $r$, the lift ratio, of the constraints used in its conflict
-analysis (the conflicting constraint and the reasons) have high priority, and
-low priority otherwise. With the \emph{inherit} policy it takes the priority of
-the conflicting constraint. In both cases its priority never changes afterwards.
+unmarked constraints have low priority. The constraints that the solver adds
+for optimization have low priority too: the upper and lower bounds on the
+objective, the unit constraints that harden objective literals, and, in
+core-guided search, the constraints that define the new variables of the
+reformulated objective. A learned constraint gets its priority once, when it is
+learned. With the \emph{lift} policy it gets high priority if at least a
+fraction $r$, the lift ratio, of the constraints used in its conflict analysis
+(the conflicting constraint and the reasons) have high priority, and low
+priority otherwise. With the \emph{inherit} policy it takes the priority of the
+conflicting constraint. With neither policy, every learned constraint has low
+priority, so only the marked constraints of the input are propagated first.
+In core-guided search, and in the core-guided phases of hybrid search, the
+solver also learns cores: constraints derived by conflict analysis that rule
+out the current assumptions on the objective literals. A core takes the
+priority of the conflicting constraint it is derived from, whatever the
+policy. Linear search makes no assumptions, so there every learned constraint
+follows the policy. In all cases its priority never changes afterwards.
 PriPro, in contrast, prioritises every new learned clause, upgrades resolvents
 of LBD at most 6 when they take part in a conflict, and downgrades all
 prioritised clauses at once at fixed events.

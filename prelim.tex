@@ -1,0 +1,63 @@
+% Sec. 2 body, \input from main.tex. PB constraints, cutting planes, conflict analysis in
+% RoundingSat, and why the order of propagation matters. The intro motivates the same
+% facts informally; here they are stated precisely. Sec. 3 builds on the slack and on the
+% propagation order defined here.
+
+\paragraph{Pseudo-Boolean constraints.}
+A \emph{literal} $\ell$ is a Boolean variable $x$ or its negation
+$\overline{x} = 1 - x$. A pseudo-Boolean (PB) constraint $C$ in
+\emph{normalized form} is $\sum_i a_i \ell_i \ge d$, where the coefficients
+$a_i$ and the degree $d$ are positive integers and no variable occurs twice. A
+clause is a PB constraint with $d = 1$ and every $a_i = 1$, and a cardinality
+constraint is one with every $a_i = 1$. Under a partial assignment, the
+\emph{slack} of $C$ is
+\[
+  slack(C) = \sum_{i \,:\, \ell_i \text{ not falsified}} a_i \; - \; d .
+\]
+$C$ is \emph{conflicting} when $slack(C) < 0$, and it \emph{propagates} every
+unassigned literal $\ell_j$ with $a_j > slack(C)$, since falsifying $\ell_j$
+would make it conflicting.
+
+\paragraph{Cutting planes and the pigeonhole principle.}
+The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
+constraints of the formula and the literal axioms $\ell \ge 0$ by adding two
+constraints, multiplying a constraint by a positive integer, and dividing it by
+a positive integer, rounding the coefficients and the degree up. A refutation
+derives $0 \ge 1$. The pigeonhole formulas state that $m$
+pigeons fit in $n < m$ holes: every pigeon is in some hole, and every hole
+holds at most one pigeon. Every resolution refutation of their CNF encoding
+has exponential size \cite{Haken85}, whereas cutting planes refutes them in
+polynomial size \cite{CookCT87}. When the holes are stated as cardinality
+constraints, adding up all the constraints already gives $m \le n$, a
+contradiction. CDCL SAT solvers, and the MaxSAT solvers built on them, learn
+clauses by resolution, so none of their refutations is shorter than the
+shortest resolution refutation.
+
+\paragraph{Conflict-driven PB solving.}
+RoundingSat \cite{ElffersN18} extends CDCL to PB constraints. It keeps a trail
+$\tau$ of assigned literals, grouped in decision levels, and the reason of each
+propagated literal is the constraint that propagated it. When a constraint
+conflicts, conflict analysis walks the trail backwards. For each literal $\ell$
+whose negation occurs in the current constraint, it weakens and divides the
+reason of $\ell$ so that $\ell$ has coefficient one, and adds it, multiplied
+by the coefficient of $\overline{\ell}$, to the current constraint, so that
+$\ell$ cancels. It stops when the result is \emph{asserting}, that is, when it
+propagates a literal after backjumping, and then learns it and backjumps. Every learned constraint thus has a
+cutting-planes derivation from the conflicting constraint and the reasons met
+on the trail, and from no other constraint: whether the solver finds a short
+refutation depends on which constraints propagate and conflict.
+
+\paragraph{Propagation order.}
+Propagation follows a watched-literal scheme \cite{MoskewiczMZZM01}: a head $q$
+runs over the trail, and for each literal $\ell$ it passes, the solver visits
+the constraints that watch $\overline{\ell}$. Clauses and cardinality
+constraints are watched as in SAT. For a general PB constraint, RoundingSat
+uses counting or watched propagation \cite{Devriendt20}, which keep the slack
+over all the literals of the constraint or over its watched literals only:
+visiting the watch of a falsified literal $\ell_i$ subtracts $a_i$, and
+backjumping adds it back. When several constraints could propagate the same
+literal, the first one visited becomes its reason, and when several are
+conflicting, the first one visited is the conflict from which conflict
+analysis starts. Without a conflict, the order does not change which literals
+are propagated, only their reasons. The order in which watches are visited
+thus decides which constraints conflict analysis combines.
