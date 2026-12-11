@@ -1,2 +1,9 @@
 % A claim that the results do not support yet. None may remain at submission.
 \newcommand{\pending}[1]{\textcolor{red}{[#1]}}
+
+% ---- Highlight + comment ----
+\newif\ifshownotes \shownotestrue   % change to \shownotesfalse to hide all notes
+\newcommand{\wnote}[2]{%
+  \ifshownotes\hl{#1}~\textcolor{blue}{\textbf{[#2]}}\else#1\fi}
+\soulregister{\cite}{7}  % lets \cite and \ref work inside the highlight
+\soulregister{\ref}{7}

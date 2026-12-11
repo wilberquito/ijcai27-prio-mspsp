@@ -31,18 +31,20 @@ structure underlying the problem. This paper takes up that conjecture and acts
 on both requirements above: the encoding and the search.
 
 On the encoding side, we introduce two new implied constraints for the MSPSP.
-Unlike the cumulative cuts, which count activities only, they tie activities to
-the resources that execute them. One of them, together with the unary capacity
-of each resource over time, is a generalised pigeonhole formula in which units
-of skill demand are the pigeons and resources are the holes. Both kinds of
-implied constraints are natural PB constraints, but they reward different proof
-systems. The cumulative cuts help MaxSAT solvers about as much as RoundingSat.
-The pigeonhole constraint helps RoundingSat far more, and barely helps, or even
-hurts, the MaxSAT solvers. Without it, RoundingSat solves no instance that the
-MaxSAT solvers miss; with it, it solves instances that no MaxSAT solver solves
-on the same encoding. Being a PB constraint is thus not what makes an implied
-constraint favour PB solvers: stating a structure that cutting planes can
-refute and resolution cannot is.
+Unlike the cumulative cuts, \wnote{which count activities only, they tie
+activities to the resources that execute them}{I think I need to review this
+because it reason on set of skills}. One of them, together with the unary
+capacity of each resource over time, is a generalised pigeonhole formula in
+which units of skill demand are the pigeons and resources are the holes. Both
+kinds of implied constraints are natural PB constraints, but the proof systems
+take advantage of them differently. The cumulative cuts help MaxSAT solvers
+even more than they do to RoundingSat. The pigeonhole constraint helps
+RoundingSat far more, and barely helps, or even hurts, the MaxSAT solvers.
+Without it, RoundingSat solves no instance that the MaxSAT solvers miss; with
+it, it solves instances that no MaxSAT solver solves on the same encoding.
+Hence, being a PB constraint is thus not what makes an implied constraint
+favour PB solvers: stating a structure that cutting planes can refute and
+resolution cannot is.
 
 On the search side, stating the pigeonhole is not the end: conflict analysis
 still combines its constraints only when they propagate and conflict. SAT
@@ -57,25 +59,27 @@ prioritises the clauses its heuristic deems useful, to make a SAT solver
 faster. We prioritise the constraints of the encoding that form the pigeonhole,
 so that they are the first to propagate and conflict, conflict analysis
 combines them, and the solver is steered towards the short cutting-planes
-derivation that resolution cannot find. This is not only a matter of data
-structures: for general PB constraints, PB solvers keep a slack, a counter
-decreased when a watched literal is falsified and restored on backjumping
+derivation that resolution cannot find. Bringing priorities to PB solvers is
+not only a matter of data structures for modifying the stock propation order,
+but for general PB constraints, PB solvers keep a slack, a counter decreased
+when a watched literal is falsified and restored on backjumping
 \cite{ChaiK05,SheiniS06,Devriendt20}. Clauses keep no such state, so with one
 propagation head per priority, keeping every slack consistent through conflicts
 and backjumping is the main change that priorities require in a PB solver.
 
 Our main contributions are as follows:
 \begin{itemize}
+
     \item Two new implied constraints for the MSPSP that tie activities to
     resources. One of them, with the unary capacity of each resource, is a
-    generalised pigeonhole formula (Section~\ref{sec:mspsp}).
+    generalised pigeonhole formula.
     \item Priority propagation for conflict-driven PB solvers, implemented in
     RoundingSat. Constraints marked in the encoding, and learned constraints
     lifted to high priority, are propagated to a fixpoint over the last
     decision level before any other constraint is visited. This adapts PriPro
     \cite{KaiserCM23} from clauses to PB constraints, with the slack recovered
-    separately for each priority (Section~\ref{sec:priorities}).
-    \item Two criteria for the priority of learned constraints, both applied
+    separately for each priority.
+\item \wnote{Two criteria}{It is three criteria actually, the never lift is not taking into account here} for the priority of learned constraints, both applied
     once, when the constraint is learned. By \emph{inheritance}, it takes the
     priority of the conflicting constraint it is derived from. By \emph{lifting},
     it gets high priority when at least a fraction $r$ of the constraints combined
@@ -86,6 +90,6 @@ Our main contributions are as follows:
     \item A comparison with MaxSAT \pending{and SAT} solvers on the same
     encodings, showing that which implied constraints pay off depends on the
     proof system of the solver: the pigeonhole constraint helps the PB solver
-    far more than the resolution-based ones, and priorities widen the gap
-    (Section~\ref{sec:experiments}).
+    far more than the resolution-based ones, and priorities widen the gap.
+
 \end{itemize}
