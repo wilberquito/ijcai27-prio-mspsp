@@ -22,19 +22,6 @@
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \usepackage[switch]{lineno}
-% Not in the template. lineno v5.6+ (TeX Live 2026) records the column of each line
-% with a hook that puts the right-column numbers in the gutter, out of order. Go back
-% to its older column tracking; older lineno versions (e.g. Overleaf) are untouched.
-\makeatletter
-\@ifpackagelater{lineno}{2026/02/11}{%
-  \RemoveFromHook{build/column/before}[lineno]%
-  \AtBeginDocument{\def\@LN@makecol{%
-    \@LN@orig@makecol
-    \setbox\@outputbox\vbox{\boxmaxdepth\@maxdepth
-      \protected@write\@auxout{}{\string\def\string\@LN@column{\if@firstcolumn1\else2\fi}}%
-      \box\@outputbox}}}%
-}{}
-\makeatother
 
 % Not in the template: colours for \pending
 \usepackage{xcolor}
