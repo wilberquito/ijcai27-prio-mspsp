@@ -71,15 +71,15 @@
     constraints and, higher reasoning can be acomplished using implied
     constraints that are natural PB constraints. MaxSAT solvers beat PB solvers
     on the MSPSP, and those implied constraints help them about as much. We
-    introduce two new implied constraints, one of which is key for introducing
-    a generalised pigeonhole structure. It helps PB solving far more than
-    MaxSAT: on the same encoding, RoundingSat solves 66 instances that no
+    introduce two new implied constraints that count resources assignments
+    rather than resources; one of them, with the unary capacity of each
+    resource, forms a generalised pigeonhole. In the same encoding, where the
+    pigeonhole structure is explicited, RoundingSat solves 66 instances that no
     MaxSAT solver does, against none without it. Additionally, we introduce
     priority propagation to PB solvers, so that the pigeonhole constraints, and
     the learned constraints derived mostly from them, are the first to
     propagate and conflict. Prioritizing the propagation of such constraints,
     makes more likely to explote the PB proofy system. The priority propagation
-    was implemented in RoundingSat, priorities widen the gap from 66 to 85
-    instances in favor of the PB solver. 
+    implemented in RoundingSat widen the gap to MaxSAT solvers from 66 to 85.
 
 \end{abstract}
