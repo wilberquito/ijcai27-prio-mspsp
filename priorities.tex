@@ -127,26 +127,38 @@ state, and backjumping only has to reset the heads.
 
 
 \subsection{Priority of Learned Constraints}\label{sec:prio-learned}
+% Describes rs-prio-dl with --prio-default, the build every reported priority run comes
+% from. The build before it gave cores the priority of the conflicting constraint and,
+% with neither policy, low priority to every learned constraint: its core-guided and
+% hybrid runs with marked constraints must not be reported against this text.
 
 The constraints of the input get their priority from the encoding: a comment
 line in the OPB file sets the priority of the constraints that follow it, and
-unmarked constraints have low priority. The constraints that the solver adds
-for optimization have low priority too: the upper and lower bounds on the
-objective, the unit constraints that harden objective literals, and, in
-core-guided search, the constraints that define the new variables of the
-reformulated objective. A learned constraint gets its priority once, when it is
-learned. With the \emph{lift} policy it gets high priority if at least a
-fraction $r$, the lift ratio, of the constraints used in its conflict analysis
-(the conflicting constraint and the reasons) have high priority, and low
-priority otherwise. With the \emph{inherit} policy it takes the priority of the
-conflicting constraint. With neither policy, every learned constraint has low
-priority, so only the marked constraints of the input are propagated first.
-In core-guided search, and in the core-guided phases of hybrid search, the
-solver also learns cores: constraints derived by conflict analysis that rule
-out the current assumptions on the objective literals. A core takes the
-priority of the conflicting constraint it is derived from, whatever the
-policy. Linear search makes no assumptions, so there every learned constraint
-follows the policy. In all cases its priority never changes afterwards.
-PriPro, in contrast, prioritises every new learned clause, upgrades resolvents
+unmarked constraints have low priority. The modeller marks the constraints
+under study, but the solver also creates constraints of its own, and these are
+never studied. Every constraint that the solver creates, and whose priority no
+policy decides, gets the \emph{default priority}, a parameter of the solver
+that we set to the priority of the input constraints that are not studied: low
+when the studied ones have high priority, and high when they have low priority
+(Section~\ref{sec:exp-setup}). It applies to the constraints that the solver
+adds for optimization: the upper and lower bounds on the objective, the unit
+constraints that harden objective literals, and, in core-guided search, the
+constraints that define the new variables of the reformulated objective. It
+also applies to cores. In core-guided search, and in the core-guided phases of
+hybrid search, the solver learns cores: constraints derived by conflict
+analysis that rule out the current assumptions on the objective literals. A
+core takes the default priority, not the priority of the conflicting
+constraint it starts from, so that it does not join the studied constraints
+only because its derivation started there.
+
+A constraint learned in conflict analysis gets its priority once, when it is
+learned, from one of three policies. With the \emph{lift} policy it gets high
+priority if at least a fraction $r$, the lift ratio, of the constraints used in
+its conflict analysis (the conflicting constraint and the reasons) have high
+priority, and low priority otherwise. With the \emph{inherit} policy it takes
+the priority of the conflicting constraint. With the \emph{default} policy it
+takes the default priority, so with a low default priority only the
+high-priority constraints of the input are propagated first. In all cases its
+priority never changes afterwards. PriPro, in contrast, prioritises every new learned clause, upgrades resolvents
 of LBD at most 6 when they take part in a conflict, and downgrades all
 prioritised clauses at once at fixed events.

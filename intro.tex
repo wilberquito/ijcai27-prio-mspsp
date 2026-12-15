@@ -88,17 +88,18 @@ Our main contributions are as follows:
     \cite{KaiserCM23} from clauses to PB constraints, with the slack recovered
     separately for each priority.
 
-    \item \wnote{Two criteria}{This is actually something to be revisited.
-        There is another criteria which is non-lifting, and I will work on
-    experiments that make a set of constraints the least prioritary} for the
-    priority of learned constraints, both applied once, when the constraint is
-    learned. By \emph{inheritance}, it takes the priority of the conflicting
-    constraint it is derived from. By \emph{lifting}, it gets high priority
-    when at least a fraction $r$ of the constraints combined in its conflict
-    analysis have high priority, so that the pigeonhole lemmas derived from the
-    prioritised constraints keep propagating first. Unlike PriPro, which
-    prioritises by LBD and recency, both criteria look at where a constraint
-    comes from. 
+    \item Three policies for the priority of learned constraints, all applied
+    once, when the constraint is learned. By \emph{inheritance}, it takes the
+    priority of the conflicting constraint it is derived from. By
+    \emph{lifting}, it gets high priority when at least a fraction $r$ of the
+    constraints combined in its conflict analysis have high priority, so that
+    the pigeonhole lemmas derived from the prioritised constraints keep
+    propagating first. With the \emph{default} policy, it takes the priority of
+    the constraints that are not studied, which the solver also gives to every
+    other constraint it creates. Unlike PriPro, which prioritises by LBD and
+    recency, inheritance and lifting look at where a constraint comes from. The
+    default priority also lets us propagate the studied constraints last, and so
+    measure their effect from both sides.
 
     \item A comparison with MaxSAT \pending{and SAT}
         solvers on the same encodings, showing that which implied constraints
