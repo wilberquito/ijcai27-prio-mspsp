@@ -37,19 +37,20 @@ resources: the right-hand side of each cut is the number of resources that
 master some skills, a constant fixed before search, so which resources those
 are plays no part. The new implied contraints count assignments: they sum one
 variable per resource that can serve the activity, so the solver sees which
-resources are taken. One of these implied constraints, together with the unary
-capacity of each resource over time, is a generalised pigeonhole formula in
-which units of skill demand are the pigeons and resources are the holes. Both,
-the commulative cuts and the new implied constraints are natural PB
-constraints, but the proof systems take advantage of them differently. The
-cumulative cuts help MaxSAT similar than they do to RoundingSat. The pigeonhole
-constraint helps RoundingSat far more, and barely helps, or even hurts, the
-MaxSAT solvers. Without it, RoundingSat solves no instance that the MaxSAT
-solvers miss; with it, it solves instances that no MaxSAT solver solves on the
-same encoding. Adding natural PB constraint to the formula is thus not what
-makes an implied constraint favour PB solvers laveraging cutting planes agains
-MaxSAT and its resolution proof system: stating a structure that cutting planes
-can refute and resolution cannot is.
+resources are taken. One of these implied constraints, together with resource
+exclusivity, which lets a resource serve one activity at a time, is a
+generalised pigeonhole formula in which units of skill demand are the pigeons
+and resources are the holes. Both, the commulative cuts and the new implied
+constraints are natural PB constraints, but the proof systems take advantage of
+them differently. The cumulative cuts help MaxSAT solvers similar than they do
+to RoundingSat. The pigeonhole constraint helps RoundingSat far more, and
+barely helps, or even hurts, the MaxSAT solvers. Without it, RoundingSat solves
+no instance that the MaxSAT solvers miss; with it, it solves instances that no
+MaxSAT solver solves on the same encoding. Adding natural PB constraint to the
+formula is required for not degenerating to CDCL, but what makes an implied
+constraint favour PB solvers laveraging cutting planes agains MaxSAT and its
+resolution proof system: stating a structure that cutting planes can ``easely''
+refute and resolution cannot is.
 
 On the search side, stating the pigeonhole is not the end: conflict analysis
 still combines its constraints only when they propagate and conflict. SAT
@@ -78,8 +79,8 @@ Our main contributions are as follows:
 \begin{itemize}
 
     \item Two new implied constraints for the MSPSP that tie activities to
-    resources. One of them, with the unary capacity of each resource, is a
-    generalised pigeonhole formula.
+    resources. One of them, with resource exclusivity, is a generalised
+    pigeonhole formula.
 
     \item Priority propagation for conflict-driven PB solvers, implemented in
     RoundingSat. Constraints marked in the encoding, and learned constraints
@@ -91,7 +92,7 @@ Our main contributions are as follows:
     \item Three policies for the priority of learned constraints, all applied
     once, when the constraint is learned. By \emph{inheritance}, it takes the
     priority of the conflicting constraint it is derived from. By
-    \emph{lifting}, it gets high priority when at least a fraction $r$ of the
+    \emph{lifting}, it gets high priority when at least a fraction $\lambda$ of the
     constraints combined in its conflict analysis have high priority, so that
     the pigeonhole lemmas derived from the prioritised constraints keep
     propagating first. With the \emph{default} policy, it takes the priority of

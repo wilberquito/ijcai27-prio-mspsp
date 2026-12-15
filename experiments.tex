@@ -8,22 +8,22 @@
 \subsection{Setup}\label{sec:exp-setup}
 % To add: instances (N = 1142), timeout (600 s), hardware (1 core, 5 GB), solvers.
 
-We split the constraints of the input into the studied group $S$, the
-pigeonhole constraints (the unary capacity of each resource over time and I4,
-Section~\ref{sec:mspsp}), and the rest of the encoding $\overline{S}$, and run
-three settings. In the \emph{pigeonhole-first} setting, $S$ has high priority
-and $\overline{S}$ low priority. In the \emph{pigeonhole-last} setting, $S$ has
-low priority and $\overline{S}$ high priority. The third setting marks no
+We split the constraints of the input into the studied group $\mathcal{P}$, the
+pigeonhole constraints (resource exclusivity and I4,
+Section~\ref{sec:mspsp}), and the rest of the encoding $\overline{\mathcal{P}}$, and run
+three settings. In the \emph{pigeonhole-first} setting, $\mathcal{P}$ has high priority
+and $\overline{\mathcal{P}}$ low priority. In the \emph{pigeonhole-last} setting, $\mathcal{P}$ has
+low priority and $\overline{\mathcal{P}}$ high priority. The third setting marks no
 constraint, and the solver propagates in the stock order.
 
 \paragraph{The default priority.}
-Only the constraints of the input belong to $S$ or $\overline{S}$. The
+Only the constraints of the input belong to $\mathcal{P}$ or $\overline{\mathcal{P}}$. The
 constraints that the solver creates (Section~\ref{sec:prio-learned}) are not
-studied, so the default priority is the priority of $\overline{S}$: low in the
+studied, so the default priority is the priority of $\overline{\mathcal{P}}$: low in the
 pigeonhole-first setting and high in the pigeonhole-last one. A single option
 of the solver sets it, and our experiment scripts derive it from the same
 choice that marks the input, so it always matches the priority of
-$\overline{S}$. A fixed low priority would instead put the bounds on the
+$\overline{\mathcal{P}}$. A fixed low priority would instead put the bounds on the
 objective, the cores and the other constraints for optimization next to the
 pigeonhole whenever the pigeonhole has low priority, and mix their effect with
 the one we measure. The constraints that fix the dummy activities and the bound
@@ -32,10 +32,10 @@ priority, so they keep low priority in both settings.
 
 \paragraph{Learned constraints.}
 The three policies of Section~\ref{sec:prio-learned} keep their definitions in
-both settings. In the pigeonhole-first setting, a learned constraint joins $S$
+both settings. In the pigeonhole-first setting, a learned constraint joins $\mathcal{P}$
 only if the lift or inherit policy gives it high priority. In the
 pigeonhole-last setting, the high-priority constraints are those of
-$\overline{S}$, the constraints for optimization and the learned constraints
+$\overline{\mathcal{P}}$, the constraints for optimization and the learned constraints
 lifted before, so lift keeps a learned constraint with the rest of the encoding
 when it is derived mostly from it, and lets it join the pigeonhole otherwise.
 The default policy gives a learned constraint low priority in the
@@ -50,16 +50,16 @@ pigeonhole. Table~\ref{tab:complement} summarises both settings.
 \toprule
 Constraints & Pigeonhole first & Pigeonhole last \\
 \midrule
-Pigeonhole ($S$) & high & low \\
-Rest of the input ($\overline{S}$) & low & high \\
+Pigeonhole ($\mathcal{P}$) & high & low \\
+Rest of the input ($\overline{\mathcal{P}}$) & low & high \\
 For optimization, cores & low & high \\
 Learned, \emph{default} policy & low & high \\
-Learned, \emph{lift} $r$ & \multicolumn{2}{c}{high iff $\geq r$ of the analysis is high} \\
+Learned, \emph{lift} $\lambda$ & \multicolumn{2}{c}{high iff $\geq \lambda$ of the analysis is high} \\
 Learned, \emph{inherit} & \multicolumn{2}{c}{that of the conflicting constraint} \\
 \bottomrule
 \end{tabular}
 \caption{Priorities in the two settings. Every constraint that is not studied
-and whose priority no policy decides has the priority of $\overline{S}$.}
+and whose priority no policy decides has the priority of $\overline{\mathcal{P}}$.}
 \label{tab:complement}
 \end{table}
 
@@ -73,8 +73,8 @@ constraint, and with lift the learned constraints derived mostly from them keep
 propagating first. We compare this setting with the stock order across the
 three policies and \wnote{several lift ratios}{Lift grid: in the earlier runs
 (old build) the share of learned constraints that lift raises barely changes
-from $r = 0.6$ to $r = 1$ (core-guided 3--4\%, hybrid 6--8\%, linear 9--11\%),
-so those ratios are close to duplicate runs. It changes below: $r = 0.1$
+from $\lambda = 0.6$ to $\lambda = 1$ (core-guided 3--4\%, hybrid 6--8\%, linear 9--11\%),
+so those ratios are close to duplicate runs. It changes below: $\lambda = 0.1$
 $\approx$97\%, $0.2$ $\approx$72--76\%, $0.3$ 17--31\%. Run 0.1, 0.2, 0.3, 0.5,
 0.8.}. \pending{Results: solved instances per search mode and policy, against
 the stock order.}
@@ -89,14 +89,14 @@ high-priority fixpoint over the rest of the encoding before it visits any
 pigeonhole constraint. If the gains of Section~\ref{sec:exp-first} come from
 steering conflict analysis towards the pigeonhole, \wnote{the pigeonhole-last
 setting should not show them}{Runs to do: default, inherit, lift 0.9 and lift 1
-only; skip lift $r \leq 0.8$. Why: in the earlier pigeonhole-first runs (old
-build, default policy), $S$ is 3.3\% of the formula and supplies only
+only; skip lift $\lambda \leq 0.8$. Why: in the earlier pigeonhole-first runs (old
+build, default policy), $\mathcal{P}$ is 3.3\% of the formula and supplies only
 7.5/13.5/17.9\% of the conflicting constraints and 5.9/8.5/10.8\% of the
 reasons (core-guided/hybrid/linear), although it propagates first. In
-pigeonhole-last, $\overline{S}$ propagates first and supplies even more of the
-reasons, so a typical analysis is $\approx$90--100\% high: lift with $r$ up to
+pigeonhole-last, $\overline{\mathcal{P}}$ propagates first and supplies even more of the
+reasons, so a typical analysis is $\approx$90--100\% high: lift with $\lambda$ up to
 $\approx$0.9 lifts almost every learned constraint, the same as the default
-policy. Only $r$ near 1 differs: lift 1 sends a learned constraint low, with the
+policy. Only $\lambda$ near 1 differs: lift 1 sends a learned constraint low, with the
 pigeonhole, as soon as its analysis touches the pigeonhole. Caveats: aggregate
 counts, old build, and reversing the order changes the reasons. Pilot: lift 0.5
 on a subset; if \texttt{c prio learned} is nearly all high, it equals default.

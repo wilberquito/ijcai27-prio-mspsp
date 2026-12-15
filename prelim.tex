@@ -22,8 +22,10 @@ would make it conflicting.
 The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
 constraints of the formula and the literal axioms $\ell \ge 0$ by adding two
 constraints, multiplying a constraint by a positive integer, and dividing it by
-a positive integer, rounding the coefficients and the degree up. A refutation
-derives $0 \ge 1$. The pigeonhole formulas state that $m$
+a positive integer, rounding the coefficients and the degree up. PB solvers
+also apply \emph{saturation}, which lowers every coefficient larger than the
+degree to the degree; it is sound, and RoundingSat applies it in conflict
+analysis. A refutation derives $0 \ge 1$. The pigeonhole formulas state that $m$
 pigeons fit in $n < m$ holes: every pigeon is in some hole, and every hole
 holds at most one pigeon. Every resolution refutation of their CNF encoding
 has exponential size \cite{Haken85}, whereas cutting planes refutes them in
@@ -33,16 +35,18 @@ contradiction. CDCL SAT solvers, and the MaxSAT solvers built on them, learn
 clauses by resolution, so none of their refutations is shorter than the
 shortest resolution refutation.
 
-\paragraph{Conflict-driven PB solving.}
-RoundingSat \cite{ElffersN18} extends CDCL to PB constraints. It keeps a trail
-$\tau$ of assigned literals, grouped in decision levels, and the reason of each
-propagated literal is the constraint that propagated it. When a constraint
-conflicts, conflict analysis walks the trail backwards. For each literal $\ell$
-whose negation occurs in the current constraint, it weakens and divides the
-reason of $\ell$ so that $\ell$ has coefficient one, and adds it, multiplied
-by the coefficient of $\overline{\ell}$, to the current constraint, so that
-$\ell$ cancels. It stops when the result is \emph{asserting}, that is, when it
-propagates a literal after backjumping, and then learns it and backjumps. Every learned constraint thus has a
+\paragraph{Conflict-driven PB solving.} RoundingSat \cite{ElffersN18} extends
+CDCL to PB constraints. It keeps a trail $\rho$ of assigned literals, grouped
+in decision levels, and the reason of each propagated literal is the constraint
+that propagated it. When a constraint conflicts, conflict analysis walks the
+trail backwards. For each literal $\ell$ whose negation occurs in the current
+constraint, it weakens and divides the reason of $\ell$ so that $\ell$ has
+coefficient one, and adds it, multiplied by the coefficient of
+$\overline{\ell}$, to the current constraint, so that $\ell$ cancels. Similar
+to Conflict-driven in SAT, the conflict analysis stops when the
+First-Unique-Implication Point is found, that is, when an \emph{asserting}
+literal can be propagated after backjumping, when such constraint is found, the
+solver learns it and backjumps. Every learned constraint thus has a
 cutting-planes derivation from the conflicting constraint and the reasons met
 on the trail, and from no other constraint: whether the solver finds a short
 refutation depends on which constraints propagate and conflict.
