@@ -64,22 +64,20 @@
     solvers should outperform resolution-based ones wherever a pigeonhole
     appears. In practice two things stand in the way: the solver may never
     derive a pigeonhole that the encoding does not state, and even if the
-    pigeonhole is explicited, due to the fact that conflict analysis only
-    combines the constraints that happen to propagate it migh not find the
-    short refutation. We address both on the Multi-Skill Project Scheduling
-    Problem (MSPSP). The MSPSP is naturally modelled with cardinality
-    constraints and, higher reasoning can be acomplished using implied
-    constraints that are natural PB constraints. MaxSAT solvers beat PB solvers
-    on the MSPSP, and those implied constraints help them about as much. We
-    introduce two new implied constraints that count resources assignments
-    rather than resources; one of them, with resource exclusivity, forms a
-    generalised pigeonhole. In the same encoding, where the
-    pigeonhole structure is explicited, RoundingSat solves 66 instances that no
-    MaxSAT solver does, against none without it. Additionally, we introduce
-    priority propagation to PB solvers, so that the pigeonhole constraints, and
-    the learned constraints derived mostly from them, are the first to
-    propagate and conflict. Prioritizing the propagation of such constraints,
-    makes more likely to explote the PB proofy system. The priority propagation
-    implemented in RoundingSat widen the gap to MaxSAT solvers from 66 to 85.
+    pigeonhole is explicited, since conflict analysis only combines the
+    constraints that happen to propagate it migh not find the short refutation.
+    We address both on the Multi-Skill Project Scheduling Problem (MSPSP). The
+    MSPSP is naturally modelled with cardinality constraints and, higher
+    reasoning can be acomplished using implied constraints that are natural PB
+    constraints. Previous research showed that MaxSAT solvers beat PB solvers
+    on the MSPSP, including implied constraints. We introduce two new implied
+    constraints that introduce a generalised pigeonhole. When the pigeonhole
+    structure is explicited, RoundingSat solves 66 instances that no MaxSAT
+    solver does, against none without it. Additionally, we introduce priority
+    propagation to PB solvers, so that the pigeonhole constraints, and the
+    learned constraints derived from them, are the first to propagate and
+    conflict. Prioritizing the propagation of such constraints stears the
+    solver to the short refutation. The priority propagation widen the gap from
+    66 to 85.
 
 \end{abstract}

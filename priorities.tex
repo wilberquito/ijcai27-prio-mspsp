@@ -11,10 +11,7 @@ a literal. We bring priorities to PB solvers to capitalize the cutting-planes
 proof system; when the modeller knows that a set of constraints forms a
 pigeonhole, giving them high priority makes them the first to propagate and
 conflict, so that conflict analysis combines them and the solver is steered
-towards the short refutation that the default order may miss. \sout{The solver may
-then propagate literals in a different order and with different reasons, find a
-different conflicting constraint, and learn a different constraint than the
-stock solver.}
+towards the short refutation that the default order may miss.
 
 \subsection{Priority Propagation}\label{sec:prio-prop}
 
@@ -61,13 +58,9 @@ restored as well. We call the two variants \emph{priority by decision level}
 first: in preliminary runs, priority by literal solved fewer instances than
 priority by decision level and no more than the stock solver.
 
-For clarity, we describe both variants with two priorities, which is also what
+We describe both variants with two priorities, which is also what
 our experiments use, but the implementation generalises them to $k > 2$
-priority levels. \sout{In priority by decision level, a level is visited only when
-all higher levels are at a fixpoint, and propagation returns to the highest
-level as soon as a lower one propagates a literal. In priority by literal, the
-lists of each literal are visited from the highest level to the lowest.}
-
+priority levels.
 
 \subsection{Recovering the Slack}\label{sec:slack}
 

@@ -4,27 +4,35 @@
 % propagation order defined here.
 
 \paragraph{Pseudo-Boolean constraints.}
-A \emph{literal} $\ell$ is a Boolean variable $x$ or its negation
-$\overline{x} = 1 - x$. A pseudo-Boolean (PB) constraint $C$ in
-\emph{normalized form} is $\sum_i a_i \ell_i \ge d$, where the coefficients
-$a_i$ and the degree $d$ are positive integers and no variable occurs twice. A
-clause is a PB constraint with $d = 1$ and every $a_i = 1$, and a cardinality
-constraint is one with every $a_i = 1$. Under a partial assignment, the
-\emph{slack} of $C$ is
+
+A \emph{literal} $\ell$ is a Boolean variable $x$ or its negation $\overline{x}
+= 1 - x$. A pseudo-Boolean (PB) constraint $C$ in \emph{normalized form} is
+$\sum_i a_i \ell_i \ge A$, where the coefficients $a_i$ and the degree $A$ are
+positive integers and no variable occurs twice. A clause is a PB constraint
+with $d = 1$ and every $a_i = 1$, and a cardinality constraint is one with
+every $a_i = 1$. For a variable $z$, the implication $z \rightarrow C$ can be
+written as one PB constraint and the equivalence $z \leftrightarrow C$ as two
+\cite{BogaertsGMN23}. Under a partial assignment, the \emph{slack} of $C$ is:
+
 \[
-  slack(C) = \sum_{i \,:\, \ell_i \text{ not falsified}} a_i \; - \; d .
+  slack(C) = \sum_{i \,:\, \ell_i \text{ not falsified}} a_i \; - \; A .
 \]
+
 $C$ is \emph{conflicting} when $slack(C) < 0$, and it \emph{propagates} every
 unassigned literal $\ell_j$ with $a_j > slack(C)$, since falsifying $\ell_j$
 would make it conflicting.
+
 
 \paragraph{Cutting planes and the pigeonhole principle.}
 The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
 constraints of the formula and the literal axioms $\ell \ge 0$ by adding two
 constraints, multiplying a constraint by a positive integer, and dividing it by
-a positive integer, rounding the coefficients and the degree up. PB solvers
+a positive integer, rounding the coefficients and the degree up.
+When a sum contains a literal and its negation, they cancel, since
+$\overline{x} = 1 - x$: adding $x + y \ge 1$ and $\overline{x} + z \ge 1$
+gives $y + z \ge 1$. PB solvers
 also apply \emph{saturation}, which lowers every coefficient larger than the
-degree to the degree; it is sound, and RoundingSat applies it in conflict
+degree to the degree, turning $3x + y \ge 2$ into $2x + y \ge 2$; it is sound, and RoundingSat applies it in conflict
 analysis. A refutation derives $0 \ge 1$. The pigeonhole formulas state that $m$
 pigeons fit in $n < m$ holes: every pigeon is in some hole, and every hole
 holds at most one pigeon. Every resolution refutation of their CNF encoding

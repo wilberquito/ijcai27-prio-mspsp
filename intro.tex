@@ -6,9 +6,13 @@ the classic separation: every resolution refutation of the pigeonhole formulas
 has exponential size \cite{Haken85}, whereas cutting planes refutes them in
 polynomial size \cite{CookCT87}. In practice the advantage rarely shows. The
 cutting-planes rules that conflict analysis applies are not implicationally
-complete: a constraint implied by the formula may have no derivation at all,
+complete: \wnote{a constraint implied by the formula may have no derivation at all,
 so what the solver can prove depends on how the input is encoded, and on CNF
-input these rules are no stronger than resolution \cite{VinyalsEGGN18}.
+input these rules are no stronger than resolution}{the subsystems of
+CP are not implicationally complete, i.e., even though some linear constraint is
+implied by a set of other constraints there might be no way of deriving it. This
+makes reasoning in these subsystems very sensitive to exactly how the input is
+encoded} \cite{VinyalsEGGN18}.
 Moreover, conflict analysis only combines the conflicting constraint with the
 reasons of the literals it resolves on, that is, with the constraints that
 happened to propagate, and PB solvers often fail to find short cutting-planes
@@ -19,16 +23,16 @@ constraints must be the ones that propagate and conflict, or conflict analysis
 will rarely combine them.
 
 \citeauthor{BermeoCV26}~\shortcite{BermeoCV26} proposed a time-indexed model
-for the Multi-Skill Project Scheduling Problem (MSPSP), together with MaxSAT and
-PB encodings of it, and strengthened the model with the \emph{cumulative cuts}
-of~\citeauthor{montoya2012multi}~\shortcite{montoya2012multi} as implied
-constraints. The MSPSP suits PB solvers well: most of its constraints, and all
-of these cuts, are cardinality or linear constraints, so the encoding is far
-from CNF. Yet MaxSAT solvers consistently outperformed PB solvers on the
-problem, even when the cuts were included. The authors conjectured that PB
-solvers would benefit from an encoding that explicitly exposes the pigeonhole
-structure underlying the problem. This paper takes up that conjecture and acts
-on both requirements above: the encoding and the search.
+for the Multi-Skill Project Scheduling Problem (MSPSP), together with MaxSAT
+and PB encodings of it, and strengthened the model with the \emph{cumulative
+cuts} of~\citeauthor{montoya2012multi}~\shortcite{montoya2012multi} as implied
+constraints. The model for MSPSP suits PB solvers well: most of its
+constraints, and all of these cuts, are cardinality or general linear
+constraints, so the encoding is far from CNF. Yet MaxSAT solvers outperformed
+PB solvers on the problem using such model, even when the cuts were included.
+The authors conjectured that PB solvers would benefit from an encoding that
+explicitly exposes the pigeonhole structure underlying the problem. This paper
+takes up that conjecture and acts on: the encoding and the search.
 
 On the encoding side, we introduce two new implied constraints for the MSPSP.
 The cumulative cuts
@@ -48,7 +52,8 @@ barely helps, or even hurts, the MaxSAT solvers. Without it, RoundingSat solves
 no instance that the MaxSAT solvers miss; with it, it solves instances that no
 MaxSAT solver solves on the same encoding. Adding natural PB constraint to the
 formula is required for not degenerating to CDCL, but what makes an implied
-constraint favour PB solvers agains MaxSAT is stating it as a structure that cutting planes can ``easely'' refute and resolution cannot.
+constraint favour PB solvers agains MaxSAT is stating it as a structure that
+cutting planes can ``easely'' refute and resolution cannot.
 
 On the search side, stating the pigeonhole is not the end: conflict analysis
 still combines its constraints only when they propagate and conflict, which depend on the order of the constraints on the fitted formula and solver's heuristics. SAT
