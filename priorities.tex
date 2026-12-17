@@ -11,10 +11,10 @@ a literal. We bring priorities to PB solvers to capitalize the cutting-planes
 proof system; when the modeller knows that a set of constraints forms a
 pigeonhole, giving them high priority makes them the first to propagate and
 conflict, so that conflict analysis combines them and the solver is steered
-towards the short refutation that the default order may miss. The solver may
+towards the short refutation that the default order may miss. \sout{The solver may
 then propagate literals in a different order and with different reasons, find a
 different conflicting constraint, and learn a different constraint than the
-stock solver.
+stock solver.}
 
 \subsection{Priority Propagation}\label{sec:prio-prop}
 
@@ -59,16 +59,14 @@ list, the high-priority watches of the same literal, all already visited, are
 restored as well. We call the two variants \emph{priority by decision level}
 (Algorithm~\ref{alg:prio}) and \emph{priority by literal}, and report only the
 first: in preliminary runs, priority by literal solved fewer instances than
-priority by decision level and no more than the stock solver
-\pending{solved instances of both variants and of the stock solver}.
-
+priority by decision level and no more than the stock solver.
 
 For clarity, we describe both variants with two priorities, which is also what
 our experiments use, but the implementation generalises them to $k > 2$
-priority levels. In priority by decision level, a level is visited only when
+priority levels. \sout{In priority by decision level, a level is visited only when
 all higher levels are at a fixpoint, and propagation returns to the highest
 level as soon as a lower one propagates a literal. In priority by literal, the
-lists of each literal are visited from the highest level to the lowest.
+lists of each literal are visited from the highest level to the lowest.}
 
 
 \subsection{Recovering the Slack}\label{sec:slack}
@@ -141,3 +139,13 @@ high-priority constraints of the input are propagated first. In all cases its
 priority never changes afterwards. PriPro, in contrast, prioritises every new learned clause, upgrades resolvents
 of LBD at most 6 when they take part in a conflict, and downgrades all
 prioritised clauses at once at fixed events.
+
+
+
+\mateu{
+One of the weird questions arising could be why are we not prioritizing also the lemmas learnt due to a conflict with a constraint participating in a pigeon hole, for this learnt lemma may be necessary for proving the pigeon-hole. A possible explanation is that the participation of this learnt lemma in the unsatisfiability proof has already happened since the learnt lemma is the one use for unit propagation in backjumping. THIS NEEDS to be CHECKED and SHOWN.
+}
+
+\jordi{
+Mes coses a dir: posar èmfasi en que traiem màxim suc del sistema de prioritats no per podar l'arbre de cerca a nivells de decisió anterior, perquè això no ho fa, sinó per orientar les refutacions. Això és especialment interessant en PB solvers (cf. SAT) perquè podem intentar explotar pigeon holes. Això ens desmarca del Pio Pio, ho fem en problema conegut i amb coloms.
+}

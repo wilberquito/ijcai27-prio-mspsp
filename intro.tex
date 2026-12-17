@@ -48,12 +48,10 @@ barely helps, or even hurts, the MaxSAT solvers. Without it, RoundingSat solves
 no instance that the MaxSAT solvers miss; with it, it solves instances that no
 MaxSAT solver solves on the same encoding. Adding natural PB constraint to the
 formula is required for not degenerating to CDCL, but what makes an implied
-constraint favour PB solvers laveraging cutting planes agains MaxSAT and its
-resolution proof system: stating a structure that cutting planes can ``easely''
-refute and resolution cannot is.
+constraint favour PB solvers agains MaxSAT is stating it as a structure that cutting planes can ``easely'' refute and resolution cannot.
 
 On the search side, stating the pigeonhole is not the end: conflict analysis
-still combines its constraints only when they propagate and conflict. SAT
+still combines its constraints only when they propagate and conflict, which depend on the order of the constraints on the fitted formula and solver's heuristics. SAT
 solvers have changed the order of propagation on purpose before. Binary clauses
 are commonly propagated before longer ones; Core First Unit Propagation moves
 the watches of clauses with low (Literal Block Distance) LBD to the front of

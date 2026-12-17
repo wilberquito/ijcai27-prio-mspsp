@@ -9,9 +9,9 @@ start and the end of the project. It also has a set $R$ of resources and a set
 $S$ of skills. Resource $r$ masters the skills $S(r) \subseteq S$; we write
 $R(s)$ for the resources that master $s$, and $R(S') = \bigcup_{s \in S'} R(s)$.
 Activity $A_i$ needs $b_{i,s}$ resources with skill $s$, and
-$b_i = \sum_{s} b_{i,s}$ in total; $S(A_i)$ is the set of skills with
+$D_i = \sum_{s} b_{i,s}$ in total; $S(A_i)$ is the set of skills with
 $b_{i,s} > 0$, and $R(A_i) = R(S(A_i))$. A resource contributes at most one
-skill to an activity, serves it during its whole execution, and serves at most
+skill to an activity, and serves it during its whole execution. In addition, a resource serves at most
 one activity at a time. The goal is to minimise the makespan, the start time of
 $A_{n+1}$.
 
@@ -19,13 +19,13 @@ $A_{n+1}$.
 We use the time-indexed model of \citeauthor{BermeoCV26}~\shortcite{BermeoCV26}.
 From the precedences and an upper bound on the makespan, each activity $A_i$
 gets a window $STW(A_i)$ of instants at which it can start and a window
-$RTW(A_i)$ of instants at which it can run. Variable $s_{i,t}$ is true iff
-$A_i$ starts at or before $t$, and $x_{i,t}$ iff $A_i$ runs at $t$. Clauses fix
+$RTW(A_i)$ of instants at which it can run. Variable $s_{i}^{t}$ is true iff
+$A_i$ starts at or before $t$, and $x_{i}^{t}$ iff $A_i$ runs at $t$. Clauses fix
 $A_0$ at time 0, keep each $s_{i,t}$ true once it is, and enforce the
-precedences; $x_{i,t} \leftrightarrow s_{i,t} \wedge \overline{s}_{i,t-p_i}$;
-and the objective minimises $\sum_t \overline{s}_{n+1,t}$. Variable $ar_{i,r}$
+precedences; $x_{i}^{t} \leftrightarrow s_{i}^{t} \wedge \overline{s}_{i}^{t-p_i}$;
+and the objective minimises $\sum_t \overline{s}_{n+1}^{t}$. Variable $ar_{i,r}$
 is true iff $A_i$ uses resource $r$, $ars_{i,r,s}$ iff it uses $r$ for skill
-$s$, and $art_{i,r,t}$ iff it uses $r$ at $t$:
+$s$, and $art_{i,r}^{t}$ iff it uses $r$ at $t$:
 \begin{align}
     & ar_{i,r} \leftrightarrow \textstyle\sum_{s \in S(A_i) \cap S(r)} ars_{i,r,s} \ge 1
         \label{eq:ar} \\
@@ -89,7 +89,14 @@ combines only the constraints that propagate and conflict, so the solver may
 never take this step on its own. The step matters because only I4 shares its
 variables with resource exclusivity \eqref{eq:excl}.
 
+\pending{In here I can introduce also the derivation of I2 from art + I4}.
+
+
 \paragraph{The pigeonhole.}
+
+\pending{This is where the demonstration of the pigeonhole should acour. Also, the demonstration that JORDI talk with CDCL}.
+
+
 % I4 and I5 are implied: every solution of the model satisfies them, so adding
 % them keeps every solution and the optimum. What they change is what the
 % encoding states explicitly. At an instant $t$, I4 and resource exclusivity
