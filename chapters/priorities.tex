@@ -2,19 +2,16 @@
 % No measured results here: those go to Sec. 5.
 
 The order in which propagation visits the constraints decides the reasons and
-the conflict, and with them which constraints conflict analysis combines
-(Section~\ref{sec:prelim}). \emph{Priority propagation}~\cite{KaiserCM23} makes
-this order a choice for CDCL SAT solvers: every clause has a priority, and the
-solver propagates the high-priority clauses to a fixpoint before it visits any
-low-priority one, returning to them as soon as a low-priority clause propagates
-a literal. We bring priorities to PB solvers to capitalize the cutting-planes
-proof system; when the modeller knows that a set of constraints forms a
-pigeonhole, giving them high priority makes them the first to propagate and
-conflict, so that conflict analysis combines them and the solver is steered
-towards the short refutation that the default order may miss. The solver may
-then propagate literals in a different order and with different reasons, find a
-different conflicting constraint, and learn a different constraint than the
-stock solver.
+the conflict, and with them which constraints conflict analysis combines.
+PriPro~\cite{KaiserCM23} makes this order a choice for
+CDCL SAT solvers: every clause has a priority, and the solver propagates the
+high-priority clauses to a fixpoint before it visits any low-priority one,
+returning to them as soon as a low-priority clause propagates a literal. We
+bring priorities to PB solvers to capitalize the cutting-planes proof system;
+when the modeller knows that a set of constraints forms a pigeonhole, giving
+them high priority makes them the first to propagate and conflict, so that
+conflict analysis combines them and the solver is steered towards the short
+refutation that the default order may miss.
 
 \subsection{Priority Propagation}\label{sec:prio-prop}
 
@@ -53,23 +50,15 @@ single head and, for each literal in trail order, visits first its
 high-priority watches and then its low-priority ones. A high-priority
 constraint that becomes unit through a later literal thus waits behind the
 low-priority watches of every literal before it, so the high-priority
-constraints never reach a fixpoint of their own. Its slack recovery is
-simpler, since one head covers both lists: on a conflict in the low-priority
-list, the high-priority watches of the same literal, all already visited, are
-restored as well. We call the two variants \emph{priority by decision level}
-(Algorithm~\ref{alg:prio}) and \emph{priority by literal}, and report only the
-first: in preliminary runs, priority by literal solved fewer instances than
-priority by decision level and no more than the stock solver
-\pending{solved instances of both variants and of the stock solver}.
+constraints never reach a fixpoint of their own. We call the two variants
+\emph{priority by decision level} (Algorithm~\ref{alg:prio}) and \emph{priority
+by literal}, and report only the first: in preliminary runs, priority by
+literal solved fewer instances than priority by decision level and no more than
+the stock solver.
 
-
-For clarity, we describe both variants with two priorities, which is also what
+We describe both variants with two priorities, which is also what
 our experiments use, but the implementation generalises them to $k > 2$
-priority levels. In priority by decision level, a level is visited only when
-all higher levels are at a fixpoint, and propagation returns to the highest
-level as soon as a lower one propagates a literal. In priority by literal, the
-lists of each literal are visited from the highest level to the lowest.
-
+priority levels.
 
 \subsection{Recovering the Slack}\label{sec:slack}
 
@@ -91,24 +80,34 @@ Suppose, for instance, that the last decision level has put $\ell_1, \dots,
 \ell_5$ on the trail, that $q_H$ has passed all five, that $q_L$ has passed
 $\ell_1$ and $\ell_2$ without propagating, and that a low-priority constraint
 conflicts while the watches of $\ell_3$ are visited. We recover the slack at
-two points: \begin{itemize} \item \emph{Conflict.} Propagation stops in the
+two points: 
+
+\begin{itemize} 
+
+    \item \emph{Conflict.} Propagation stops in the
     middle of one watch list. Only the watches of that list already visited for
     the current literal are restored, and only its head steps back; the other
     head stays where it is. In the example, the visited low-priority watches of
     $\ell_3$ are restored and $q_L$ steps back before $\ell_3$, while $q_H$
-    stays after $\ell_5$. \item \emph{Backjumping.} Removing the last literal
-    of the trail restores its watches in the list of a priority, and steps back
-    the head of that priority, only if that head has passed the literal. In the
-    example, removing $\ell_5$, $\ell_4$ and $\ell_3$ restores their
-    high-priority watches only, and removing $\ell_2$ and $\ell_1$ restores the
-    watches of both lists. \end{itemize} The heads differ only within the last
-    decision level, and conflict analysis backjumps below it, so both heads are
-    equal again when the next propagation starts, and every slack agrees with a
-    single head. Without this recovery, a coefficient counted for a literal
-    that the head of its priority has not passed, or not added back for one it
-    has, would make a constraint propagate literals it does not imply or report
-    a conflict it does not have, or miss ones it does. PriPro \cite{KaiserCM23}
-    needs no such recovery, because a clause watch keeps no counter. 
+    stays after $\ell_5$. 
+
+    \item \emph{Backjumping.} Removing the last literal of the trail restores
+        its watches in the list of a priority, and steps back the head of that
+        priority, only if that head has passed the literal. In the example,
+        removing $\ell_5$, $\ell_4$ and $\ell_3$ restores their high-priority
+        watches only, and removing $\ell_2$ and $\ell_1$ restores the watches
+        of both lists. 
+
+\end{itemize} 
+
+The heads differ only within the last decision level, and conflict analysis
+backjumps below it, so both heads are equal again when the next propagation
+starts, and every slack agrees as with a single head. Without a correct slack
+recovery, a coefficient counted for a literal that the head of its priority has
+not passed, or not added back for one it has, would make a PB constraint
+propagate literals it does not imply or report a conflict it does not have, or
+miss ones it does. PriPro \cite{KaiserCM23} needs no such recovery, because a
+clause watch keeps no counter. 
 
 \subsection{Priority of Learned Constraints}\label{sec:prio-learned}
 
@@ -141,3 +140,13 @@ high-priority constraints of the input are propagated first. In all cases its
 priority never changes afterwards. PriPro, in contrast, prioritises every new learned clause, upgrades resolvents
 of LBD at most 6 when they take part in a conflict, and downgrades all
 prioritised clauses at once at fixed events.
+
+
+
+\mateu{
+One of the weird questions arising could be why are we not prioritizing also the lemmas learnt due to a conflict with a constraint participating in a pigeon hole, for this learnt lemma may be necessary for proving the pigeon-hole. A possible explanation is that the participation of this learnt lemma in the unsatisfiability proof has already happened since the learnt lemma is the one use for unit propagation in backjumping. THIS NEEDS to be CHECKED and SHOWN.
+}
+
+\jordi{
+Mes coses a dir: posar èmfasi en que traiem màxim suc del sistema de prioritats no per podar l'arbre de cerca a nivells de decisió anterior, perquè això no ho fa, sinó per orientar les refutacions. Això és especialment interessant en PB solvers (cf. SAT) perquè podem intentar explotar pigeon holes. Això ens desmarca del Pio Pio, ho fem en problema conegut i amb coloms.
+}

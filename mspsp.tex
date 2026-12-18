@@ -1,7 +1,5 @@
-% Sec. 4 body, \input from main.tex. The time-indexed model and I1-I3 are those of the
-% prior MSPSP paper (BermeoCV26, cited in the third person); I4 and I5 are new.
-
 \paragraph{The MSPSP.}
+
 An instance has activities $A = \{A_1, \dots, A_n\}$ with durations $p_i > 0$,
 and precedences $E$, where $(A_i, A_j) \in E$ means that $A_j$ starts after
 $A_i$ ends; the dummy activities $A_0$ and $A_{n+1}$, of duration 0, mark the
@@ -9,9 +7,9 @@ start and the end of the project. It also has a set $R$ of resources and a set
 $S$ of skills. Resource $r$ masters the skills $S(r) \subseteq S$; we write
 $R(s)$ for the resources that master $s$, and $R(S') = \bigcup_{s \in S'} R(s)$.
 Activity $A_i$ needs $b_{i,s}$ resources with skill $s$, and
-$b_i = \sum_{s} b_{i,s}$ in total; $S(A_i)$ is the set of skills with
+$D_i = \sum_{s} b_{i,s}$ in total; $S(A_i)$ is the set of skills with
 $b_{i,s} > 0$, and $R(A_i) = R(S(A_i))$. A resource contributes at most one
-skill to an activity, serves it during its whole execution, and serves at most
+skill to an activity, and serves it during its whole execution. In addition, a resource serves at most
 one activity at a time. The goal is to minimise the makespan, the start time of
 $A_{n+1}$.
 
@@ -19,113 +17,133 @@ $A_{n+1}$.
 We use the time-indexed model of \citeauthor{BermeoCV26}~\shortcite{BermeoCV26}.
 From the precedences and an upper bound on the makespan, each activity $A_i$
 gets a window $STW(A_i)$ of instants at which it can start and a window
-$RTW(A_i)$ of instants at which it can run. Variable $s_{i,t}$ is true iff
-$A_i$ starts at or before $t$, and $x_{i,t}$ iff $A_i$ runs at $t$. Clauses fix
-$A_0$ at time 0, keep each $s_{i,t}$ true once it is, and enforce the
-precedences; $x_{i,t} \leftrightarrow s_{i,t} \wedge \overline{s}_{i,t-p_i}$;
-and the objective minimises $\sum_t \overline{s}_{n+1,t}$. Variable $ar_{i,r}$
+$RTW(A_i)$ of instants at which it can run. Variable $s_{i}^{t}$ is true iff
+$A_i$ starts at or before $t$, and $x_{i}^{t}$ iff $A_i$ runs at $t$:
+
+\begin{alignat}{2}
+    & && s_{0}^{0} \ge 1
+        \label{eq:s0} \\
+    & \forall i, t\colon\ && \overline{s}_{i}^{t} + s_{i}^{t+1} \ge 1
+        \label{eq:mono} \\
+    & \forall (A_i, A_j) \in E, t\colon\ && \overline{s}_{j}^{t} + s_{i}^{t-p_i} \ge 1
+        \label{eq:prec} \\
+    & \forall i, t\colon\ && x_{i}^{t} \leftrightarrow s_{i}^{t} + \overline{s}_{i}^{t-p_i} \ge 2
+        \label{eq:x}
+\end{alignat}
+
+where $t$ ranges over $STW(A_i)$ in \eqref{eq:mono} and \eqref{eq:prec}, and
+over $RTW(A_i)$ in \eqref{eq:x}. \eqref{eq:s0} fixes $A_0$ at time 0,
+\eqref{eq:mono} keeps each $s_{i}^{t}$ true once it is, \eqref{eq:prec}
+enforces the precedences and \eqref{eq:x} defines $x_{i}^{t}$. Variable $ar_{i,r}$
 is true iff $A_i$ uses resource $r$, $ars_{i,r,s}$ iff it uses $r$ for skill
-$s$, and $art_{i,r,t}$ iff it uses $r$ at $t$:
-\begin{align}
-    & ar_{i,r} \leftrightarrow \textstyle\sum_{s \in S(A_i) \cap S(r)} ars_{i,r,s} \ge 1
+$s$, and $art_{i,r}^{t}$ iff it uses $r$ at $t$:
+
+\begin{alignat}{2}
+    & \forall i, s\colon\ && \sum_{r \in R(s)} ars_{i,r,s} \ge b_{i,s}
+    \label{eq:cover} \\
+    & \forall i, r\colon\ && \sum_{s \in S(A_i) \cap S(r)} ars_{i,r,s} \le 1
+    \label{eq:oneskill} \\
+    & \forall i, r\colon\ && ar_{i,r} \leftrightarrow \sum_{s \in S(A_i) \cap S(r)} ars_{i,r,s} \ge 1
         \label{eq:ar} \\
-    & art_{i,r,t} \leftrightarrow ar_{i,r} + x_{i,t} \ge 2
+    & \forall i, r, t\colon\ && art_{i,r}^{t} \leftrightarrow ar_{i,r} + x_{i}^{t} \ge 2
         \label{eq:art} \\
-    & \textstyle\sum_{r \in R(s)} ars_{i,r,s} \ge b_{i,s}
-        \label{eq:cover} \\
-    & \textstyle\sum_{s \in S(A_i) \cap S(r)} ars_{i,r,s} \le 1
-        \label{eq:oneskill} \\
-    & \textstyle\sum_{i} art_{i,r,t} \le 1
-        \label{eq:excl}
-\end{align}
-for each $A_i \in A$, $r \in R(A_i)$, $s \in S(A_i)$ and $t \in RTW(A_i)$, and
-in \eqref{eq:excl} for each $r \in R$ and instant $t$, over the activities
-that have $art_{i,r,t}$. Constraints \eqref{eq:ar} and \eqref{eq:art} define
-$ar_{i,r}$ and $art_{i,r,t}$; since $ar_{i,r}$ has no time index,
-\eqref{eq:art} keeps a resource with its activity during its whole execution.
-\eqref{eq:cover} covers the demand of each skill, \eqref{eq:oneskill} lets a
-resource contribute one skill to an activity, and \emph{resource exclusivity}
-\eqref{eq:excl} lets it serve one activity at a time. PB solvers take the
-model as it is, and MaxSAT solvers a translation into CNF
-(Section~\ref{sec:exp-setup}).
+    & \forall r, t\colon\ && \sum_{i} art_{i,r}^{t} \le 1
+        \label{eq:excl} \\
+    & \min && \sum_{t} \overline{s}_{n+1}^{t}
+        \label{eq:obj}
+\end{alignat}
+
+where, here and below, $i$ ranges over the activities, $r$ over $R(A_i)$, $s$
+over $S(A_i)$ and $t$ over $RTW(A_i)$, except in \eqref{eq:excl}, where $r$
+ranges over $R$, $t$ over all instants, and $i$ over the activities that have
+$art_{i,r}^{t}$. Constraints \eqref{eq:ar} and \eqref{eq:art} define $ar_{i,r}$
+and $art_{i,r}^{t}$; since $ar_{i,r}$ has no time index, \eqref{eq:art} keeps a
+resource with its activity during its whole execution. \eqref{eq:cover} covers
+the demand of each skill, \eqref{eq:oneskill} lets a resource contribute one
+skill to an activity, and \emph{resource exclusivity} \eqref{eq:excl} lets it
+serve one activity at a time. The objective \eqref{eq:obj}, with $t$ over all
+instants, counts the instants before $A_{n+1}$ starts, which is the makespan.
 
 \paragraph{Known implied constraints.}
+
+
 \citeauthor{BermeoCV26}~\shortcite{BermeoCV26} add as implied constraints the
 cumulative cuts of \citeauthor{montoya2012multi}~\shortcite{montoya2012multi}:
 at each instant, the demand of the running activities for the skills of a
 subset $S' \subseteq S$ cannot exceed the number of resources that master one
 of them,
+
 \begin{equation}
-    \textstyle\sum_{i \,:\, t \in RTW(A_i)} \big(\sum_{s \in S'} b_{i,s}\big)\, x_{i,t}
-        \le |R(S')| . \tag{I3}\label{eq:i3}
+    \forall S', t\colon\ \sum_{i \,:\, t \in RTW(A_i)} \Bigl(\sum_{s \in S'} b_{i,s}\Bigr)\, x_{i}^{t}
+    \le |R(S')| . \tag{$\mathcal{I}$3}\label{eq:i3}
 \end{equation}
-I1 is the case of a single skill, $S' = \{s\}$, and I2 the case $S' = S$,
-which bounds the total demand $\sum_i b_i x_{i,t}$ by $|R|$; for I3, the
-subsets dominated by others are removed \cite{montoya2012multi}. All three
-bound the demand of the running activities by a number of resources fixed
-before the search: they contain no assignment variable, so they cannot say
-which resources are taken.
+
+$\mathcal{I}$1 is the case of a single skill, $S' = \{s\}$, and $\mathcal{I}$2
+the case $S' = S$, which bounds the total demand by $|R|$; for $\mathcal{I}3$,
+the subsets dominated by others are removed \cite{montoya2012multi}. Notice
+that, all three implied constraints bound the demand of the running activities
+by a number of resources fixed before the search: they contain no assignment
+variable, so they cannot say which resources are taken.
 
 \paragraph{New implied constraints.}
-By \eqref{eq:cover}, \eqref{eq:oneskill} and \eqref{eq:ar}, $A_i$ uses at
-least $b_i$ distinct resources, and by \eqref{eq:art} it uses all of them at
-every instant it runs. For each $A_i \in A$ and $t \in RTW(A_i)$:
-\begin{align}
-    b_i\,\overline{x}_{i,t} + \textstyle\sum_{r \in R(A_i)} art_{i,r,t} &\ge b_i
-        \tag{I4}\label{eq:i4} \\
-    \textstyle\sum_{r \in R(A_i)} ar_{i,r} &\ge b_i
-        \tag{I5}\label{eq:i5}
-\end{align}
-Both count the resources assigned to $A_i$: I5 once, over $ar_{i,r}$, and I4
-at every instant, over $art_{i,r,t}$. Adding to I5 the clauses
-$art_{i,r,t} + \overline{ar}_{i,r} + \overline{x}_{i,t} \ge 1$ of
-\eqref{eq:art}, one for each $r \in R(A_i)$, cancels every $ar_{i,r}$ and gives
-\[
-    |R(A_i)|\,\overline{x}_{i,t} + \textstyle\sum_{r \in R(A_i)} art_{i,r,t} \ge b_i ,
-\]
-which is I4 once saturation lowers the coefficient of $\overline{x}_{i,t}$ to
-$b_i$. A single sum and a saturation separate them, but conflict analysis
-combines only the constraints that propagate and conflict, so the solver may
-never take this step on its own. The step matters because only I4 shares its
-variables with resource exclusivity \eqref{eq:excl}.
+
+By \eqref{eq:cover}, \eqref{eq:oneskill} and \eqref{eq:ar}, $A_i$ uses at least
+$D_i$ distinct resources, and by \eqref{eq:art} it uses all of them at every
+instant it runs:
+
+\begin{alignat}{2}
+    & \forall i, t\colon\ && x_{i}^{t} \rightarrow \sum_{r \in R(A_i)} art_{i,r}^{t}  \ge D_i
+    \tag{$\mathcal{I}$4}\label{eq:i4} \\
+    & \forall i\colon\ && \sum_{r \in R(A_i)} ar_{i,r} \ge D_i
+    \tag{$\mathcal{I}5$}\label{eq:i5}
+\end{alignat}
+
+Both count the resources assigned to $A_i$: \eqref{eq:i4} at every instant over
+$art_{i,r}^{t}$, and \eqref{eq:i5} once over $ar_{i,r}$.
+
 
 \paragraph{The pigeonhole.}
-% I4 and I5 are implied: every solution of the model satisfies them, so adding
-% them keeps every solution and the optimum. What they change is what the
-% encoding states explicitly. At an instant $t$, I4 and resource exclusivity
-% \eqref{eq:excl} form a generalised pigeonhole formula: each running activity
-% $A_i$ brings $b_i$ pigeons that need distinct holes in $R(A_i)$, and each
-% resource is a hole for at most one activity. Adding I4 over the activities
-% that can run at $t$ and \eqref{eq:excl} over their resources cancels every
-% $art_{i,r,t}$ and gives I2. Restricting I4 to the skills of a subset
-% $S' \subseteq S$, with demand $\sum_{s \in S'} b_{i,s}$ over the resources
-% $R(A_i) \cap R(S')$, gives I3 in the same way, and I4 itself is the case
-% $S' = S$. I4 thus gives I2 but not I3, which fits the results of
-% Section~\ref{sec:experiments}, where the two complement each other; we do not
-% evaluate the restricted variant. Over a subset of the running activities, the
-% same sum bounds their demand by the resources that the other activities leave
-% free, which I1--I3 cannot express.
-% 
-% \begin{example}\label{ex:php}
-% Let $A_1$, $A_2$ and $A_3$ each need one resource with skill $s_1$, and $A_4$
-% one with skill $s_2$, where $R(s_1) = \{r_1, r_2, r_3\}$ and
-% $R(s_2) = \{r_3, r_4\}$, and let all four run at $t$. I1--I3 hold:
-% the demand is $3 \le 3$ for $s_1$, $1 \le 2$ for $s_2$ and $4 \le 4$ for both.
-% If $A_4$ takes $r_3$, then $A_1$, $A_2$ and $A_3$ are three pigeons for the
-% two holes $r_1$ and $r_2$, but propagation stops: \eqref{eq:excl} for $r_3$
-% removes $r_3$ from them, and each of their I4 still has two resources to
-% choose from. Adding these three I4 to \eqref{eq:excl} for $r_1$, $r_2$ and
-% $r_3$ cancels every $art_{i,r,t}$ with $i \le 3$ and gives
-% \[
-%     x_{1,t} + x_{2,t} + x_{3,t} + art_{4,3,t} \le 3 ,
-% \]
-% which propagates that $A_4$ does not use $r_3$ while the others run. I1--I3
-% cannot express this, as they contain no assignment variable.
-% \end{example}
-% 
-% The sum has one constraint per activity and per resource, however many there
-% are, whereas every resolution refutation of the clausal pigeonhole has
-% exponential size (Section~\ref{sec:prelim}). We call I4 and resource
-% exclusivity \eqref{eq:excl} the \emph{pigeonhole constraints} $\mathcal{P}$,
-% and the rest of the encoding $\overline{\mathcal{P}}$;
-% Section~\ref{sec:experiments} gives $\mathcal{P}$ high priority.
+
+At an instant $t$, \eqref{eq:i4} and resource exclusivity \eqref{eq:excl}
+form a generalised pigeonhole formula: a running activity $A_i$ brings $D_i$
+pigeons that need distinct holes in $R(A_i)$, and each resource is a hole for
+at most one activity. Let $A'$ be a set of activities that can run at $t$,
+and $R(A') = \bigcup_{A_i \in A'} R(A_i)$. Adding the PB form of
+\eqref{eq:i4} over $A'$, and subtracting \eqref{eq:excl} over $R(A')$ with
+only the activities of $A'$ in its sums, cancels every $art_{i,r}^{t}$:
+
+\[
+\begin{array}{r@{\;}l}
+  \sum_{A_i \in A'} \bigl( D_i\,\overline{x}_{i}^{t} + \sum_{r \in R(A_i)} art_{i,r}^{t} \bigr)
+    & \ge \sum_{A_i \in A'} D_i \\
+  \sum_{r \in R(A')} \sum_{A_i \in A'} art_{i,r}^{t} & \le |R(A')| \\ \hline
+  \sum_{A_i \in A'} D_i\, x_{i}^{t} & \le |R(A')|
+\end{array}
+\]
+
+If $\sum_{A_i \in A'} D_i > |R(A')|$, the activities of $A'$ cannot all run at
+$t$: with every $x_{i}^{t}$ true, cutting planes refutes it with simple sums as
+it refutes the pigeonhole formulas, but those are hard for resolution
+(Section~\ref{sec:prelim}). \wnote{Note that with $A'$ the set of all the
+activities that can run at $t$, gives $\mathcal{I}$2, since $|R(A')| \le
+|R|$}{I don't know if I need to mention, it seems kinda obvious}.
+
+\eqref{eq:i5} leads to the same pigeonhole, one step later. For each
+$r \in R(A_i)$, \eqref{eq:art} contains the clause
+$art_{i,r}^{t} + \overline{ar}_{i,r} + \overline{x}_{i}^{t} \ge 1$. Adding
+these clauses to \eqref{eq:i5} cancels every $ar_{i,r}$,
+
+\[
+\begin{array}{r@{\;}l}
+  \sum_{r \in R(A_i)} ar_{i,r} & \ge D_i \\
+  \sum_{r \in R(A_i)} \bigl( art_{i,r}^{t} + \overline{ar}_{i,r} + \overline{x}_{i}^{t} \bigr) & \ge |R(A_i)| \\ \hline
+  |R(A_i)|\,\overline{x}_{i}^{t} + \sum_{r \in R(A_i)} art_{i,r}^{t} & \ge D_i
+\end{array}
+\]
+
+and saturation lowers the coefficient of $\overline{x}_{i}^{t}$ to $D_i$, which
+gives the PB form of \eqref{eq:i4}. A single sum and a saturation separate
+them, but the solver may never take this step on its own. The step matters
+because only \eqref{eq:i4} shares its variables with resource exclusivity
+\eqref{eq:excl}.
+
