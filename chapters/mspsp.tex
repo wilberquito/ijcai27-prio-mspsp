@@ -21,48 +21,50 @@ $RTW(A_i)$ of instants at which it can run. Variable $s_{i}^{t}$ is true iff
 $A_i$ starts at or before $t$, and $x_{i}^{t}$ iff $A_i$ runs at $t$:
 
 \begin{alignat}{2}
-    & && s_{0}^{0} \ge 1
+    & s_{0}^{0} \ge 1 &&
         \label{eq:s0} \\
-    & \forall i, t\colon\ && \overline{s}_{i}^{t} + s_{i}^{t+1} \ge 1
+    & \overline{s}_{i}^{t} + s_{i}^{t+1} \ge 1 &\quad& \forall i, t
         \label{eq:mono} \\
-    & \forall (A_i, A_j) \in E, t\colon\ && \overline{s}_{j}^{t} + s_{i}^{t-p_i} \ge 1
+    & \overline{s}_{j}^{t} + s_{i}^{t-p_i} \ge 1 &\quad& \forall (A_i, A_j) \in E, t
         \label{eq:prec} \\
-    & \forall i, t\colon\ && x_{i}^{t} \leftrightarrow s_{i}^{t} + \overline{s}_{i}^{t-p_i} \ge 2
+    & x_{i}^{t} \leftrightarrow s_{i}^{t} + \overline{s}_{i}^{t-p_i} \ge 2 &\quad& \forall i, t
         \label{eq:x}
 \end{alignat}
 
 where $t$ ranges over $STW(A_i)$ in \eqref{eq:mono} and \eqref{eq:prec}, and
 over $RTW(A_i)$ in \eqref{eq:x}. \eqref{eq:s0} fixes $A_0$ at time 0,
-\eqref{eq:mono} keeps each $s_{i}^{t}$ true once it is, \eqref{eq:prec}
-enforces the precedences and \eqref{eq:x} defines $x_{i}^{t}$. Variable $ar_{i,r}$
-is true iff $A_i$ uses resource $r$, $ars_{i,r,s}$ iff it uses $r$ for skill
-$s$, and $art_{i,r}^{t}$ iff it uses $r$ at $t$:
+\eqref{eq:mono} keeps $s_{i}^{t}$ true from the start of $A_i$ onwards,
+\eqref{eq:prec} enforces the precedences and \eqref{eq:x} defines
+$x_{i}^{t}$. Variable $ar_{i,r}$ is true iff $A_i$ uses resource $r$,
+$ars_{i,r,s}$ iff it uses $r$ for skill $s$, and $art_{i,r}^{t}$ iff it uses
+$r$ at $t$:
 
 \begin{alignat}{2}
-    & \forall i, s\colon\ && \sum_{r \in R(s)} ars_{i,r,s} \ge b_{i,s}
+    & \sum_{r \in R(s)} ars_{i,r,s} \ge b_{i,s} &\quad& \forall i, s
     \label{eq:cover} \\
-    & \forall i, r\colon\ && \sum_{s \in S(A_i) \cap S(r)} ars_{i,r,s} \le 1
+    & \sum_{s \in S(A_i) \cap S(r)} ars_{i,r,s} \le 1 &\quad& \forall i, r
     \label{eq:oneskill} \\
-    & \forall i, r\colon\ && ar_{i,r} \leftrightarrow \sum_{s \in S(A_i) \cap S(r)} ars_{i,r,s} \ge 1
+    & ar_{i,r} \leftrightarrow \sum_{s \in S(A_i) \cap S(r)} ars_{i,r,s} \ge 1 &\quad& \forall i, r
         \label{eq:ar} \\
-    & \forall i, r, t\colon\ && art_{i,r}^{t} \leftrightarrow ar_{i,r} + x_{i}^{t} \ge 2
+    & art_{i,r}^{t} \leftrightarrow ar_{i,r} + x_{i}^{t} \ge 2 &\quad& \forall i, r, t
         \label{eq:art} \\
-    & \forall r, t\colon\ && \sum_{i} art_{i,r}^{t} \le 1
+    & \sum_{i \,:\, r \in R(A_i),\ t \in RTW(A_i)} art_{i,r}^{t} \le 1 &\quad& \forall r, t
         \label{eq:excl} \\
-    & \min && \sum_{t} \overline{s}_{n+1}^{t}
+    & \min \sum_{t} \overline{s}_{n+1}^{t} &&
         \label{eq:obj}
 \end{alignat}
 
 where, here and below, $i$ ranges over the activities, $r$ over $R(A_i)$, $s$
 over $S(A_i)$ and $t$ over $RTW(A_i)$, except in \eqref{eq:excl}, where $r$
-ranges over $R$, $t$ over all instants, and $i$ over the activities that have
-$art_{i,r}^{t}$. Constraints \eqref{eq:ar} and \eqref{eq:art} define $ar_{i,r}$
-and $art_{i,r}^{t}$; since $ar_{i,r}$ has no time index, \eqref{eq:art} keeps a
-resource with its activity during its whole execution. \eqref{eq:cover} covers
-the demand of each skill, \eqref{eq:oneskill} lets a resource contribute one
-skill to an activity, and \emph{resource exclusivity} \eqref{eq:excl} lets it
-serve one activity at a time. The objective \eqref{eq:obj}, with $t$ over all
-instants, counts the instants before $A_{n+1}$ starts, which is the makespan.
+ranges over $R$, $t$ over all instants, and the sum over the activities that
+can use $r$ at $t$. Constraint \eqref{eq:cover} covers the demand of each
+skill, \eqref{eq:oneskill} lets a resource contribute one skill to an activity.
+Constraints \eqref{eq:ar} and \eqref{eq:art} define $ar_{i,r}$ and
+$art_{i,r}^{t}$; since $ar_{i,r}$ has no time index, \eqref{eq:art} keeps a
+resource with its activity during its whole execution, and \emph{resource
+exclusivity} \eqref{eq:excl} lets it serve one activity at a time. The
+objective \eqref{eq:obj}, with $t$ over all instants, counts the instants
+before $A_{n+1}$ starts, which is the makespan.
 
 \paragraph{Known implied constraints.}
 
@@ -74,8 +76,8 @@ subset $S' \subseteq S$ cannot exceed the number of resources that master one
 of them,
 
 \begin{equation}
-    \forall S', t\colon\ \sum_{i \,:\, t \in RTW(A_i)} \Bigl(\sum_{s \in S'} b_{i,s}\Bigr)\, x_{i}^{t}
-    \le |R(S')| . \tag{$\mathcal{I}$3}\label{eq:i3}
+    \sum_{i \,:\, t \in RTW(A_i)} \Bigl(\sum_{s \in S'} b_{i,s}\Bigr)\, x_{i}^{t}
+    \le |R(S')| \quad \forall S', t . \tag{$\mathcal{I}$3}\label{eq:i3}
 \end{equation}
 
 $\mathcal{I}$1 is the case of a single skill, $S' = \{s\}$, and $\mathcal{I}$2
@@ -92,14 +94,14 @@ $D_i$ distinct resources, and by \eqref{eq:art} it uses all of them at every
 instant it runs:
 
 \begin{alignat}{2}
-    & \forall i, t\colon\ && x_{i}^{t} \rightarrow \sum_{r \in R(A_i)} art_{i,r}^{t}  \ge D_i
+    & x_{i}^{t} \rightarrow \sum_{r \in R(A_i)} art_{i,r}^{t}  \ge D_i &\quad& \forall i, t
     \tag{$\mathcal{I}$4}\label{eq:i4} \\
-    & \forall i\colon\ && \sum_{r \in R(A_i)} ar_{i,r} \ge D_i
+    & \sum_{r \in R(A_i)} ar_{i,r} \ge D_i &\quad& \forall i
     \tag{$\mathcal{I}5$}\label{eq:i5}
 \end{alignat}
 
 Both count the resources assigned to $A_i$: \eqref{eq:i4} at every instant over
-$art_{i,r}^{t}$, and \eqref{eq:i5} once over $ar_{i,r}$.
+$art_{i,r}^{t}$, and \eqref{eq:i5} once over $ar_{i,r}$. \pending{I need to put the time quantifiers for i4}
 
 
 \paragraph{The pigeonhole.}
@@ -107,29 +109,33 @@ $art_{i,r}^{t}$, and \eqref{eq:i5} once over $ar_{i,r}$.
 At an instant $t$, \eqref{eq:i4} and resource exclusivity \eqref{eq:excl}
 form a generalised pigeonhole formula: a running activity $A_i$ brings $D_i$
 pigeons that need distinct holes in $R(A_i)$, and each resource is a hole for
-at most one activity. Let $A'$ be a set of activities that can run at $t$,
-and $R(A') = \bigcup_{A_i \in A'} R(A_i)$. Adding the PB form of
-\eqref{eq:i4} over $A'$, and subtracting \eqref{eq:excl} over $R(A')$ with
-only the activities of $A'$ in its sums, cancels every $art_{i,r}^{t}$:
+at most one activity. Only the activities with $t \in RTW(A_i)$ bring pigeons,
+and each of their $art_{i,r}^{t}$ occurs once in \eqref{eq:i4} and once in
+\eqref{eq:excl}. Let $A'$ be a set of such activities, and
+$R(A') = \bigcup_{A_i \in A'} R(A_i)$. Adding the PB form of \eqref{eq:i4}
+over $A'$, and subtracting \eqref{eq:excl} over $R(A')$, after the literal
+axioms $art_{j,r}^{t} \ge 0$ remove from it the activities $A_j \notin A'$,
+cancels every $art_{i,r}^{t}$:
 
 \[
 \begin{array}{r@{\;}l}
   \sum_{A_i \in A'} \bigl( D_i\,\overline{x}_{i}^{t} + \sum_{r \in R(A_i)} art_{i,r}^{t} \bigr)
     & \ge \sum_{A_i \in A'} D_i \\
-  \sum_{r \in R(A')} \sum_{A_i \in A'} art_{i,r}^{t} & \le |R(A')| \\ \hline
+  \sum_{A_i \in A'} \sum_{r \in R(A_i)} art_{i,r}^{t} & \le |R(A')| \\ \hline
   \sum_{A_i \in A'} D_i\, x_{i}^{t} & \le |R(A')|
 \end{array}
 \]
 
 If $\sum_{A_i \in A'} D_i > |R(A')|$, the activities of $A'$ cannot all run at
-$t$: with every $x_{i}^{t}$ true, cutting planes refutes it with simple sums as
-it refutes the pigeonhole formulas, but those are hard for resolution
+$t$: with every $x_{i}^{t}$ true, cutting planes refutes it with a linear
+number of additions, as it refutes the pigeonhole formulas, but those are hard
+for resolution
 (Section~\ref{sec:prelim}). \wnote{Note that with $A'$ the set of all the
 activities that can run at $t$, gives $\mathcal{I}$2, since $|R(A')| \le
 |R|$}{I don't know if I need to mention, it seems kinda obvious}.
 
 \eqref{eq:i5} leads to the same pigeonhole, one step later. For each
-$r \in R(A_i)$, \eqref{eq:art} contains the clause
+$t \in RTW(A_i)$ and $r \in R(A_i)$, \eqref{eq:art} contains the clause
 $art_{i,r}^{t} + \overline{ar}_{i,r} + \overline{x}_{i}^{t} \ge 1$. Adding
 these clauses to \eqref{eq:i5} cancels every $ar_{i,r}$,
 
