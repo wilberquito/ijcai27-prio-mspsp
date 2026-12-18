@@ -5,21 +5,23 @@
 
 \paragraph{Pseudo-Boolean constraints.}
 
-A \emph{literal} $\ell$ is a Boolean variable $x$ or its negation $\overline{x}
-= 1 - x$. A pseudo-Boolean (PB) constraint $C$ in \emph{normalized form} is
-$\sum_i a_i \ell_i \ge A$, where the coefficients $a_i$ and the degree $A$ are
-positive integers and no variable occurs twice. A clause is a PB constraint
-with $d = 1$ and every $a_i = 1$, and a cardinality constraint is one with
-every $a_i = 1$. For a variable $z$, the implication $z \rightarrow C$ can be
-written as one PB constraint and the equivalence $z \leftrightarrow C$ as two
-\cite{BogaertsGMN23}. Under a partial assignment, the \emph{slack} of $C$ is:
+A \emph{literal} $\ell$ is a pseudo-Boolean variable $x$ or its negation
+$\overline{x} = 1 - x$ that takes values of $x \mapsto 1$ or $x \mapsto 0$. a
+PB constraint $C$ in \emph{normalized form} is $\sum_i a_i \ell_i \ge d$, where
+the coefficients $a_i$ and the degree $A$ are positive integers and no variable
+occurs twice. PB constraints generalizes clauses and cardinality constraints,
+where a clause is a PB constraint with $d = 1$ and every $a_i = 1$, and a
+cardinality constraint is one with every $a_i = 1$. For a variable $z$, the
+implication $z \rightarrow C$ can be written as one PB constraint and the
+equivalence $z \leftrightarrow C$ as two \cite{BogaertsGMN23}. Under a partial
+assignment $\rho$, the \emph{slack} of $C$ is:
 
 \[
-  slack(C) = \sum_{i \,:\, \ell_i \text{ not falsified}} a_i \; - \; A .
+  slack(C; \rho) = \sum_{i \,:\, \ell_i \text{ not falsified by } \rho} a_i \; - \; d.
 \]
 
-$C$ is \emph{conflicting} when $slack(C) < 0$, and it \emph{propagates} every
-unassigned literal $\ell_j$ with $a_j > slack(C)$, since falsifying $\ell_j$
+$C$ is \emph{conflicting} when $slack(C; \rho) < 0$, and it \emph{propagates} every
+unassigned literal $\ell_j$ with $a_j > slack(C; \rho)$, since falsifying $\ell_j$
 would make it conflicting.
 
 
@@ -50,26 +52,27 @@ that propagated it. When a constraint conflicts, conflict analysis walks the
 trail backwards. For each literal $\ell$ whose negation occurs in the current
 constraint, it weakens and divides the reason of $\ell$ so that $\ell$ has
 coefficient one, and adds it, multiplied by the coefficient of
-$\overline{\ell}$, to the current constraint, so that $\ell$ cancels. Similar
-to Conflict-driven in SAT, the conflict analysis stops when the
-First-Unique-Implication Point is found, that is, when an \emph{asserting}
-literal can be propagated after backjumping, when such constraint is found, the
-solver learns it and backjumps. Every learned constraint thus has a
-cutting-planes derivation from the conflicting constraint and the reasons met
-on the trail, and from no other constraint: whether the solver finds a short
-refutation depends on which constraints propagate and conflict.
+$\overline{\ell}$, to the current constraint, so that $\ell$ cancels. As in
+CDCL, where analysis stops at the first unique implication point, it stops as
+soon as the current constraint is \emph{asserting}, that is, it propagates some
+literal after backjumping. The solver then learns this constraint and
+backjumps. Every learned constraint thus has a cutting-planes derivation from
+the conflicting constraint and the reasons met on the trail, and from no other
+constraint.
 
 \paragraph{Propagation order.}
-Propagation follows a watched-literal scheme \cite{MoskewiczMZZM01}: a head $q$
-runs over the trail, and for each literal $\ell$ it passes, the solver visits
-the constraints that watch $\overline{\ell}$. Clauses and cardinality
-constraints are watched as in SAT. For a general PB constraint, RoundingSat
+
+Propagation in conflict-driven PB solvers follows the watched-literal scheme
+\cite{MoskewiczMZZM01}: a head $q$ runs over the trail, and for each literal
+$\ell$ it passes, the solver visits the constraints that watch
+$\overline{\ell}$. A clause watches two literals, as in SAT, and a cardinality
+constraint of degree $d$ watches $d+1$, so that it cannot propagate while none
+of them is falsified \cite{ChaiK05}. For a general PB constraint, RoundingSat
 uses counting or watched propagation \cite{Devriendt20}, which keep the slack
-over all the literals of the constraint or over its watched literals only:
-visiting the watch of a falsified literal $\ell_i$ subtracts $a_i$, and
-backjumping adds it back. When several constraints could propagate the same
-literal, the first one visited becomes its reason, and when several are
-conflicting, the first one visited is the conflict from which conflict
-analysis starts. Without a conflict, the order does not change which literals
-are propagated, only their reasons. The order in which watches are visited
-thus decides which constraints conflict analysis combines.
+over all the literals of the constraint or over its watched literals only. When
+several constraints could propagate the same literal, the first one visited
+becomes its reason, and when several are conflicting, the first one visited is
+the conflict from which conflict analysis starts. Without a conflict, the order
+does not change which literals are propagated, only their reasons. Thus, the
+order in which watches are visited, decides which constraints conflict analysis
+combines.
