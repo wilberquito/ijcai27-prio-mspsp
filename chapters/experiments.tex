@@ -5,30 +5,43 @@
 % c prio learned/cores/optimizer to show where the learned constraints went.
 % Sec. 3 promises a comparison of priority by decision level and by literal here.
 
+In this section we show the performance of two MaxSAT, EvalMaxSAT and MaxCDCL,
+and from PB we use the most well know PB solver; RoundingSat. Also, we introduce a variant
+of RoundingSat which incorporates the priorities algorithm.
+
+The comparative agains MaxSAT is important because it shows how well enginyered are such solvers
+and also the barrier that they would never overpass (meaning the proof system under the hood). On the
+other hand, a prommissing alternative, that is fair to say that its raw power is not the same as SAT-based
+solver but it laverage a exponentially stronger proof system, it can surpass SAT based solver taken
+into account its proof system when you model the problem.
+
 \subsection{Setup}\label{sec:exp-setup}
 % To add: instances (N = 1142), timeout (600 s), hardware (1 core, 5 GB), solvers.
 
 We split the constraints of the input into the studied group $\mathcal{P}$, the
-pigeonhole constraints (resource exclusivity and I4,
-Section~\ref{sec:mspsp}), and the rest of the encoding $\overline{\mathcal{P}}$, and run
-three settings. In the \emph{pigeonhole-first} setting, $\mathcal{P}$ has high priority
-and $\overline{\mathcal{P}}$ low priority. In the \emph{pigeonhole-last} setting, $\mathcal{P}$ has
-low priority and $\overline{\mathcal{P}}$ high priority. The third setting marks no
-constraint, and the solver propagates in the stock order.
+pigeonhole constraints (resource exclusivity and I4, Section~\ref{sec:mspsp}),
+and the rest of the encoding $\overline{\mathcal{P}}$, and run three settings.
+In the \emph{pigeonhole-first} setting, $\mathcal{P}$ has high priority and
+$\overline{\mathcal{P}}$ low priority. In the \emph{pigeonhole-last} setting,
+$\mathcal{P}$ has low priority and $\overline{\mathcal{P}}$ high priority. The
+third setting marks no constraint, and the solver propagates in the stock
+order.
 
 \paragraph{The default priority.}
-Only the constraints of the input belong to $\mathcal{P}$ or $\overline{\mathcal{P}}$. The
-constraints that the solver creates (Section~\ref{sec:prio-learned}) are not
-studied, so the default priority is the priority of $\overline{\mathcal{P}}$: low in the
-pigeonhole-first setting and high in the pigeonhole-last one. A single option
-of the solver sets it, and our experiment scripts derive it from the same
-choice that marks the input, so it always matches the priority of
-$\overline{\mathcal{P}}$. A fixed low priority would instead put the bounds on the
-objective, the cores and the other constraints for optimization next to the
-pigeonhole whenever the pigeonhole has low priority, and mix their effect with
-the one we measure. The constraints that fix the dummy activities and the bound
-on the makespan are propagated before the first decision whatever their
-priority, so they keep low priority in both settings.
+
+Only the constraints of the input belong to $\mathcal{P}$ or
+$\overline{\mathcal{P}}$. The constraints that the solver creates
+(Section~\ref{sec:prio-learned}) are not studied, so the default priority is
+the priority of $\overline{\mathcal{P}}$: low in the pigeonhole-first setting
+and high in the pigeonhole-last one. A single option of the solver sets it, and
+our experiment scripts derive it from the same choice that marks the input, so
+it always matches the priority of $\overline{\mathcal{P}}$. A fixed low
+priority would instead put the bounds on the objective, the cores and the other
+constraints for optimization next to the pigeonhole whenever the pigeonhole has
+low priority, and mix their effect with the one we measure. The constraints
+that fix the dummy activities and the bound on the makespan are propagated
+before the first decision whatever their priority, so they keep low priority in
+both settings.
 
 \paragraph{Learned constraints.}
 The three policies of Section~\ref{sec:prio-learned} keep their definitions in
