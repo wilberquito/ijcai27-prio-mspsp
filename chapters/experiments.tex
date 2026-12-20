@@ -5,23 +5,88 @@
 % c prio learned/cores/optimizer to show where the learned constraints went.
 % Sec. 3 promises a comparison of priority by decision level and by literal here.
 
-In this section we show the performance of two MaxSAT, EvalMaxSAT and MaxCDCL,
-and from PB we use the most well know PB solver; RoundingSat. Also, we introduce a variant
-of RoundingSat which incorporates the priorities algorithm.
+We evaluate the two parts of this paper, the encoding and the search, on the
+MSPSP as an optimization problem, with two questions. First, does the benefit of
+an implied constraint depend on the proof system of the solver, and not only on
+what the constraint propagates? Second, does RoundingSat solve more instances
+when the constraints of the pigeonhole are the first to propagate?
 
-The comparative agains MaxSAT is important because it shows how well enginyered are such solvers
-and also the barrier that they would never overpass (meaning the proof system under the hood). On the
-other hand, a prommissing alternative, that is fair to say that its raw power is not the same as SAT-based
-solver but it laverage a exponentially stronger proof system, it can surpass SAT based solver taken
-into account its proof system when you model the problem.
+\paragraph{MaxSAT against PB.}
+An implied constraint can help a solver in two ways. It can propagate literals
+that the rest of the encoding does not, which prunes the search of any solver.
+It can also take part in conflict analysis, and what the solver learns from it
+then depends on its proof system. To tell the two apart, we give the same model,
+with the same implied constraints, to solvers with different proof systems.
+EvalMaxSAT and MaxCDCL are built on CDCL SAT solvers. They are highly engineered
+and outperformed PB solvers on the MSPSP \cite{BermeoCV26}, but they learn by
+resolution, and no engineering makes their refutation of a pigeonhole shorter
+than resolution allows (Section~\ref{sec:prelim}). RoundingSat is the opposite
+case: its propagation and its conflict analysis cost more, but it learns by
+cutting planes. It can make up for its lower speed only where the encoding
+states a structure that cutting planes refutes in few steps. Comparing both
+kinds of solver on \eqref{eq:i3}, which bounds the demand by a constant, and on
+\eqref{eq:i4}, which states the pigeonhole, shows whether an encoding has to be
+designed for the proof system as well as for propagation.
+
+\paragraph{Priorities on and off the pigeonhole.}
+Stating the pigeonhole does not ensure that the solver uses it, since conflict
+analysis combines only the conflicting constraint and the reasons it meets
+(Section~\ref{sec:priorities}). Our encoder labels each constraint with its
+group, one per family of constraints of Section~\ref{sec:mspsp}, and we choose
+which groups get high priority. Priorities are relative: marking every group
+would give the stock order back, so the groups that we leave out matter as much
+as those that we mark. We therefore use them in both directions. Marking the
+pigeonhole and leaving out the rest tests whether propagating it first steers
+conflict analysis towards the short refutation. Marking the rest and leaving out
+the pigeonhole is the control: the formula, the solver and the mechanism are the
+same, and only the role of the pigeonhole changes. If any split into two
+priorities helped, both directions would improve on the stock order; if the
+pigeonhole is what helps, only the first one should.
 
 \subsection{Setup}\label{sec:exp-setup}
-% To add: instances (N = 1142), timeout (600 s), hardware (1 core, 5 GB), solvers.
 
+\paragraph{Instances and resources.}
+We use the 1142 publicly available MSPSP instances of
+\citeauthor{YoungFS17}~\shortcite{YoungFS17}, also used in \cite{BermeoCV26PoS}. Every
+run of every solver gets the same resources on the same node,
+which has two 128-core AMD EPYC 9755 processors at up to 4.1~GHz and 1.5~TB of
+memory: one physical core, which no other run shares, and 5~GB of memory. A solver has 600
+seconds of wall-clock time per instance, without counting the time to write the
+encoding.
+
+\paragraph{Solvers.}
+EvalMaxSAT \cite{Avellaneda20} is a core-guided MaxSAT solver, and MaxCDCL
+\cite{LiXCMHH21} combines clause learning with branch and bound; we use their
+2024 versions. From PB we use RoundingSat \cite{ElffersN18}, with its linear,
+core-guided and hybrid search, and our version of it with priorities
+(Section~\ref{sec:priorities}). To compare the proof systems and not the engines
+around them, we turn off the integer programming solver that EvalMaxSAT can call
+and the linear programming solver of RoundingSat.
+
+\paragraph{Encodings.}
+Both kinds of solver start from the model of Section~\ref{sec:mspsp} and from
+the same nine choices of implied constraints: none, each of the five alone,
+$\mathcal{I}$1 with $\mathcal{I}$2, \eqref{eq:i3} with \eqref{eq:i4}, and
+\eqref{eq:i3} with \eqref{eq:i4} and \eqref{eq:i5}. RoundingSat reads the
+constraints as they are. For MaxSAT we translate them to CNF in six ways, with
+three encodings of the at-most-one constraints (quadratic, logarithmic and
+Heule's) and two of $\mathcal{I}$1--$\mathcal{I}$3: a BDD, and an MDD that also
+exploits that activities linked by precedences never run at the same time
+\cite{BofillCNSUV22}.
+
+\paragraph{Configurations compared.}
+We run every combination of the above: six translations to CNF for each MaxSAT
+solver and three search modes for RoundingSat, each with the nine choices of
+implied constraints. To compare the solvers, we fix one configuration for each
+of them, the one that solves the most instances in total over the nine choices,
+and never pick the best one per instance. For both EvalMaxSAT and MaxCDCL it is
+the quadratic encoding with the MDD, and for RoundingSat it is hybrid search.
+
+\paragraph{Priority settings.}
 We split the constraints of the input into the studied group $\mathcal{P}$, the
-pigeonhole constraints (resource exclusivity and I4, Section~\ref{sec:mspsp}),
-and the rest of the encoding $\overline{\mathcal{P}}$, and run three settings.
-In the \emph{pigeonhole-first} setting, $\mathcal{P}$ has high priority and
+pigeonhole constraints \eqref{eq:excl} and \eqref{eq:i4}, and the rest of the
+encoding $\overline{\mathcal{P}}$, and run three settings. In the
+\emph{pigeonhole-first} setting, $\mathcal{P}$ has high priority and
 $\overline{\mathcal{P}}$ low priority. In the \emph{pigeonhole-last} setting,
 $\mathcal{P}$ has low priority and $\overline{\mathcal{P}}$ high priority. The
 third setting marks no constraint, and the solver propagates in the stock
@@ -76,44 +141,3 @@ and whose priority no policy decides has the priority of $\overline{\mathcal{P}}
 \label{tab:complement}
 \end{table}
 
-\subsection{Propagating the Pigeonhole First}\label{sec:exp-first}
-% Data of the notes below: earlier pigeonhole-first runs, old build, rs-prio-dl,
-% unary-time+imp4, implied 00010, 1142 instances, 1core-5g solver-stats of the mspsp repo.
-
-In the pigeonhole-first setting, the pigeonhole constraints are the first to
-propagate and conflict, so conflict analysis combines them before any other
-constraint, and with lift the learned constraints derived mostly from them keep
-propagating first. We compare this setting with the stock order across the
-three policies and \wnote{several lift ratios}{Lift grid: in the earlier runs
-(old build) the share of learned constraints that lift raises barely changes
-from $\lambda = 0.6$ to $\lambda = 1$ (core-guided 3--4\%, hybrid 6--8\%, linear 9--11\%),
-so those ratios are close to duplicate runs. It changes below: $\lambda = 0.1$
-$\approx$97\%, $0.2$ $\approx$72--76\%, $0.3$ 17--31\%. Run 0.1, 0.2, 0.3, 0.5,
-0.8.}. \pending{Results: solved instances per search mode and policy, against
-the stock order.}
-
-\subsection{Propagating the Pigeonhole Last}\label{sec:exp-complement}
-
-Giving the pigeonhole constraints high priority changes two things at once:
-the pigeonhole is propagated first, and the solver propagates with two
-priority levels instead of one. The pigeonhole-last setting tells the two
-apart. It keeps the two levels but reverses the order: the solver reaches a
-high-priority fixpoint over the rest of the encoding before it visits any
-pigeonhole constraint. If the gains of Section~\ref{sec:exp-first} come from
-steering conflict analysis towards the pigeonhole, \wnote{the pigeonhole-last
-setting should not show them}{Runs to do: default, inherit, lift 0.9 and lift 1
-only; skip lift $\lambda \leq 0.8$. Why: in the earlier pigeonhole-first runs (old
-build, default policy), $\mathcal{P}$ is 3.3\% of the formula and supplies only
-7.5/13.5/17.9\% of the conflicting constraints and 5.9/8.5/10.8\% of the
-reasons (core-guided/hybrid/linear), although it propagates first. In
-pigeonhole-last, $\overline{\mathcal{P}}$ propagates first and supplies even more of the
-reasons, so a typical analysis is $\approx$90--100\% high: lift with $\lambda$ up to
-$\approx$0.9 lifts almost every learned constraint, the same as the default
-policy. Only $\lambda$ near 1 differs: lift 1 sends a learned constraint low, with the
-pigeonhole, as soon as its analysis touches the pigeonhole. Caveats: aggregate
-counts, old build, and reversing the order changes the reasons. Pilot: lift 0.5
-on a subset; if \texttt{c prio learned} is nearly all high, it equals default.
-PRIO\_CONFIGS covers every group of a launch: launch the complement on its
-own.}. \pending{Results: the pigeonhole-last setting against the
-pigeonhole-first one and the stock order, with the default and inherit policies
-and lift 0.9 and 1.}
