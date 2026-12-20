@@ -62,10 +62,10 @@
     Cutting planes refutes pigeonhole formulas in polynomial size, whereas
     resolution needs exponential size, so conflict-driven pseudo-Boolean (PB)
     solvers should outperform resolution-based ones wherever a pigeonhole
-    appears. In practice two things stand in the way: the solver may never
-    derive a pigeonhole that the encoding does not state, and even if the
+    appears.\mateu{Existeixen resolution based PBsolvers? si no existeixen jo reformularia la frase} In practice two things stand in the way: the solver may never
+    derive a pigeonhole that the encoding \mateur{quin enccoding?} does not state, and even if the
     pigeonhole is explicited, since conflict analysis only combines the
-    constraints that happen to propagate it migh not find the short refutation.
+    constraints that happen to propagate \mateu{aqui deus parlar de conflict analysis i no s'enten} it migh not find the short refutation.
     We address both on the Multi-Skill Project Scheduling Problem (MSPSP). The
     MSPSP is naturally modelled with cardinality constraints and, higher
     reasoning can be acomplished using implied constraints that are natural PB
@@ -78,6 +78,16 @@
     learned constraints derived from them, are the first to propagate and
     conflict. Prioritizing the propagation of such constraints stears the
     solver to the short refutation. The priority propagation widen the gap from
-    66 to 85.
+    66 to 85. \mateu{aquesta segona part, a partir del MSPSP s'enten millor}
+
+    \jordi{(Proposta reformulada, que amb comentaris costa. Crec que les "two things that stand in the way" no es poden explicar bé a l'abstract, hi ha poc espai. Ho deixaria per la intro, i aquí faria una frase més general)\\
+    The cutting planes proof system can generate polynomial size refutations for pigeonhole formulas, whereas
+    resolution needs exponential size. Therefore, conflic-driven pseudo-Boolean (PB) solvers have the potential to outperform CDCL SAT solvers when facing pigeonhole substructures. However, in practice, a PB solver might fail in effectively detecting and exploiting such pigeonhole structures during search. In this work we report the experience on effectively solving the Multi-Skill Project Scheduling Problem (MSPSP) with the RoundingSAT PB solver. Whereas the PB paradigm is aparently well suited for the MSPSP, as it is naturally modelled with a large set of cardinality constraints, previous research showed that MaxSAT solvers beat PB solvers. We achieve a boost on the PB solver thanks to identifying and making explicit generalizations of a pigeonhole structure by means of implied constraints. Interestingly, we show that the effectiveness of such implied constraints is not attributed to better search pruning, as they perjudice MaxSAT, but to better exploitation of the underlying proof system. When the pigeonhole structure is explicited, RoundingSat solves 66 instances that no MaxSAT
+    solver does, against none without it. Additionally, we introduce priority
+    propagation to PB solvers, so that the pigeonhole constraints, and the
+    learned constraints derived from them, are the first to propagate and
+    conflict. Prioritizing the propagation of such constraints stears the
+    solver short refutations, widening the gap from
+    66 to 85.}
 
 \end{abstract}

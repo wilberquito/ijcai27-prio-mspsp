@@ -83,25 +83,23 @@ of them,
 $\mathcal{I}$1 is the case of a single skill, $S' = \{s\}$, and $\mathcal{I}$2
 the case $S' = S$, which bounds the total demand by $|R|$; for $\mathcal{I}3$,
 the subsets dominated by others are removed \cite{montoya2012multi}. Notice
-that, all three implied constraints bound the demand of the running activities
-by a number of resources fixed before the search: they contain no assignment
-variable, so they cannot say which resources are taken.
+that all three implied constraints bound the demand of the running activities
+by a number of resources fixed before the search, so no solver can reason on the taken resources.
 
 \paragraph{New implied constraints.}
 
 By \eqref{eq:cover}, \eqref{eq:oneskill} and \eqref{eq:ar}, $A_i$ uses at least
-$D_i$ distinct resources, and by \eqref{eq:art} it uses all of them at every
-instant it runs:
+$D_i$ distinct resources, and by \eqref{eq:art} resources are fixed during all time instants an activity runs:
 
 \begin{alignat}{2}
-    & x_{i}^{t} \rightarrow \sum_{r \in R(A_i)} art_{i,r}^{t}  \ge D_i &\quad& \forall i, t
+    & x_{i}^{t} \rightarrow \sum_{r \,:\, r \in R(A_i),\ t \in RTW(A_i)} art_{i,r}^{t}  \ge D_i &\quad& \forall i, t
     \tag{$\mathcal{I}$4}\label{eq:i4} \\
     & \sum_{r \in R(A_i)} ar_{i,r} \ge D_i &\quad& \forall i
     \tag{$\mathcal{I}5$}\label{eq:i5}
 \end{alignat}
 
 Both count the resources assigned to $A_i$: \eqref{eq:i4} at every instant over
-$art_{i,r}^{t}$, and \eqref{eq:i5} once over $ar_{i,r}$. \pending{I need to put the time quantifiers for i4}
+$art_{i,r}^{t}$, and \eqref{eq:i5} once over $ar_{i,r}$.
 
 
 \paragraph{The pigeonhole.}
@@ -109,9 +107,7 @@ $art_{i,r}^{t}$, and \eqref{eq:i5} once over $ar_{i,r}$. \pending{I need to put 
 At an instant $t$, \eqref{eq:i4} and resource exclusivity \eqref{eq:excl}
 form a generalised pigeonhole formula: a running activity $A_i$ brings $D_i$
 pigeons that need distinct holes in $R(A_i)$, and each resource is a hole for
-at most one activity. Only the activities with $t \in RTW(A_i)$ bring pigeons,
-and each of their $art_{i,r}^{t}$ occurs once in \eqref{eq:i4} and once in
-\eqref{eq:excl}. Let $A'$ be a set of such activities, and
+at most one activity. Let $A'$ be a set of activities that run in the instant $T$, and
 $R(A') = \bigcup_{A_i \in A'} R(A_i)$. Adding the PB form of \eqref{eq:i4}
 over $A'$, and subtracting \eqref{eq:excl} over $R(A')$, after the literal
 axioms $art_{j,r}^{t} \ge 0$ remove from it the activities $A_j \notin A'$,
@@ -119,20 +115,16 @@ cancels every $art_{i,r}^{t}$:
 
 \[
 \begin{array}{r@{\;}l}
-  \sum_{A_i \in A'} \bigl( D_i\,\overline{x}_{i}^{t} + \sum_{r \in R(A_i)} art_{i,r}^{t} \bigr)
+  \sum_{A_i \in A'} \bigl( D_i\,\overline{x}_{i}^{T} + \sum_{r \,:\, r \in R(A_i)} art_{i,r}^{T} \bigr)
     & \ge \sum_{A_i \in A'} D_i \\
-  \sum_{A_i \in A'} \sum_{r \in R(A_i)} art_{i,r}^{t} & \le |R(A')| \\ \hline
-  \sum_{A_i \in A'} D_i\, x_{i}^{t} & \le |R(A')|
+  \sum_{A_i \in A'} \sum_{i \,:\, r \in R(A_i)} art_{i,r}^{T} & \le |R(A')| \\ \hline \\[-10pt]
+  \sum_{A_i \in A'} D_i\, x_{i}^{T} & \le |R(A')|
 \end{array}
 \]
 
-If $\sum_{A_i \in A'} D_i > |R(A')|$, the activities of $A'$ cannot all run at
-$t$: with every $x_{i}^{t}$ true, cutting planes refutes it with a linear
-number of additions, as it refutes the pigeonhole formulas, but those are hard
-for resolution
-(Section~\ref{sec:prelim}). \wnote{Note that with $A'$ the set of all the
-activities that can run at $t$, gives $\mathcal{I}$2, since $|R(A')| \le
-|R|$}{I don't know if I need to mention, it seems kinda obvious}.
+If the solver forces to run all the activities in $A'$ at instant $T$ and $\sum_{A_i \in A'} D_i > |R(A')|$, cutting planes refute it with a linear
+number of additions, as it refutes the pigeonhole formulas, but such refutation takes exponencial size for resolution (Section~\ref{sec:prelim}). Note that, as special case, when $A'$ is the set of all activities or is a set of running activities requiring every resource, gives $\mathcal{I}$2, since $|R(A')| \le
+|R|$.
 
 \eqref{eq:i5} leads to the same pigeonhole, one step later. For each
 $t \in RTW(A_i)$ and $r \in R(A_i)$, \eqref{eq:art} contains the clause
@@ -142,14 +134,11 @@ these clauses to \eqref{eq:i5} cancels every $ar_{i,r}$,
 \[
 \begin{array}{r@{\;}l}
   \sum_{r \in R(A_i)} ar_{i,r} & \ge D_i \\
-  \sum_{r \in R(A_i)} \bigl( art_{i,r}^{t} + \overline{ar}_{i,r} + \overline{x}_{i}^{t} \bigr) & \ge |R(A_i)| \\ \hline
+  \sum_{r \in R(A_i)} \bigl( art_{i,r}^{t} + \overline{ar}_{i,r} + \overline{x}_{i}^{t} \bigr) & \ge |R(A_i)| \\ \hline \\ [-10pt]
   |R(A_i)|\,\overline{x}_{i}^{t} + \sum_{r \in R(A_i)} art_{i,r}^{t} & \ge D_i
 \end{array}
 \]
 
 and saturation lowers the coefficient of $\overline{x}_{i}^{t}$ to $D_i$, which
 gives the PB form of \eqref{eq:i4}. A single sum and a saturation separate
-them, but the solver may never take this step on its own. The step matters
-because only \eqref{eq:i4} shares its variables with resource exclusivity
-\eqref{eq:excl}.
-
+them, but the solver may never take this step on its own.

@@ -12,7 +12,7 @@ input these rules are no stronger than resolution}{the subsystems of
 CP are not implicationally complete, i.e., even though some linear constraint is
 implied by a set of other constraints there might be no way of deriving it. This
 makes reasoning in these subsystems very sensitive to exactly how the input is
-encoded} \cite{VinyalsEGGN18}.
+encoded} \cite{VinyalsEGGN18}. \jordi{No estic segur de si les regles aplicades no son implicacionalment completes, o de si la falta de completesa ve de l'estrategia utilitzada per aplicar-les. En parlem.}
 Moreover, conflict analysis only combines the conflicting constraint with the
 reasons of the literals it resolves on, that is, with the constraints that
 happened to propagate, and PB solvers often fail to find short cutting-planes
@@ -26,13 +26,13 @@ will rarely combine them.
 for the Multi-Skill Project Scheduling Problem (MSPSP), together with MaxSAT
 and PB encodings of it, and strengthened the model with the \emph{cumulative
 cuts} of~\citeauthor{montoya2012multi}~\shortcite{montoya2012multi} as implied
-constraints. The model for MSPSP suits PB solvers well: most of its
-constraints, and all of these cuts, are cardinality or general linear
-constraints, so the encoding is far from CNF. Yet MaxSAT solvers outperformed
-PB solvers on the problem using such model, even when the cuts were included.
+constraints. \jordi{Conflict driven PB solvers degenerate to CDCL solvers if they are fed with a CNF formula, where they are in clear disadvantage w.r.t.\ SAT solvers especially engineered for such case. On the contrary, they excel in solving formulas with large cardinality or PB constraints. This is why} the model for MSPSP suits PB solvers well: most of its
+constraints, and all of these cuts, are \jordic{cardinality or general linear
+constraints}{cardinality or pseudo-Boolean constraints}\jordic{, so the encoding is far from CNF}{}. Yet MaxSAT solvers outperformed
+PB solvers on the problem using such model, even when the PB cuts were included.
 The authors conjectured that PB solvers would benefit from an encoding that
 explicitly exposes the pigeonhole structure underlying the problem. This paper
-takes up that conjecture and acts on: the encoding and the search.
+takes up that conjecture and acts \jordic{on: the encoding and the search}{on both the encoding and the search}.
 
 On the encoding side, we introduce two new implied constraints for the MSPSP.
 The cumulative cuts
