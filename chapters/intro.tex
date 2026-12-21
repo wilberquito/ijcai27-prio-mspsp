@@ -1,18 +1,28 @@
 Conflict-driven pseudo-Boolean (PB) solvers such as RoundingSat
 \cite{ElffersN18} learn by applying cutting-planes rules in conflict analysis,
-so they search in a proof system that is exponentially stronger than the
+so they use a proof system that is exponentially stronger than the
 resolution underlying CDCL SAT and MaxSAT solvers. The pigeonhole principle is
 the classic separation: every resolution refutation of the pigeonhole formulas
-has exponential size \cite{Haken85}, whereas cutting-planes refutes them in
-polynomial size \cite{CookCT87}. In practice the advantage rarely shows. The
-cutting-planes rules that conflict analysis applies are not implicationally
+has exponential size \cite{Haken85}, whereas cutting-planes is able to refute them in
+polynomial size \cite{CookCT87}. However, this theoretical advantage is usually not observable in practice when comparing PB and SAT solvers~\cite{ElffersGNV18}. This is because the implementations of conflict driven PB solvers are restricted to a particular subset of the rules of the cutting planes system, and to a particular strategy to apply them. \jordi{In this paper we explore two strategies to help the solver exploit the potential of the underlying proof system. One one hand, "donar-li constraints explícits perquè pugui raonar". Relacionar-ho amb CNF vs cardinality i implicational completeness. On the other hand, guiar les refutacions, mitjançant el sistema de prioritats.}
+
+
+
+It is known that the pigeonhole formula expressed as CNF has a polynomial size refutatation, but in practice, such refutatiation degenerate to CDCL in a PB solver havin exponencial size instead of a polynomial. For a suitable use of the proof system, the input formula must encode the pigeon problem by means of cardinality constraints. 
+
+
+Aqui toca dir:
+- El PB solver necessita que li donis els constraints en forma de PB constraint i no trinxat en constraints petits. Una altra vegada, el pigeonhole es un exemple paradigmatic: tot i que existeixen refutacios amb cutting planes lineals per CNFs, el PB solver no les pot generar si no esta codificat amb cardinality constraints. Això s'ensenya en el paper talXXX,.
+
+
+The cutting-planes rules that conflict analysis applies are not implicationally
 complete: \wnote{a constraint implied by the formula may have no derivation at all,
 so what the solver can prove depends on how the input is encoded, and on CNF
 input these rules are no stronger than resolution}{the subsystems of
 CP are not implicationally complete, i.e., even though some linear constraint is
 implied by a set of other constraints there might be no way of deriving it. This
 makes reasoning in these subsystems very sensitive to exactly how the input is
-encoded} \cite{VinyalsEGGN18}. \jordi{No estic segur de si les regles aplicades no son implicacionalment completes, o de si la falta de completesa ve de l'estrategia utilitzada per aplicar-les. En parlem.}
+encoded} \cite{VinyalsEGGN18}. \jordi{No estic segur de si les regles aplicades no son implicacionalment completes, o de si la falta de completesa ve de l'estrategia utilitzada per aplicar-les. En parlem.} \mateu{Això ho confirma lo que diu  d'en Vinyals?}
 Moreover, conflict analysis only combines the conflicting constraint with the
 reasons of the literals it resolves on, that is, with the constraints that
 happened to propagate, and PB solvers often fail to find short cutting-planes
@@ -21,6 +31,7 @@ refutations even on combinatorial formulas known to have them
 the pigeonhole explicitly, or the solver may never derive it, and those
 constraints must be the ones that propagate and conflict, or conflict analysis
 will rarely combine them.
+
 
 \citeauthor{BermeoCV26PoS}~\shortcite{BermeoCV26PoS} proposed a time-indexed model
 for the Multi-Skill Project Scheduling Problem (MSPSP), together with MaxSAT
@@ -34,26 +45,27 @@ The authors conjectured that PB solvers would benefit from an encoding that
 explicitly exposes the pigeonhole structure underlying the problem. This paper
 takes up that conjecture and acts \jordic{on: the encoding and the search}{on both the encoding and the search}.
 
+\mateu{aquesta descripció sense haver explicat el MSPSP no crec que s'entengui. Diria que cal contextualitzar l'MSPSP abans.}
 On the encoding side, we introduce two new implied constraints for the MSPSP.
 The cumulative cuts
 from~\citeauthor{montoya2012multi}~\shortcite{montoya2012multi} count
 resources: the right-hand side of each cut is the number of resources that
-master some skills, a constant fixed before search. The new implied contraints
+master some skills, a constant fixed before search. The new implied constraints
 count assignments: they sum one variable per resource that can serve the
 activity, so the solver sees which resources are taken. One of these implied
 constraints, together with resource exclusivity, which forces a resource serve
 at most one activity at a time, is a generalised pigeonhole formula in which
-units of skill demand are the pigeons and resources are the holes. Both, the
+units of skill demand are the pigeons and resources \mateu{or resources able to supply that skill?} are the holes. Both, the
 commulative cuts and the new implied constraints are natural PB constraints,
 but the proof systems take advantage of them differently. The cumulative cuts
 help MaxSAT solvers similar than they do to RoundingSat. The pigeonhole
 constraint helps RoundingSat far more, and barely helps, or even hurts, the
 MaxSAT solvers. Without it, RoundingSat solves no instance that the MaxSAT
-solvers miss; with it, it solves instances that no MaxSAT solver solves on the
+solvers miss; with it, it solves instances\mateu{is able to solve instances} that no MaxSAT solver solves on the
 same encoding. It seems that adding natural PB constraint to the formula is
 required for not degenerating to SAT-CDCL, but what makes an implied constraint
-favour PB solvers agains MaxSAT is stating a structure that cutting-planes can
-``easely'' refute and resolution cannot.
+favour PB solvers against MaxSAT is stating a structure that cutting-planes can
+``easely'' refute and resolution cannot. \jordi{``natural'' PB constraints? Que vols dir?}
 
 
 On the search side, stating the pigeonhole is not enough: conflict analysis
@@ -65,14 +77,14 @@ Core First Unit Propagation moves the watches of clauses with a low Literal
 Block Distance (LBD) to the front of each watch list \cite{Chen19}; and
 Priority Propagation (PriPro) splits each watch list in two and propagates the
 prioritised clauses of every pending literal to a fixpoint before it visits any
-other watch \cite{KaiserCM23}. Inspired by PriPro, we bring prioritised
+other watch \cite{KaiserCM23}. \mateu{Discutim com dir això} Inspired by PriPro, we bring prioritised
 propagation to PB solvers, with a different aim. PriPro prioritises the clauses
 that its heuristic deems useful, to make a SAT solver faster, and that
 heuristic is generic: it knows nothing of the model or of the proof system. We
 prioritise the constraints of the encoding that form the pigeonhole, so that
 they are the first to propagate and conflict, conflict analysis combines them,
 and the solver is steered towards the short cutting-planes derivation that
-resolution lacks.
+resolution lacks. \mateu{molt be}
 
 Bringing priorities to a PB solver takes more than reordering its watch lists.
 For a general PB constraint, the solver keeps a slack, which drops when the
@@ -86,8 +98,8 @@ change that priorities require in a PB solver. Finally, the solver adds
 constraints of its own for optimization, such as the bounds on the objective
 and, in core-guided and hybrid search, the cores. They get the priority of the
 constraints that are not studied, so that they do not blur the comparison
-between propagating the pigeonhole first and last.
-
+between propagating the pigeonhole first and last. \mateu{potser això aquí és massa tècnic, o es diu per dir que és la ostia lo que hem fet o ho describim quan toqui en el paper}
+\jordi{Si, en general tinc una mica la sensació que la intro entra massa en detall. Potser podem ser més breus, introduir una mica el MSPSP per contextualitzar, i moure coses tècniques a les seccions principals i alguna discussió a les conclusions.}
 Our main contributions are:
 
 \begin{itemize}
@@ -96,7 +108,7 @@ Our main contributions are:
         resources. Together with resource exclusivity, the first states a
         generalised pigeonhole formula explicitly. The second gives the same
         formula only after a few cutting-planes steps, and we use it to show
-        that the pigeonhole has to be stated explicitly.
+        that the pigeonhole has to be stated explicitly. \mateu{be la idea pero reformulemho}
 
     \item Priority propagation for conflict-driven PB solvers, implemented
         in RoundingSat: marked constraints, and learned constraints lifted
@@ -121,4 +133,8 @@ Our main contributions are:
         the pigeonhole constraint helps RoundingSat and barely helps, or
         even hurts, MaxSAT solvers.
 
+    \item \mateu{Podem dir quelcom sobre experimental evaluation com a contribució? o new optimal bounds found? (ho podries mirar wil, si hi ha optims certificats a la web psplib?}
 \end{itemize}
+
+
+\mateu{lo dels dos algoritmes diferents ho direm? un per var i l'altre per nivell?} \jordi{Si, pot estar bé.}
