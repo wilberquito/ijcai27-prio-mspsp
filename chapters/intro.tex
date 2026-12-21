@@ -1,18 +1,66 @@
 Conflict-driven pseudo-Boolean (PB) solvers such as RoundingSat
 \cite{ElffersN18} learn by applying cutting-planes rules in conflict analysis,
-so they use a proof system that is exponentially stronger than the
-resolution underlying CDCL SAT and MaxSAT solvers. The pigeonhole principle is
-the classic separation: every resolution refutation of the pigeonhole formulas
-has exponential size \cite{Haken85}, whereas cutting-planes is able to refute them in
-polynomial size \cite{CookCT87}. However, this theoretical advantage is usually not observable in practice when comparing PB and SAT solvers~\cite{ElffersGNV18}. This is because the implementations of conflict driven PB solvers are restricted to a particular subset of the rules of the cutting planes system, and to a particular strategy to apply them. \jordi{In this paper we explore two strategies to help the solver exploit the potential of the underlying proof system. One one hand, "donar-li constraints explícits perquè pugui raonar". Relacionar-ho amb CNF vs cardinality i implicational completeness. On the other hand, guiar les refutacions, mitjançant el sistema de prioritats.}
+so they use a proof system that is exponentially stronger than the resolution
+underlying CDCL SAT and MaxSAT solvers. The pigeonhole principle is the classic
+separation: every resolution refutation of the pigeonhole formulas has
+exponential size \cite{Haken85}, whereas cutting-planes is able to refute them
+in polynomial size \cite{CookCT87}. However, this theoretical advantage is
+usually not observable in practice when comparing PB and SAT
+solvers~\cite{ElffersGNV18}. This is because the implementations of conflict
+driven PB solvers are restricted to a particular subset of the rules of the
+cutting planes system, and to a particular strategy to apply them. \jordi{In
+this paper we explore two strategies to help the solver exploit the potential
+of the underlying proof system. One one hand, "donar-li constraints explícits
+perquè pugui raonar". Relacionar-ho amb CNF vs cardinality i implicational
+completeness. On the other hand, guiar les refutacions, mitjançant el sistema
+de prioritats.}
+
+\wilber{
+In this paper we study how we can exploit the underlying proof system
+    of PB solvers. To do so, two conditions must hold: the formula must state
+    the pigeonhole explicitely, and the search makes the constraints of the
+    pigeonhole the ones that conflict analysis combines.
+
+    The first condition concerns the encoding. Conflict analysis does not use
+    the full cutting-planes system: it adds a reason to the current constraint
+    only to cancel a literal, after weakening and dividing that reason. On a
+    CNF formula every constraint it combines is a clause, so it derives only
+    clauses, and its refutations are resolution refutations, of exponential
+    size for the pigeonhole. More generally, the subsystems of cutting planes
+    that conflict analysis uses are not implicationally complete
+    \cite{VinyalsEGGN18}: the solver can still refute any unsatisfiable
+    formula, but a constraint that follows from the formula may have no
+    derivation, so what the solver can derive, and how short its proofs are,
+    depends on how the input is written. Our first strategy is therefore to
+    state the pigeonhole explicitly, with cardinality constraints added to the
+    encoding as implied constraints.
+
+    The second condition concerns the search. Even when the pigeonhole is
+    stated, conflict analysis combines only the conflicting constraint and the
+    reasons of the literals it resolves, that is, the constraints that happened
+    to propagate, so the solver may never combine the ones that give the short
+    refutation \cite{ElffersGNV18}. Our second strategy is to decide which
+    constraints propagate first, with priorities: the modeller marks groups of
+    constraints, and the solver propagates the marked ones to a fixpoint before
+any other, so that the constraints of the pigeonhole are the reasons and the
+conflicts that conflict analysis combines.
+
+    We test these conditions on the Multi-Skill Project Scheduling Problem (MSPSP).
+}
+
+ \jordi{No estic segur de si les regles aplicades no son implicacionalment
+ completes, o de si la falta de completesa ve de l'estrategia utilitzada per
+aplicar-les. En parlem.} \mateu{Això ho confirma lo que diu  d'en Vinyals?}
 
 
-
-It is known that the pigeonhole formula expressed as CNF has a polynomial size refutatation, but in practice, such refutatiation degenerate to CDCL in a PB solver havin exponencial size instead of a polynomial. For a suitable use of the proof system, the input formula must encode the pigeon problem by means of cardinality constraints. 
 
 
 Aqui toca dir:
-- El PB solver necessita que li donis els constraints en forma de PB constraint i no trinxat en constraints petits. Una altra vegada, el pigeonhole es un exemple paradigmatic: tot i que existeixen refutacios amb cutting planes lineals per CNFs, el PB solver no les pot generar si no esta codificat amb cardinality constraints. Això s'ensenya en el paper talXXX,.
+- El PB solver necessita que li donis els constraints en forma de PB constraint
+i no trinxat en constraints petits. Una altra vegada, el pigeonhole es un
+exemple paradigmatic: tot i que existeixen refutacios amb cutting planes
+lineals per CNFs, el PB solver no les pot generar si no esta codificat amb
+cardinality constraints. Això s'ensenya en el paper talXXX,.
 
 
 The cutting-planes rules that conflict analysis applies are not implicationally
@@ -28,7 +76,7 @@ reasons of the literals it resolves on, that is, with the constraints that
 happened to propagate, and PB solvers often fail to find short cutting-planes
 refutations even on combinatorial formulas known to have them
 \cite{ElffersGNV18}. Two things are therefore needed: the encoding must state
-the pigeonhole explicitly, or the solver may never derive it, and those
+the pigeonhole explicitely, or the solver may never derive it, and those
 constraints must be the ones that propagate and conflict, or conflict analysis
 will rarely combine them.
 

@@ -8,8 +8,9 @@
 \soulregister{\cite}{7}  % lets \cite and \ref work inside the highlight
 \soulregister{\ref}{7}
 
-\newcommand{\wilber}[1]{\textcolor{blue}{\textbf{Wilber: #1}}}
-\newcommand{\wilberr}[2]{\sout{#1}{\textcolor{blue}{ #2}}}
+% A group with \color, not \textcolor, so that the note can span paragraphs
+\newcommand{\wilber}[1]{{\color{blue}\bfseries Wilber: #1}}
+\newcommand{\wilberr}[2]{\sout{#1}{\color{blue} #2}}
 
 \newcommand{\mateu}[1]{\textcolor{Lavender}{\textbf{Mateu: #1}}}
 \newcommand{\mateur}[2]{\sout{#1}{\textcolor{Lavender}{ #2}}}
