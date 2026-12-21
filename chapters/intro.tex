@@ -21,10 +21,11 @@ In this paper we study how we can exploit the underlying proof system
     the pigeonhole explicitely, and the search makes the constraints of the
     pigeonhole the ones that conflict analysis combines.
 
+\paragraph{Exposing pigeonholes.}
     The first condition concerns the encoding. Conflict analysis does not use
     the full cutting-planes system: it adds a reason to the current constraint
     only to cancel a literal, after weakening and dividing that reason. On a
-    CNF formula every constraint it combines is a clause, so it derives only
+    conjunctive normal form (CNF) formula every constraint it combines is a clause, so it derives only
     clauses, and its refutations are resolution refutations, of exponential
     size for the pigeonhole. More generally, the subsystems of cutting planes
     that conflict analysis uses are not implicationally complete
@@ -35,6 +36,7 @@ In this paper we study how we can exploit the underlying proof system
     state the pigeonhole explicitly, with cardinality constraints added to the
     encoding as implied constraints.
 
+\paragraph{Towards short refutations.}
     The second condition concerns the search. Even when the pigeonhole is
     stated, conflict analysis combines only the conflicting constraint and the
     reasons of the literals it resolves, that is, the constraints that happened
@@ -43,15 +45,47 @@ In this paper we study how we can exploit the underlying proof system
     constraints propagate first, with priorities: the modeller marks groups of
     constraints, and the solver propagates the marked ones to a fixpoint before
 any other, so that the constraints of the pigeonhole are the reasons and the
-conflicts that conflict analysis combines.
+conflicts that conflict analysis combines. SAT solvers have changed the propagation order before. Binary clauses are commonly propagated before longer ones;
+Core First Unit Propagation moves the watches of clauses with a low Literal
+Block Distance (LBD) to the front of each watch list \cite{Chen19}; and
+Priority Propagation (PriPro) splits each watch list in two and propagates the
+prioritised clauses of every pending literal to a fixpoint before it visits any
+other watch \cite{KaiserCM23}. \mateu{Discutim com dir això} Inspired by PriPro, we bring prioritised
+propagation to PB solvers, with a different aim. PriPro prioritises the clauses
+that its heuristic deems useful, to make a SAT solver faster, and that
+heuristic is generic: it knows nothing of the model or of the proof system. We
+prioritise the constraints of the encoding that form the pigeonhole, so that PB solvers are steered towards the short cutting-planes derivations that resolution lacks.
 
-    We test these conditions on the Multi-Skill Project Scheduling Problem (MSPSP).
+    We test these conditions on the Multi-Skill Project Scheduling Problem (MSPSP). The MSPSP is a generalization of the Resource-Constrained Project Scheduling
+Problem, a fundamental scheduling problem that models a wide range of
+industrial applications~\cite{dike1964project}. The RCPSP is the problem of finding an optimal makespan
+determining the start times of a set of non-preemptive activities while
+respecting precedences and
+correct usage of shared resources with limited capacity. The MSPSP also
+considers a project  of a set of non-preemptive activities to be
+scheduled, subject to end-start precedence constraints, with the objective of
+minimizing the makespan of the project. However, in the MSPSP, activities require skills instead of resources. These skills are provided by
+the renewable resources, each of which masters a subset of the skills. A
+resource can supply only the skills it masters and can contribute at most one
+unit of skill at any given time. The assignment of a resource-skill to an
+activity is non-preemptive, meaning that such assignment remains fixed throughout the execution of the activity.
+
+~\cite{BermeoCV26} presented a model for the MSPSP that suits the test.
+The model is full of
+cardinality constraints, so PB solvers do not start from CNF, moreover, the authors included higher reasoning using \emph{cumulative cuts} from ~\cite{montoya2012multi} that are PB constraints. The work concludes showing that state of the art MaxSAT solvers beat the state of the art PB solvers in the MSPSP using a model full of cardinality constraints and enriched by PB constraintb. 
+
+We expand such model including two new implied constraints. These implied constraints
+count assignments of resources to an activity, so the solver sees which resources are taken. Toguether, with the constraints that forces that a resource serve at most one activity at a time generates a generlised pigeonhole in which
+units of skill demand are the pigeons and resources able to supply the skill demand are the holes. The commulative cuts from~\cite{montoya2012multi} and the new implied constraints are PB constraints,
+but cutting planes take advantage of them differently. ~\cite{BermeoCV26} showed that the cumulative cuts
+help MaxSAT solvers similar than they do to RoundingSat. In contrast, the implied constraints presented in this work, exposes a pigeonhole that the proof system of RoundingSat takes profit of and help it far more than it does to MaxSAT solvers. In fact, including the new implied constaint can even hurt the performance of MaxSAT solvers. Without these implied constraints, RoundingSat solves no instance that the MaxSAT
+solvers miss; with it, is able to solve instances that no MaxSAT solver does. It seems that adding natural PB constraint to the formula is
+necessary for not degenerating to SAT-CDCL, but what makes an implied constraint
+favour PB solvers against MaxSAT is stating a structure that cutting-planes can
+``easely'' refute and resolution cannot. 
+
+
 }
-
- \jordi{No estic segur de si les regles aplicades no son implicacionalment
- completes, o de si la falta de completesa ve de l'estrategia utilitzada per
-aplicar-les. En parlem.} \mateu{Això ho confirma lo que diu  d'en Vinyals?}
-
 
 
 
@@ -108,7 +142,7 @@ commulative cuts and the new implied constraints are natural PB constraints,
 but the proof systems take advantage of them differently. The cumulative cuts
 help MaxSAT solvers similar than they do to RoundingSat. The pigeonhole
 constraint helps RoundingSat far more, and barely helps, or even hurts, the
-MaxSAT solvers. Without it, RoundingSat solves no instance that the MaxSAT
+MaxSAT solvers. Without it, RoundingSat solves no instance that MaxSAT 
 solvers miss; with it, it solves instances\mateu{is able to solve instances} that no MaxSAT solver solves on the
 same encoding. It seems that adding natural PB constraint to the formula is
 required for not degenerating to SAT-CDCL, but what makes an implied constraint
