@@ -1,0 +1,130 @@
+% Sec. 2 PB constraints, cutting planes, conflict analysis in
+% RoundingSat, and why the order of propagation matters. The intro motivates the same
+% facts informally; here they are stated precisely. Sec. 3 builds on the slack and on the
+% propagation order defined here.
+
+\paragraph{Pseudo-Boolean constraints.}
+A \emph{pseudo-Boolean} variable can take values 1 (\emph{true}) or 0 (\emph{false}). 
+A \emph{literal} $\ell$ is a pseudo-Boolean variable $x$ or its negation
+$\overline{x} = 1 - x$. A
+PB constraint $C$ in \emph{normalized form} takes the form $\sum_i a_i \ell_i \ge d$, where
+the coefficients $a_i$ and the degree $d$ are positive integers and no variable
+occurs twice. PB constraints generalize clauses and cardinality constraints,
+where a
+cardinality constraint is a PB with  every $a_i = 1$, and a clause is a cardinality constraint with $d = 1$. Unless stated otherwise, we refer to PB constraints as just \emph{constraints} in the rest of the paper. For a variable $z$, the
+implication $z \rightarrow C$ can be equivalently rewritten as one constraint, and the
+equivalence $z \leftrightarrow C$ as two \cite{BogaertsGMN23}. An assignment is a mapping from variables to 1 or 0. Under a partial
+assignment $\rho$, the \emph{slack} of a constraint $C$ is:
+
+\[
+  slack(C; \rho) = \sum_{i \,:\, \ell_i \text{ not falsified by } \rho} a_i \; - \; d.
+\]
+
+$C$ is \emph{conflicting} when $slack(C; \rho) < 0$, and a PB solver can \emph{propagate} every
+unassigned literal $\ell_j$ in $C$ with $a_j > slack(C; \rho)$, since falsifying $\ell_j$
+would make it conflicting.
+
+
+\paragraph{Cutting planes and the pigeonhole principle.}
+The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
+constraints of the formula using the deductive rules: \emph{literal axioms} \eqref{rule:la}, 
+\emph{addition} \eqref{rule:addition}, \emph{multiplication} \eqref{rule:multiplication} and \emph{general division} \pending{check if roundingsat uses general division or division}\eqref{rule:division}. \wilber{RoundingSat uses general division. General division doesn't require that every coefficient is divisible by some $d$. We can emulate general division by division + literal axioms.}
+\newcommand{\tsum}{\textstyle\sum\limits}
+\begin{alignat}{1}
+    &\vdash \ell_i\geq 0\label{rule:la}\\[8pt]
+    \tsum_i a_i\ell_i\geq A,\, \tsum_i b_i\ell_i\geq B&\vdash \tsum_i (a_i\!+\!b_i)\ell_i \geq A\!+\!B\label{rule:addition}\\
+    \tsum_i a_i\ell_i \geq A
+    &\vdash
+    \tsum_i ca_i\ell_i \geq cA\label{rule:multiplication}\\
+    \tsum_i a_i\ell_i \geq A 
+  &\vdash
+  \tsum_i \left\lceil \frac{a_i}{c} \right\rceil \ell_i
+  \geq
+  \left\lceil \frac{A}{c} \right\rceil\label{rule:division}\\
+  \tsum_i a_i\ell_i \geq A  &\vdash \tsum_i (a_i\ell_i)\!-\!a_j\ell_j\geq A\!-\!a_j\label{rule:weakening}
+\end{alignat}
+
+
+\wilber{On top of the original cutting-planes rules, PB solvers like RoundingSat uses another set of rules in conflict analyisis.
+When a falsified constraints (the \emph{conclict}) is found, each step of the conflict analyisis uses the \emph{generalized resolution}
+which multiples of the falsified constraint and of the reasons
+of the propagated literals, so that the propagated variable cancels until a \emph{lemma} could be learn. 
+Unlike in clausal resolution, the resulting constraint may no longer be falsified by the current assignment. 
+For instance, let the reason be $C_1 : 3x + 2y + 2z \ge 3$ and the conflict be $C2: 2\overline{x} + y + z \ge 2$ under the assignment $\rho = \{ z \mapsto 0 \}$.
+Under the current assignment, $C_1$ is forced to propagate $x \mapsto 1$ because its slack $slack(C_1, \rho) < 2$.
+}
+\wilber{
+
+Unlike in clausal resolution, the result may no longer be falsified by the current assignment, and conflict analysis cannot continue from it. For instance, let the reason be $3x + 2y + 2z \ge 3$ and the conflict be $2\overline{x} + y + z \ge 2$. After deciding $z = 0$, the reason propagates $x = 1$, which falsifies the conflict. Adding twice the reason and three times the conflict gives $7y + 7z \ge 6$, which is not falsified, as it can still be satisfied by $y = 1$.
+
+To avoid this, solvers first \emph{weaken} the reason: they add literal axioms to lower the coefficient of a literal, or to remove it, which lowers the degree by the same amount. Division-based solvers such as RoundingSat weaken the non-falsified literals whose coefficients are not divisible by the coefficient of the propagated literal, and then divide by that coefficient. In the example, adding $2\overline{y} \ge 0$ to the reason gives $3x + 2z \ge 1$, and dividing by $3$ gives $x + z \ge 1$, which still propagates $x$ under $z = 0$. Adding twice this constraint to the conflict gives $y + 3z \ge 2$, which is falsified under $z = 0$, as required.
+
+Solvers also apply the \emph{saturation} rule, which lowers every coefficient larger than the degree to the degree. Here, $y + 3z \ge 2$ becomes $y + 2z \ge 2$. Saturation preserves all $0$--$1$ solutions.
+
+A \emph{refutation} is a derivation of the contradiction $0 \ge 1$ from the formula. Since every derived constraint is implied by the formula, a refutation proves that the formula is unsatisfiable. A solver can derive one when it reaches a conflict without having made any decisions.
+}
+
+
+\wilberr{When a sum contains a literal and its negation they cancel using the equality $\overline{x} = 1 - x$. For instance, adding $x + y + z \ge 1$ and $3\overline{x} + 2y + z \ge 3$
+gives $2\overline{x} + 3y + 2z \ge 3$.
+}{When a sum contains a literal and its negation they cancel using the equality $\overline{x} = 1 - x$. For instance, adding $3x + 2y + z \geq 3$ and $2\overline{x} + 2y + z + w \geq 2$
+gives $x + 4y + z + w \geq 3$. PB solvers apply the \emph{saturation} rule to the constraints derived from conflict analyis, this rule, lowers every coefficient larger than the
+degree to the degree, turning the latest constraint into $x + 3y + z + w \geq 3$. Also, at every general resolution step, they weakean the constraints using literal axioms, for instance, weakining on $z$, $\overline{z} \geq 0, \, x + 3y + z + w \geq 3 \vdash x + 3y + w \geq 2.$
+
+Furthermore, PB solvers A refutation derives $0 \ge 1$.
+}
+
+
+$$
+3x + 2y + z \geq 3 
+$$
+
+$$
+2\overline{x} + 2y + z + w \geq 2
+$$
+
+$$
+x + 4y + z + w \geq 3
+$$
+
+\mateu{ojo, they cancel però et deixen un 1, no? i si tenen coeficients?}\wilber{Exàctament et deixa un 1, peró l'exemple jo ho mostra, no? Si tene coeficients, per poder simplifcar hi hauria un process de rounding o saturació...}.  The pigeonhole formulas state that $m$
+pigeons fit in $n < m$ holes: every pigeon is in some hole, and every hole
+holds at most one pigeon. Every resolution refutation of their CNF encoding
+has exponential size \cite{Haken85}, whereas cutting planes refutes them in
+polynomial size \cite{CookCT87}. \wilberr{When the holes are stated as cardinality}{When these restrictions are expressed as cardinality constraints}
+constraints\mateu{els forats no son constraints... potser la necessitat que els pigeons estiguin dins els forats}, adding up all the constraints already gives $m \le n$, a
+contradiction. CDCL SAT solvers, and the MaxSAT solvers built on them, learn
+clauses by resolution, so none of their refutations is shorter than the
+shortest resolution refutation.
+
+\paragraph{Conflict-driven PB solving.} RoundingSat \cite{ElffersN18} extends
+CDCL to PB constraints. It keeps a trail $\rho$ of assigned literals, grouped
+in decision levels, and the reason of each propagated literal is the constraint
+that propagated it. When a constraint conflicts, conflict analysis walks the
+trail backwards. For each literal $\ell$ whose negation occurs in the current
+constraint, it weakens and divides the reason of $\ell$ so that $\ell$ has
+coefficient one, and adds it, multiplied by the coefficient of
+$\overline{\ell}$, to the \wilber{current falsified constraint}, so that $\ell$ cancels \mateu{lost in translation... sorry}. As in
+CDCL, where analysis stops at the first unique implication point, it stops as
+soon as the current constraint is \emph{asserting}, that is, it propagates some
+literal after backjumping. The solver then learns this constraint and
+backjumps. Every learned constraint thus has a cutting-planes derivation from
+the conflicting constraint and the reasons met on the trail, and from no other
+constraint.
+
+\paragraph{Propagation order.}
+
+Propagation in conflict-driven PB solvers follows the watched-literal scheme
+\cite{MoskewiczMZZM01}: a head $q$ runs over the trail, and for each literal
+$\ell$ it passes, the solver visits the constraints that watch
+$\overline{\ell}$. A clause watches two literals, as in SAT, and a cardinality
+constraint of degree $d$ watches $d+1$, so that it cannot propagate while none
+of them is falsified \cite{ChaiK05}. For a general PB constraint, RoundingSat
+uses counting or watched propagation \cite{Devriendt20}, which keep the slack
+over all the literals of the constraint or over its watched literals only. When
+several constraints could propagate the same literal, the first one visited
+becomes its reason, and when several are conflicting, the first one visited is
+the conflict from which conflict analysis starts. Without a conflict, the order
+does not change which literals are propagated, only their reasons. Thus, the
+order in which watches are visited, decides which constraints conflict analysis
+combines.

@@ -1,0 +1,13 @@
+
+SAT solvers have changed the propagation order before. Binary clauses are commonly propagated before longer ones \mateu{els pb tb fal algo al respecte?}\wilber{Que jo sapiga, no};
+Core First Unit Propagation moves the watches of clauses with a low Literal
+Block Distance (LBD) to the front of each watch list \cite{Chen19}; and
+Priority Propagation (PriPro) splits each watch list in two and propagates the
+prioritised clauses of every pending literal to a fixpoint before it visits any
+other watch \cite{KaiserCM23}. 
+
+\mateu{Discutim com dir això} Inspired by PriPro, we bring prioritised
+propagation to PB solvers, with a different aim. PriPro prioritises the clauses
+that its heuristic deems useful, to make a SAT solver faster, and that
+heuristic is generic: it knows nothing of the model or of the proof system. We
+prioritise the constraints of the encoding that form the pigeonhole, so that PB solvers are steered towards the short cutting-planes derivations that resolution lacks.

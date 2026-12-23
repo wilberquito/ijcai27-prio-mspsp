@@ -76,11 +76,10 @@
 
 % Budget: 7 pages for everything up to the conclusions, figures and tables included.
 % References (and the optional ethical statement) go on at most 2 extra pages.
-
-\section{Introduction}\label{sec:intro}
-
-
+\section{Introduction}
 \input{chapters/intro}
+
+
 % (1 p) Cutting planes vs resolution on pigeonhole formulas; PB solvers still miss short
 % refutations in practice. Contribution: constraint priorities. Application: the MSPSP,
 % where MaxSAT dominates. Summary of results.
@@ -92,6 +91,22 @@
 
 \input{chapters/prelim}
 
+
+\section{Application: Exposing the Pigeonhole in the MSPSP}\label{sec:mspsp}
+% (1 p) Time-indexed encoding. I1-I3 count activities only (third-person citation of the
+% prior MSPSP paper). I4, I5 and I4 over skill subsets tie activities to resources.
+% With unary-time they form the pigeonhole to prioritise; one addition gives I2.
+
+
+\input{chapters/mspsp}
+
+\section{Pigeons}\label{sec:pigeons}
+
+% (1 p) This section will contain the implied constraints that generate the pigeonhole, with it's cutting planes derivation using the proof system plus the solving algorithm and the proof system by means of an example.
+
+\input{chapters/pigeons}
+
+
 \section{Priority Propagation on PB solvers}\label{sec:priorities}
 % (1.25 p) Marked constraints propagated to a fixpoint before any other (rs-prio-dl).
 % Priority of learned constraints (lift ratio).
@@ -99,12 +114,7 @@
 
 \input{chapters/priorities}
 
-\section{Application: Exposing the Pigeonhole in the MSPSP}\label{sec:mspsp}
-% (1 p) Time-indexed encoding. I1-I3 count activities only (third-person citation of the
-% prior MSPSP paper). I4, I5 and I4 over skill subsets tie activities to resources.
-% With unary-time they form the pigeonhole to prioritise; one addition gives I2.
 
-\input{chapters/mspsp}
 
 \section{Experiments}\label{sec:experiments}
 % (2 p) Priorities vs stock RoundingSat.
@@ -116,6 +126,12 @@
 
 \section{Related Work}\label{sec:related}
 % (0.5 p) PB solving and combinatorial benchmarks, solver heuristics, and the MSPSP.
+\input{chapters/related}
+
+\section{Others}\label{sec:others}
+
+
+\input{chapters/others}
 
 \section{Conclusions}\label{sec:conclusions}
 % (0.25 p)

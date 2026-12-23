@@ -1,0 +1,269 @@
+
+
+\begin{itemize}
+
+    \item Two new implied constraints for the MSPSP that tie activities to
+        resources. Together with resource exclusivity, the first states a
+        generalised pigeonhole formula explicitly. The second gives the same
+        formula only after a few cutting-planes steps, and we use it to show
+        that the pigeonhole has to be stated explicitly. \mateu{be la idea pero reformulemho}
+
+    \item Priority propagation for conflict-driven PB solvers, implemented
+        in RoundingSat: marked constraints, and learned constraints lifted
+        to high priority, propagate to a fixpoint before any other
+        constraint is visited. It adapts PriPro \cite{KaiserCM23} to PB
+        constraints by restoring the slack separately for each priority.
+
+    \item Three policies for the priority of learned constraints, all applied
+        once, when the constraint is learned. By \emph{inheritance}, it takes
+        the priority of the conflicting constraint it is derived from. By
+        \emph{lifting}, it gets high priority when at least a fraction
+        $\lambda$ of the constraints combined in its conflict analysis have
+        high priority, so that the pigeonhole lemmas derived from the
+        prioritised constraints keep propagating first. With the \emph{default}
+        policy, it takes the priority of the constraints that are not studied,
+        which the solver also gives to every other constraint it creates. The
+        default priority lets us propagate the studied constraints last, and so
+        measure their effect from both sides.
+
+    \item A comparison with MaxSAT \pending{and SAT} solvers on the same
+        encodings: the cumulative cuts help both kinds of solver, whereas
+        the pigeonhole constraint helps RoundingSat and barely helps, or
+        even hurts, MaxSAT solvers.
+
+    \item \mateu{Podem dir quelcom sobre experimental evaluation com a contribució? o new optimal bounds found? (ho podries mirar wil, si hi ha optims certificats a la web psplib?}
+\end{itemize}
+
+
+\mateu{lo dels dos algoritmes diferents ho direm? un per var i l'altre per nivell?} \jordi{Si, pot estar bé.}
+
+
+Conflict-driven pseudo-Boolean (PB) solvers such as RoundingSat
+\cite{ElffersN18} learn by applying cutting-planes rules in conflict analysis,
+so they use a proof system that is exponentially stronger than the resolution
+underlying CDCL SAT and MaxSAT solvers. The pigeonhole principle is the classic
+separation: every resolution refutation of the pigeonhole formulas has
+exponential size \cite{Haken85}, whereas cutting-planes is able to refute them
+in polynomial size \cite{CookCT87}. However, this theoretical advantage is
+usually not observable in practice when comparing PB and SAT
+solvers~\cite{ElffersGNV18}. This is because \mateu{no pot ser només això, tb hi ha el fet d'identificar-los, no?} the implementations of conflict
+driven PB solvers are restricted to a particular subset of the rules of the
+cutting planes system, and to a particular strategy to apply them. \jordi{In
+this paper we explore two strategies to help the solver exploit the potential
+of the underlying proof system. One one hand, "donar-li constraints explícits
+perquè pugui raonar". Relacionar-ho amb CNF vs cardinality i implicational
+completeness. On the other hand, guiar les refutacions, mitjançant el sistema
+de prioritats.}
+
+\wilber{
+In this paper we study how  to get the most out of the proof system that cutting-planes PB solvers laverage. To do so, two conditions must hold: a formula fed to the solver must state the pigeonhole explicitely, and the search makes the constraints of the
+    pigeonhole the ones that conflict analysis combines.
+
+\paragraph{Exposing pigeonholes.}
+    The first condition concerns the encoding. Conflict analysis does not use
+    the full cutting-planes system: it adds a reason to the current constraint
+    only to cancel a literal, after weakening and dividing that reason. On a
+    conjunctive normal form (CNF) formula every constraint it combines is a clause, so it derives only
+    clauses, and its refutations are resolution refutations, of exponential
+    size for the pigeonhole. More generally, the subsystems of cutting planes
+    that conflict analysis uses are not implicationally complete
+    \cite{VinyalsEGGN18}: the solver can still refute any unsatisfiable
+    formula, but a constraint that follows from the formula may have no
+    derivation, so what the solver can derive, and how short its proofs are,
+    depends on how the input is written. Our first strategy is therefore to
+    state the pigeonhole explicitly, with cardinality constraints.
+
+\paragraph{Towards short refutations.}
+    The second condition concerns the search. Even when the pigeonhole is
+    suitably stated for the adapted cutting planes PB solvers, conflict analysis combines only the \mateu{first} conflicting constraint \mateu{found} and the
+    reasons of the literals it resolves, that is, the constraints that happened
+    to propagate, so the solver may never combine the ones that give the short
+    refutation \cite{ElffersGNV18}. Our second strategy is to \mateur{decide which
+    constraints propagate first}{guide the solver towards conflicting with pigeon-hole constraints first}, with priorities: the modeller marks groups of
+    constraints, and the solver propagates the marked ones to a fixpoint before
+any other, so that the constraints of the pigeonhole are the reasons and the
+conflicts that conflict analysis combines. \mateu{bon detall, les propagacions tb les faran primer els constraints de pigeonholes i si peta també serà el pigeion hole.}
+
+SAT solvers have changed the propagation order before. Binary clauses are commonly propagated before longer ones \mateu{els pb tb fal algo al respecte?}\wilber{Que jo sapiga, no};
+Core First Unit Propagation moves the watches of clauses with a low Literal
+Block Distance (LBD) to the front of each watch list \cite{Chen19}; and
+Priority Propagation (PriPro) splits each watch list in two and propagates the
+prioritised clauses of every pending literal to a fixpoint before it visits any
+other watch \cite{KaiserCM23}. 
+
+\mateu{Discutim com dir això} Inspired by PriPro, we bring prioritised
+propagation to PB solvers, with a different aim. PriPro prioritises the clauses
+that its heuristic deems useful, to make a SAT solver faster, and that
+heuristic is generic: it knows nothing of the model or of the proof system. We
+prioritise the constraints of the encoding that form the pigeonhole, so that PB solvers are steered towards the short cutting-planes derivations that resolution lacks.
+
+\paragraph{The MSPSP as a test case.} We test these conditions on the Multi-Skill Project Scheduling Problem (MSPSP). The MSPSP is a generalization of the Resource-Constrained Project Scheduling
+Problem, a fundamental scheduling problem that models a wide range of
+industrial applications~\cite{dike1964project}. \mateur{The RCPSP is the problem of finding an optimal makespan
+determining the start times of a set of non-preemptive activities while
+respecting precedences and
+correct usage of shared resources with limited capacity. The MSPSP also
+considers a project  of a set of non-preemptive activities to be
+scheduled, subject to end-start precedence constraints, with the objective of
+minimizing the makespan of the project. However, in the MSPSP, activities require skills instead of resources. These skills are provided by
+the renewable resources, each of which masters a subset of the skills. A
+resource can supply only the skills it masters and can contribute at most one
+unit of skill at any given time.}{The MSPSP is the problem of finding an optimal makespan
+determining the start times of a set of non-preemptive activities while
+respecting their precedences and their skill demands. A limited amount of renewable resources suply these skills. A
+resource can supply only the skills it masters and can contribute at most one
+unit of skill at any given time.} The assignment of a resource-skill to an
+activity is non-preemptive, meaning that such assignment remains fixed throughout the execution of the activity.~\cite{BermeoCV26} presented a model for the MSPSP that suits the test\mateu{ojo anonimat, que vol dis suits the test?}.wilber{Que ols dir, com cito la feina anterior :V}
+The model is full of
+cardinality constraints, so PB solvers do not start from CNF, moreover, the authors included higher reasoning using \emph{cumulative cuts} from ~\cite{montoya2012multi} that are PB constraints. The work concludes showing that state of the art MaxSAT solvers beat the state of the art PB solvers in the MSPSP using a model full of cardinality constraints and enriched by PB constraints. 
+
+\paragraph{What the test shows.}We \mateu{ojo anonimat} expanded ~\cite{BermeoCV26} model's including two new implied constraints. These implied constraints
+count assignments of resources to an activity, so the solver sees which resources are taken. Together, with the constraints that force a resource serve at most one activity at a time introduces a generalised pigeonhole in which
+units of skill demand are the pigeons and resources able to supply the skill demand are the holes. The commulative cuts from~\cite{montoya2012multi} and the new implied constraints are PB constraints,
+but cutting planes take advantage of them differently. ~\cite{BermeoCV26} showed that the cumulative cuts
+help MaxSAT solvers similar than they do to RoundingSat. In contrast, the implied constraints presented in this work, exposes a pigeonhole that the proof system of RoundingSat takes profit of and help it far more than it does to MaxSAT solvers. In fact, including the new implied constaint can even hurt the performance of MaxSAT solvers. Without these implied constraints, RoundingSat solves no instance that the MaxSAT
+solvers miss; with it, is able to solve instances that no MaxSAT solver does. Adding PB constraints to the formula is
+necessary for not degenerate to CDCL-SAT, but what makes implied constraints
+favour PB against MaxSAT is stating a structure that cutting-planes can exploit and resolution cannot. 
+
+\mateu{jo crec que aquest segon paràgraf s'hauria d'integrar amb el de dalt}
+On top of expliciting a pigeonhole on the MSPSP, we adapted priority propagation in RoundingSat. Prioritizing the propagation and conflict detection on constraints of the pigeonhole
+allowed the solver to find more optimalities than the stock version.
+
+}
+
+
+
+Aqui toca dir:
+- El PB solver necessita que li donis els constraints en forma de PB constraint
+i no trinxat en constraints petits. Una altra vegada, el pigeonhole es un
+exemple paradigmatic: tot i que existeixen refutacios amb cutting planes
+lineals per CNFs, el PB solver no les pot generar si no esta codificat amb
+cardinality constraints. Això s'ensenya en el paper talXXX,.
+
+
+The cutting-planes rules that conflict analysis applies are not implicationally
+complete: \wnote{a constraint implied by the formula may have no derivation at all,
+so what the solver can prove depends on how the input is encoded, and on CNF
+input these rules are no stronger than resolution}{the subsystems of
+CP are not implicationally complete, i.e., even though some linear constraint is
+implied by a set of other constraints there might be no way of deriving it. This
+makes reasoning in these subsystems very sensitive to exactly how the input is
+encoded} \cite{VinyalsEGGN18}. \jordi{No estic segur de si les regles aplicades no son implicacionalment completes, o de si la falta de completesa ve de l'estrategia utilitzada per aplicar-les. En parlem.} \mateu{Això ho confirma lo que diu  d'en Vinyals?}
+Moreover, conflict analysis only combines the conflicting constraint with the
+reasons of the literals it resolves on, that is, with the constraints that
+happened to propagate, and PB solvers often fail to find short cutting-planes
+refutations even on combinatorial formulas known to have them
+\cite{ElffersGNV18}. Two things are therefore needed: the encoding must state
+the pigeonhole explicitely, or the solver may never derive it, and those
+constraints must be the ones that propagate and conflict, or conflict analysis
+will rarely combine them.
+
+
+\citeauthor{BermeoCV26PoS}~\shortcite{BermeoCV26PoS} proposed a time-indexed model
+for the Multi-Skill Project Scheduling Problem (MSPSP), together with MaxSAT
+and PB encodings of it, and strengthened the model with the \emph{cumulative
+cuts} of~\citeauthor{montoya2012multi}~\shortcite{montoya2012multi} as implied
+constraints. \jordi{Conflict driven PB solvers degenerate to CDCL solvers if they are fed with a CNF formula, where they are in clear disadvantage w.r.t.\ SAT solvers especially engineered for such case. On the contrary, they excel in solving formulas with large cardinality or PB constraints. This is why} the model for MSPSP suits PB solvers well: most of its
+constraints, and all of these cuts, are \jordic{cardinality or general linear
+constraints}{cardinality or pseudo-Boolean constraints}\jordic{, so the encoding is far from CNF}{}. Yet MaxSAT solvers outperformed
+PB solvers on the problem using such model, even when the PB cuts were included.
+The authors conjectured that PB solvers would benefit from an encoding that
+explicitly exposes the pigeonhole structure underlying the problem. This paper
+takes up that conjecture and acts \jordic{on: the encoding and the search}{on both the encoding and the search}.
+
+\mateu{aquesta descripció sense haver explicat el MSPSP no crec que s'entengui. Diria que cal contextualitzar l'MSPSP abans.}
+On the encoding side, we introduce two new implied constraints for the MSPSP.
+The cumulative cuts
+from~\citeauthor{montoya2012multi}~\shortcite{montoya2012multi} count
+resources: the right-hand side of each cut is the number of resources that
+master some skills, a constant fixed before search. The new implied constraints
+count assignments: they sum one variable per resource that can serve the
+activity, so the solver sees which resources are taken. One of these implied
+constraints, together with resource exclusivity, which forces a resource serve
+at most one activity at a time, is a generalised pigeonhole formula in which
+units of skill demand are the pigeons and resources \mateu{or resources able to supply that skill?} are the holes. Both, the
+commulative cuts and the new implied constraints are natural PB constraints,
+but the proof systems take advantage of them differently. The cumulative cuts
+help MaxSAT solvers similar than they do to RoundingSat. The pigeonhole
+constraint helps RoundingSat far more, and barely helps, or even hurts, the
+MaxSAT solvers. Without it, RoundingSat solves no instance that MaxSAT 
+solvers miss; with it, it solves instances\mateu{is able to solve instances} that no MaxSAT solver solves on the
+same encoding. Adding natural PB constraint to the formula is
+required for not degenerating to SAT-CDCL, but what makes an implied constraint
+favour PB solvers against MaxSAT is stating a structure that cutting-planes can
+``easely'' refute and resolution cannot. \jordi{``natural'' PB constraints? Que vols dir?}
+
+
+On the search side, stating the pigeonhole is not enough: conflict analysis
+combines its constraints only when they propagate and conflict, and which
+constraints do so depends on the decisions of the solver and on the order in
+which propagation visits the constraints. SAT solvers have changed this order
+on purpose before. Binary clauses are commonly propagated before longer ones;
+Core First Unit Propagation moves the watches of clauses with a low Literal
+Block Distance (LBD) to the front of each watch list \cite{Chen19}; and
+Priority Propagation (PriPro) splits each watch list in two and propagates the
+prioritised clauses of every pending literal to a fixpoint before it visits any
+other watch \cite{KaiserCM23}.
+
+Inspired by PriPro, we bring prioritised
+propagation to PB solvers, with a different aim. PriPro prioritises the clauses
+that its heuristic deems useful, to make a SAT solver faster, and that
+heuristic is generic: it knows nothing of the model or of the proof system. We
+prioritise the constraints of the encoding that form the pigeonhole, so that
+they are the first to propagate and conflict, conflict analysis combines them,
+and the solver is steered towards the short cutting-planes derivation that
+resolution lacks. \mateu{molt be}
+
+Bringing priorities to a PB solver takes more than reordering its watch lists.
+For a general PB constraint, the solver keeps a slack, which drops when the
+watch of a falsified literal is visited and is restored on backjumping
+\cite{ChaiK05,SheiniS06,Devriendt20}. Clauses keep no such state: with two
+watched literals, backtracking has nothing to undo \cite{MoskewiczMZZM01}. With
+one propagation head per priority, a conflict can stop propagation when a
+literal has been passed by one head but not yet by another, so each priority
+must restore only the slack that its own head subtracted. This is the main
+change that priorities require in a PB solver. Finally, the solver adds
+constraints of its own for optimization, such as the bounds on the objective
+and, in core-guided and hybrid search, the cores. They get the priority of the
+constraints that are not studied, so that they do not blur the comparison
+between propagating the pigeonhole first and last. \mateu{potser això aquí és massa tècnic, o es diu per dir que és la ostia lo que hem fet o ho describim quan toqui en el paper}
+\jordi{Si, en general tinc una mica la sensació que la intro entra massa en detall. Potser podem ser més breus, introduir una mica el MSPSP per contextualitzar, i moure coses tècniques a les seccions principals i alguna discussió a les conclusions.}
+Our main contributions are:
+
+\begin{itemize}
+
+    \item Two new implied constraints for the MSPSP that tie activities to
+        resources. Together with resource exclusivity, the first states a
+        generalised pigeonhole formula explicitly. The second gives the same
+        formula only after a few cutting-planes steps, and we use it to show
+        that the pigeonhole has to be stated explicitly. \mateu{be la idea pero reformulemho}
+
+    \item Priority propagation for conflict-driven PB solvers, implemented
+        in RoundingSat: marked constraints, and learned constraints lifted
+        to high priority, propagate to a fixpoint before any other
+        constraint is visited. It adapts PriPro \cite{KaiserCM23} to PB
+        constraints by restoring the slack separately for each priority.
+
+    \item Three policies for the priority of learned constraints, all applied
+        once, when the constraint is learned. By \emph{inheritance}, it takes
+        the priority of the conflicting constraint it is derived from. By
+        \emph{lifting}, it gets high priority when at least a fraction
+        $\lambda$ of the constraints combined in its conflict analysis have
+        high priority, so that the pigeonhole lemmas derived from the
+        prioritised constraints keep propagating first. With the \emph{default}
+        policy, it takes the priority of the constraints that are not studied,
+        which the solver also gives to every other constraint it creates. The
+        default priority lets us propagate the studied constraints last, and so
+        measure their effect from both sides.
+
+    \item A comparison with MaxSAT \pending{and SAT} solvers on the same
+        encodings: the cumulative cuts help both kinds of solver, whereas
+        the pigeonhole constraint helps RoundingSat and barely helps, or
+        even hurts, MaxSAT solvers.
+
+    \item \mateu{Podem dir quelcom sobre experimental evaluation com a contribució? o new optimal bounds found? (ho podries mirar wil, si hi ha optims certificats a la web psplib?}
+\end{itemize}
+
+
+\mateu{lo dels dos algoritmes diferents ho direm? un per var i l'altre per nivell?} \jordi{Si, pot estar bé.}
