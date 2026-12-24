@@ -127,7 +127,9 @@ also applies to cores. In core-guided search, and in the core-guided phases of
 hybrid search, the solver learns cores: constraints derived by conflict
 analysis that rule out the current assumptions on the objective literals. A
 core takes the default priority, not the priority of the conflicting
-constraint it starts from.
+constraint it starts from. Since the priorities change only propagation, and
+these rules cover every constraint added for optimization, our version supports
+the three search strategies of RoundingSat: linear, core-guided and hybrid.
 
 A constraint learned in conflict analysis gets its priority once, when it is
 learned, from one of three policies. With the \emph{lift} policy it gets high

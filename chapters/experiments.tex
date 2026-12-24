@@ -77,8 +77,10 @@ combines clause learning with branch and bound. We report EvalMaxSAT, the best
 of the two: in preliminary runs it solved more instances than MaxCDCL with each
 of the five choices of implied constraints below. From PB we use RoundingSat
 \cite{ElffersN18} and our version of it with priorities
-(Section~\ref{sec:priorities}), both with core-guided search, the
-strategy of EvalMaxSAT. To compare the proof systems and not the engines around
+(Section~\ref{sec:priorities}). Both also support linear and hybrid search, but
+we run them with core-guided search, the strategy of EvalMaxSAT, so that the
+solvers differ in the proof system and not in how they search for the optimum.
+To compare the proof systems and not the engines around
 them, we turn off the integer programming solver that EvalMaxSAT can call and
 the linear programming solver of RoundingSat.
 
