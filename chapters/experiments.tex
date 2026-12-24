@@ -1,34 +1,45 @@
-% Sec. 5 body, \input from main.tex. Design only: every priority run is redone with the
-% --prio-default build of rs-prio-dl, so no result is claimed here yet.
-% Results to add (rs-prio-dl, --prio-groups unary-time,imp4 vs ~unary-time,imp4 vs none,
+% Sec. 5 body, \input from main.tex. Design only: every run is redone on the lai nodes
+% (whole node), the priority ones with rs-prio-dl-410971e, so no result is claimed here yet.
+% Masks (I1..I5): 00000, 00100, 00010, 00001, and 00110 without priorities. Search: core-guided. Groups of --prio-groups:
+%   I4: unary-time,imp4 and ~unary-time,imp4 (default, inherit, lift 0.2, 0.5, 0.8)
+%   I5: art,imp5 (default, inherit)      I3: imp3 (default, inherit)
+%   No run with --prio-groups none: the baseline of the priorities is the stock roundingsat
+% No lift 1: it marks the same share of learned constraints as 0.8 (about 4% on I4, lsi1 runs).
+% Never mix these times with the lsi1 runs (1 core, 5 GB).
+% Results to add (rs-prio-dl, --prio-groups unary-time,imp4 vs ~unary-time,imp4 vs stock,
 % same policies): solved instances and paired runtimes per setting and search mode, and
 % c prio learned/cores/optimizer to show where the learned constraints went.
 % Sec. 3 promises a comparison of priority by decision level and by literal here.
 
 We evaluate the two parts of this paper, the encoding and the search, on the
-MSPSP as an optimization problem, with two questions. First, does the benefit of
-an implied constraint depend on the proof system of the solver, and not only on
-what the constraint propagates? Second, does RoundingSat solve more instances
-when the constraints of the pigeonhole are the first to propagate?
+MSPSP as an optimization problem, with two questions. First, does the benefit
+of an implied constraint depend on the proof system of the solver, and not only
+on what the constraint propagates? Second, does prioritizing visiting the
+pigeonhole constraints helps solver to solve more instances?
 
 \paragraph{MaxSAT against PB.}
+
 An implied constraint can help a solver in two ways. It can propagate literals
 that the rest of the encoding does not, which prunes the search of any solver.
 It can also take part in conflict analysis, and what the solver learns from it
 then depends on its proof system. To tell the two apart, we give the same model,
 with the same implied constraints, to solvers with different proof systems.
-EvalMaxSAT and MaxCDCL are built on CDCL SAT solvers. They are highly engineered
-and outperformed PB solvers on the MSPSP \cite{BermeoCV26}, but they learn by
-resolution, and no engineering makes their refutation of a pigeonhole shorter
+EvalMaxSAT is built on a CDCL SAT solver. It is highly engineered
+and outperformed PB solvers on the MSPSP \cite{BermeoCV26}, but it learns by
+resolution, and no engineering makes its refutation of a pigeonhole shorter
 than resolution allows (Section~\ref{sec:prelim}). RoundingSat is the opposite
 case: its propagation and its conflict analysis cost more, but it learns by
 cutting planes. It can make up for its lower speed only where the encoding
 states a structure that cutting planes refutes in few steps. Comparing both
 kinds of solver on \eqref{eq:i3}, which bounds the demand by a constant, and on
 \eqref{eq:i4}, which states the pigeonhole, shows whether an encoding has to be
-designed for the proof system as well as for propagation.
+designed for the proof system as well as for propagation. \eqref{eq:i5} is the
+case in between: it gives the same pigeonhole, but only after the solver
+combines it with \eqref{eq:art}, so it shows whether the pigeonhole has to be
+stated explicitly.
 
 \paragraph{Priorities on and off the pigeonhole.}
+
 Stating the pigeonhole does not ensure that the solver uses it, since conflict
 analysis combines only the conflicting constraint and the reasons it meets
 (Section~\ref{sec:priorities}). Our encoder labels each constraint with its
@@ -37,60 +48,113 @@ which groups get high priority. Priorities are relative: marking every group
 would give the stock order back, so the groups that we leave out matter as much
 as those that we mark. We therefore use them in both directions. Marking the
 pigeonhole and leaving out the rest tests whether propagating it first steers
-conflict analysis towards the short refutation. Marking the rest and leaving out
-the pigeonhole is the control: the formula, the solver and the mechanism are the
-same, and only the role of the pigeonhole changes. If any split into two
-priorities helped, both directions would improve on the stock order; if the
-pigeonhole is what helps, only the first one should.
+conflict analysis towards the short refutation. Marking the rest and leaving
+out the pigeonhole is the control: the formula, the solver and the mechanism
+are the same, and only the role of the pigeonhole changes. If any split into
+two priorities helped, both directions would improve on the stock order; if the
+pigeonhole is what helps, only the first one should. Priorities are not useful
+by themselves. They help when the constraints that they put first have a short
+refutation in the proof system of the solver, as the pigeonhole has in cutting
+planes. \eqref{eq:i3} prunes the search, but it states no pigeonhole, so we
+expect no gain from propagating it first.
 
 \subsection{Setup}\label{sec:exp-setup}
 
 \paragraph{Instances and resources.}
+
 We use the 1142 publicly available MSPSP instances of
-\citeauthor{YoungFS17}~\shortcite{YoungFS17}, also used in \cite{BermeoCV26PoS}. Every
-run of every solver gets the same resources on the same node,
-which has two 128-core AMD EPYC 9755 processors at up to 4.1~GHz and 1.5~TB of
-memory: one physical core, which no other run shares, and 5~GB of memory. A solver has 600
-seconds of wall-clock time per instance, without counting the time to write the
-encoding.
+\citeauthor{YoungFS17}~\shortcite{YoungFS17}. We run all the experiments on a
+cluster of 21 identical nodes, each with a 4-core Intel Xeon E-2234 processor
+at 3.6~GHz (up to 4.8~GHz) and 15~GB of memory available to the run. Every run
+of every solver has a whole node for itself, so no other job competes for the
+caches or the memory bandwidth. A solver has 600 seconds of wall-clock time per
+instance.
 
 \paragraph{Solvers.}
-EvalMaxSAT \cite{Avellaneda20} is a core-guided MaxSAT solver, and MaxCDCL
-\cite{LiXCMHH21} combines clause learning with branch and bound; we use their
-2024 versions. From PB we use RoundingSat \cite{ElffersN18}, with its linear,
-core-guided and hybrid search, and our version of it with priorities
-(Section~\ref{sec:priorities}). To compare the proof systems and not the engines
-around them, we turn off the integer programming solver that EvalMaxSAT can call
-and the linear programming solver of RoundingSat.
+We experimented with two MaxSAT solvers, in their 2024 versions: EvalMaxSAT
+\cite{Avellaneda20}, which is core-guided, and MaxCDCL \cite{LiXCMHH21}, which
+combines clause learning with branch and bound. We report EvalMaxSAT, the best
+of the two: in preliminary runs it solved more instances than MaxCDCL with each
+of the five choices of implied constraints below. From PB we use RoundingSat
+\cite{ElffersN18} and our version of it with priorities
+(Section~\ref{sec:priorities}), both with core-guided search, the
+strategy of EvalMaxSAT. To compare the proof systems and not the engines around
+them, we turn off the integer programming solver that EvalMaxSAT can call and
+the linear programming solver of RoundingSat.
 
-\paragraph{Encodings.}
-Both kinds of solver start from the model of Section~\ref{sec:mspsp} and from
-the same nine choices of implied constraints: none, each of the five alone,
-$\mathcal{I}$1 with $\mathcal{I}$2, \eqref{eq:i3} with \eqref{eq:i4}, and
-\eqref{eq:i3} with \eqref{eq:i4} and \eqref{eq:i5}. RoundingSat reads the
-constraints as they are. For MaxSAT we translate them to CNF in six ways, with
-three encodings of the at-most-one constraints (quadratic, logarithmic and
-Heule's) and two of $\mathcal{I}$1--$\mathcal{I}$3: a BDD, and an MDD that also
-exploits that activities linked by precedences never run at the same time
-\cite{BofillCNSUV22}.
+\paragraph{Encodings.} Both kinds of solver start from the model of
+Section~\ref{sec:mspsp} and from the same five choices of implied constraints:
+none; \eqref{eq:i3}, \eqref{eq:i4} and \eqref{eq:i5}, each alone. Furthermore,
+we study \eqref{eq:i3} with \eqref{eq:i4}, to see what the pigeonhole adds to
+an encoding that already bounds the demand. In preliminary runs, adding
+\eqref{eq:i5} to these two did not increase the number of instances solved by
+EvalMaxSAT or by RoundingSat. RoundingSat reads the constraints as they are.
+For MaxSAT we translate them to CNF. We tried six translations: three encodings
+of the at-most-one constraints (quadratic, logarithmic and Heule's), each with
+two encodings of the PB constraints with coefficients. The first one is a
+binary decision diagram (BDD) \cite{AbioNORM12}. The second one is a
+multivalued decision diagram (MDD) with at-most-one detection
+\cite{BofillCNSUV22}. We report the results of quadratic encoding and MDD as in
+preliminary runs it was the best configuration, solving more instances in
+each implied constraints selection.
+
+\paragraph{Measures.}
+
+For each configuration we report the instances solved to optimality, the solving
+time and the number of conflicts. We compare times and conflicts only on the
+instances that both configurations solve. A conflict does not cost the same in
+both kinds of solver, nor does it learn the same, so between EvalMaxSAT and
+RoundingSat we compare how the number of conflicts changes when an implied
+constraint is added, and not the numbers themselves.
 
 \paragraph{Configurations compared.}
-We run every combination of the above: six translations to CNF for each MaxSAT
-solver and three search modes for RoundingSat, each with the nine choices of
-implied constraints. To compare the solvers, we fix one configuration for each
-of them, the one that solves the most instances in total over the nine choices,
-and never pick the best one per instance. For both EvalMaxSAT and MaxCDCL it is
-the quadratic encoding with the MDD, and for RoundingSat it is hybrid search.
+
+Table~\ref{tab:configs} lists the 24 configurations, each run on the 1142
+instances. The first block compares the proof systems. The second one studies the
+priorities, against the stock RoundingSat on the same encoding.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Implied & Studied group $\mathcal{P}$ & Settings & Conf. \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{EvalMaxSAT and stock RoundingSat}} \\
+\multicolumn{3}{@{}l}{none, $\mathcal{I}$3, $\mathcal{I}$4, $\mathcal{I}$5, $\mathcal{I}$3 with $\mathcal{I}$4} & 10 \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{RoundingSat with priorities}} \\
+$\mathcal{I}$4 & \eqref{eq:excl}, \eqref{eq:i4} & first, last & 10 \\
+$\mathcal{I}$5 & \eqref{eq:art}, \eqref{eq:i5} & first & 2 \\
+$\mathcal{I}$3 & \eqref{eq:i3} & first & 2 \\
+\bottomrule
+\end{tabular}
+\caption{Configurations. Each setting runs once per policy for the learned
+constraints: default, inherit and, only for $\mathcal{I}$4, lift with $\lambda
+\in \{0.2, 0.5, 0.8\}$.}
+\label{tab:configs}
+\end{table}
 
 \paragraph{Priority settings.}
-We split the constraints of the input into the studied group $\mathcal{P}$, the
-pigeonhole constraints \eqref{eq:excl} and \eqref{eq:i4}, and the rest of the
-encoding $\overline{\mathcal{P}}$, and run three settings. In the
-\emph{pigeonhole-first} setting, $\mathcal{P}$ has high priority and
+We split the constraints of the input into the studied group $\mathcal{P}$ and
+the rest of the encoding $\overline{\mathcal{P}}$, and run two settings. In
+the \emph{pigeonhole-first} setting, $\mathcal{P}$ has high priority and
 $\overline{\mathcal{P}}$ low priority. In the \emph{pigeonhole-last} setting,
 $\mathcal{P}$ has low priority and $\overline{\mathcal{P}}$ high priority. The
-third setting marks no constraint, and the solver propagates in the stock
-order.
+baseline of both is the stock RoundingSat, which has no priorities.
+
+With \eqref{eq:i4}, $\mathcal{P}$ is the pigeonhole: \eqref{eq:excl} and
+\eqref{eq:i4}. With \eqref{eq:i5}, $\mathcal{P}$ is \eqref{eq:i5} and
+\eqref{eq:art}, the constraints that derive \eqref{eq:i4}
+(Section~\ref{sec:mspsp}), to see whether priorities make the solver take that
+step. Since \eqref{eq:art} has one reification per activity, resource and
+instant, this $\mathcal{P}$ is most of the formula. With \eqref{eq:i3}, which
+states no pigeonhole, $\mathcal{P}$ is \eqref{eq:i3} alone. It is the contrast
+to the pigeonhole. We run
+the pigeonhole-last setting and the lift policy only on \eqref{eq:i4}, the main
+case. For \eqref{eq:i5} and \eqref{eq:i3} we compare $\mathcal{P}$ first, with
+the default and inherit policies, against the baseline.
 
 \paragraph{The default priority.}
 
@@ -141,3 +205,62 @@ and whose priority no policy decides has the priority of $\overline{\mathcal{P}}
 \label{tab:complement}
 \end{table}
 
+\subsection{Results}\label{sec:exp-results}
+
+% Fill in from the runs on the lai nodes only. Ratios: geometric mean over the instances
+% that both configurations solve.
+Table~\ref{tab:res-proof} compares the proof systems, and
+Table~\ref{tab:res-prio} the priorities. \pending{Discussion of the results.}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{EvalMaxSAT} & \multicolumn{3}{c}{RoundingSat} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Implied & Solved & Time & Confl. & Solved & Time & Confl. \\
+\midrule
+none & \pending{--} & 1 & 1 & \pending{--} & 1 & 1 \\
+$\mathcal{I}$3 & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
+$\mathcal{I}$4 & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
+$\mathcal{I}$5 & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
+$\mathcal{I}$3, $\mathcal{I}$4 & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
+\bottomrule
+\end{tabular}
+\caption{Effect of the implied constraints. \emph{Solved} is out of 1142
+instances. \emph{Time} and \emph{Confl.} are ratios to the same solver without
+implied constraints, and for $\mathcal{I}$3, $\mathcal{I}$4 to the same solver with
+$\mathcal{I}$3 (geometric mean on the instances that both solve; below 1 is better).}
+\label{tab:res-proof}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{$\mathcal{P}$ first} & \multicolumn{3}{c}{$\mathcal{P}$ last} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+& Policy & Solved & Time & Confl. & Solved & Time & Confl. \\
+\midrule
+$\mathcal{I}$4 & default & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
+ & inherit & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
+ & lift $0.2$ & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
+ & lift $0.5$ & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
+ & lift $0.8$ & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
+\midrule
+$\mathcal{I}$5 & default & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+ & inherit & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+\midrule
+$\mathcal{I}$3 & default & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+ & inherit & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{Effect of the priorities. \emph{Time} and \emph{Confl.} are ratios to
+the stock RoundingSat with the same implied constraint
+(Table~\ref{tab:res-proof}), computed as there.}
+\label{tab:res-prio}
+\end{table}
