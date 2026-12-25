@@ -24,7 +24,6 @@ $STW(i) \subseteq H$ of instants at which it can start and a window $RTW(i)
 \subseteq H$ of instants at which it can run. Variable $s_{i}^{t}$ is true iff
 $i$ starts at or before $t$, and $x_{i}^{t}$ iff $i$ runs at $t$; $s_{i}^{t}$ is
 the constant 0 before $STW(i)$, and 1 from the last instant of $STW(i)$ on:
-
 \begin{alignat}{2}
     & s_{0}^{0} \ge 1 &&
         \label{eq:s0} \\
@@ -35,29 +34,26 @@ the constant 0 before $STW(i)$, and 1 from the last instant of $STW(i)$ on:
     & x_{i}^{t} \leftrightarrow s_{i}^{t} + \overline{s}_{i}^{t-p_i} \ge 2 &\enspace& \forall i, t \in RTW(i)
         \label{eq:x}
 \end{alignat}
-
 where \eqref{eq:s0} fixes activity $0$ at time 0, \eqref{eq:mono} keeps
 $s_{i}^{t}$ true from the start of $i$ onwards, \eqref{eq:prec} enforces the
 precedences and \eqref{eq:x} defines $x_{i}^{t}$. Variable $ar_{i,r}$ is true iff $i$ uses resource $r$,
 $ars_{i,r,s}$ iff it uses $r$ for skill $s$, and $art_{i,r}^{t}$ iff it uses
 $r$ at $t$:
-
 \begin{alignat}{2}
-    & \sum_{r \in R(s)} ars_{i,r,s} \ge b_{i,s} &\enspace& \forall i, s \in S(i)
+    & \tsum_{r \in R(s)} ars_{i,r,s} \ge b_{i,s} &\enspace& \forall i, s \in S(i)
     \label{eq:cover} \\
-    & \sum_{s \in S(i) \cap S(r)} ars_{i,r,s} \le 1 &\enspace& \forall i, r \in R(i)
+    & \tsum_{s \in S(i) \cap S(r)} ars_{i,r,s} \le 1 &\enspace& \forall i, r \in R(i)
     \label{eq:oneskill} \\
-    & ar_{i,r} \leftrightarrow \sum_{s \in S(i) \cap S(r)} ars_{i,r,s} \ge 1 &\enspace& \forall i, r \in R(i)
+    & ar_{i,r} \leftrightarrow \tsum_{s \in S(i) \cap S(r)} ars_{i,r,s} \ge 1 &\enspace& \forall i, r \in R(i)
         \label{eq:ar} \\
     & art_{i,r}^{t} \leftrightarrow ar_{i,r} + x_{i}^{t} \ge 2 &\enspace& \forall i, r \in R(i), \notag \\
     & && t \in RTW(i)
         \label{eq:art} \\
-    & \sum_{\substack{i \in A \,:\, r \in R(i), \\ t \in RTW(i)}} art_{i,r}^{t} \le 1 &\enspace& \forall r \in R, t \in H
+    & \tsum_{i \,:\, r \in R(i),\, t \in RTW(i)} art_{i,r}^{t} \le 1 &\enspace& \forall r \in R, t \in H
         \label{eq:excl} \\
-    & \min \sum_{t \in H} \overline{s}_{n+1}^{t} &&
+    & \min \tsum_{t \in H} \overline{s}_{n+1}^{t} &&
         \label{eq:obj}
 \end{alignat}
-
 Constraint \eqref{eq:cover} covers the demand of each skill,
 \eqref{eq:oneskill} lets a resource contribute one skill to an activity.
 Constraints \eqref{eq:ar} and \eqref{eq:art} define $ar_{i,r}$ and
@@ -75,12 +71,10 @@ cumulative cuts of \citeauthor{montoya2012multi}~\shortcite{montoya2012multi}:
 at each instant, the demand of the running activities for the skills of a
 subset $S' \subseteq S$ cannot exceed the number of resources that master one
 of them,
-
 \begin{equation}
-    \sum_{\substack{i \in A \,:\, \\ t \in RTW(i)}} \Bigl(\sum_{s \in S'} b_{i,s}\Bigr)\, x_{i}^{t}
-    \le |R(S')| \quad \forall S' \subseteq S, t \in H . \tag{$\mathcal{I}$3}\label{eq:i3}
+    \tsum_{i \,:\, t \in RTW(i)} \bigl(\tsum_{s \in S'} b_{i,s}\bigr)\, x_{i}^{t}
+    \le |R(S')| \enspace \forall S' \!\subseteq\! S, t \!\in\! H \tag{$\mathcal{I}$3}\label{eq:i3}
 \end{equation}
-
 $\mathcal{I}$1 is the case of a single skill, $S' = \{s\}$, and $\mathcal{I}$2
 the case $S' = S$, which bounds the total demand by $|R|$; for $\mathcal{I}3$,
 the subsets dominated by others are removed \cite{montoya2012multi}. Notice
@@ -91,14 +85,12 @@ by a number of resources fixed before the search, so no solver can reason on the
 
 By \eqref{eq:cover}, \eqref{eq:oneskill} and \eqref{eq:ar}, $i$ uses at least
 $D_i$ distinct resources, and by \eqref{eq:art} resources are fixed during all time instants an activity runs:
-
 \begin{alignat}{2}
-    & x_{i}^{t} \rightarrow \sum_{r \in R(i)} art_{i,r}^{t}  \ge D_i &\enspace& \forall i, t \in RTW(i)
+    & x_{i}^{t} \rightarrow \tsum_{r \in R(i)} art_{i,r}^{t}  \ge D_i &\enspace& \forall i, t \in RTW(i)
     \tag{$\mathcal{I}$4}\label{eq:i4} \\
-    & \sum_{r \in R(i)} ar_{i,r} \ge D_i &\enspace& \forall i
+    & \tsum_{r \in R(i)} ar_{i,r} \ge D_i &\enspace& \forall i
     \tag{$\mathcal{I}5$}\label{eq:i5}
 \end{alignat}
-
 Both count the resources assigned to $i$: \eqref{eq:i4} at every instant over
 $art_{i,r}^{t}$, and \eqref{eq:i5} once over $ar_{i,r}$.
 
@@ -112,7 +104,6 @@ activity. Let $A' \subseteq A$ be a set of activities that can run at $T$, that
 is, $T \in RTW(i)$ for every $i \in A'$, and let $R(A') = \bigcup_{i \in A'}
 R(i)$. Adding the resulting constraints over $R(A')$ to the PB form of
 \eqref{eq:i4} over $A'$ cancels every $art_{i,r}^{T}$:
-
 \[
 \begin{array}{r@{\;}l}
   \sum_{i \in A'} \bigl( D_i\,\overline{x}_{i}^{T} + \sum_{r \in R(i)} art_{i,r}^{T} \bigr)
@@ -121,7 +112,6 @@ R(i)$. Adding the resulting constraints over $R(A')$ to the PB form of
   \sum_{i \in A'} D_i\, x_{i}^{T} & \le |R(A')|
 \end{array}
 \]
-
 If the formula forces all the activities in $A'$ to run at $T$ and $\sum_{i \in
 A'} D_i > |R(A')|$, this is a cutting-planes refutation with a linear number of
 additions; if only the decisions of the solver force them, it is a conflict.
@@ -131,7 +121,6 @@ pigeonhole, one step later. For each $i \in A$, $t \in RTW(i)$ and $r \in
 R(i)$, \eqref{eq:art} contains the clause $art_{i,r}^{t} + \overline{ar}_{i,r}
 + \overline{x}_{i}^{t} \ge 1$. Adding these clauses over $R(i)$ to
 \eqref{eq:i5} cancels every $ar_{i,r}$,
-
 \[
 \begin{array}{r@{\;}l}
   \sum_{r \in R(i)} ar_{i,r} & \ge D_i \\
@@ -139,7 +128,6 @@ R(i)$, \eqref{eq:art} contains the clause $art_{i,r}^{t} + \overline{ar}_{i,r}
   |R(i)|\,\overline{x}_{i}^{t} + \sum_{r \in R(i)} art_{i,r}^{t} & \ge D_i
 \end{array}
 \]
-
 and saturation lowers the coefficient of $\overline{x}_{i}^{t}$ to $D_i$, which
 gives the PB form of \eqref{eq:i4}. A single sum and a saturation separate
 them, but the solver may never take this step on its own.

@@ -3,6 +3,7 @@
 % facts informally; here they are stated precisely. Sec. 3 builds on the slack and on the
 % propagation order defined here.
 
+\newcommand{\tsum}{\textstyle\sum\limits}
 \paragraph{Pseudo-Boolean constraints.}
 A \emph{pseudo-Boolean} variable can take values 1 (\emph{true}) or 0 (\emph{false}). 
 A \emph{literal} $\ell$ is a pseudo-Boolean variable $x$ or its negation
@@ -17,7 +18,7 @@ equivalence $z \!\leftrightarrow\! C$ as two \cite{BogaertsGMN23}. An assignment
 assignment $\rho$, the \emph{slack} of a constraint $C$ is:
 
 \[
-  slack(C; \rho) = \sum_{i \,:\, \ell_i \text{ not falsified by } \rho} a_i \; \!-\! \; d.
+  slack(C; \rho) = \tsum_{i \,:\, \ell_i \text{ not falsified by } \rho} a_i - d.
 \]
 
 $C$ is \emph{conflicting} when $slack(C; \rho)\!<\!0$, and a PB solver can \emph{propagate} every
@@ -31,7 +32,6 @@ The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
 \emph{addition}, \emph{multiplication} and \emph{ division}, see ~\cite{h} for a precise statement of the rules. In practice, PB solvers use other sets of rules\wilberr{, which are derived from combinations of the previous ones}{}. In particular, RoundingSat~\cite{ElffersN18} uses \wilber{\emph{weakening}~\eqref{rule:weakening}, \emph{general division}~\eqref{rule:generaldivision}, \emph{general resolution}~\eqref{rule:genres}, and \emph{saturation}~\eqref{rule:saturation}}:
 
 \jordi{Actualitzar llista de regles: generalized resolution, general division i weakening}\wilber{saturation...}.
-\newcommand{\tsum}{\textstyle\sum\limits}
 \begin{alignat}{1}
  %   &\vdash \ell_i\geq 0\label{rule:la}\\[8pt]
  %   \tsum_i a_i\ell_i\geq A\rlap{,} & \nonumber\\\tsum_i b_i\ell_i\geq B&\vdash \tsum_i (a_i\!+\!b_i)\ell_i \geq A\!+\!B\label{rule:addition}\\
@@ -48,11 +48,11 @@ The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
   b\overline{x} + \tsum_i b_i\ell_i \geq B
   &\vdash \tsum_i (b'a_i\!+\!a'b_i)\ell_i \geq D\label{rule:genres}\\
   \tsum_i a_i \ell_i \geq A\label{rule:saturation}
-  &\vdash \tsum_i min(a_i,A) \ell_i \geq A 
+  &\vdash \tsum_i \min(a_i,A) \ell_i \geq A 
 \end{alignat}
 
 
-\wilber{where $g\!=\!gcd(a,b)$, $a'\!=\!\frac{a}{g}$, $b'\!=\!\frac{b}{g}$, and $D\!=\!b'A + a'B-ab$.
+\wilber{where $g\!=\!\gcd(a,b)$, $a'\!=\!a/g$, $b'\!=\!b/g$, and $D\!=\!b'A + a'B-ab'$.
 
 Weakening and generalized resolution only need literal axioms, multiplication
 and addition, whereas general division and saturation also need division.
