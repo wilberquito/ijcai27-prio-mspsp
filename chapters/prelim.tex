@@ -6,29 +6,29 @@
 \paragraph{Pseudo-Boolean constraints.}
 A \emph{pseudo-Boolean} variable can take values 1 (\emph{true}) or 0 (\emph{false}). 
 A \emph{literal} $\ell$ is a pseudo-Boolean variable $x$ or its negation
-$\overline{x} = 1 - x$. A
-PB constraint $C$ in \emph{normalized form} takes the form $\sum_i a_i \ell_i \ge d$, where
+$\overline{x} = 1 \!-\! x$. A
+PB constraint $C$ in \emph{normalized form} takes the form $\sum_i a_i \ell_i \!\ge\! d$, where
 the coefficients $a_i$ and the degree $d$ are positive integers and no variable
 occurs twice. PB constraints generalize clauses and cardinality constraints,
 where a
-cardinality constraint is a PB with  every $a_i = 1$, and a clause is a cardinality constraint with $d = 1$. Unless stated otherwise, we refer to PB constraints as just \emph{constraints} in the rest of the paper. For a variable $z$, the
-implication $z \rightarrow C$ can be equivalently rewritten as one constraint, and the
-equivalence $z \leftrightarrow C$ as two \cite{BogaertsGMN23}. An assignment is a mapping from variables to 1 or 0. Under a partial
+cardinality constraint is a PB with  every $a_i = 1$, and a clause is a cardinality constraint with $d \!=\! 1$. Unless stated otherwise, we refer to PB constraints as just \emph{constraints} in the rest of the paper. For a variable $z$, the
+implication $z \!\rightarrow\! C$ can be equivalently rewritten as one constraint, and the
+equivalence $z \!\leftrightarrow\! C$ as two \cite{BogaertsGMN23}. An assignment is a mapping from variables to 1 or 0. Under a partial
 assignment $\rho$, the \emph{slack} of a constraint $C$ is:
 
 \[
-  slack(C; \rho) = \sum_{i \,:\, \ell_i \text{ not falsified by } \rho} a_i \; - \; d.
+  slack(C; \rho) = \sum_{i \,:\, \ell_i \text{ not falsified by } \rho} a_i \; \!-\! \; d.
 \]
 
-$C$ is \emph{conflicting} when $slack(C; \rho) < 0$, and a PB solver can \emph{propagate} every
-unassigned literal $\ell_j$ in $C$ with $a_j > slack(C; \rho)$, since falsifying $\ell_j$
+$C$ is \emph{conflicting} when $slack(C; \rho)\!<\!0$, and a PB solver can \emph{propagate} every
+unassigned literal $\ell_j$ in $C$ with $a_j \!>\! slack(C; \rho)$, since falsifying $\ell_j$
 would make it conflicting.
 
 
 \paragraph{Cutting planes in PB solvers.}
 The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
  formula using the deductive rules: \emph{literal axioms}, 
-\emph{addition}, \emph{multiplication} and \emph{ division}, see ~\cite{h} for a precise statement of the rules. In practice, PB solvers use other sets of rules, which are derived from combinations of the previous ones. In particular, RoundingSat~\cite{ElffersN18} uses: 
+\emph{addition}, \emph{multiplication} and \emph{ division}, see ~\cite{h} for a precise statement of the rules. In practice, PB solvers use other sets of rules\wilberr{, which are derived from combinations of the previous ones}{}. In particular, RoundingSat~\cite{ElffersN18} uses \wilber{\emph{weakening}~\eqref{rule:weakening}, \emph{general division}~\eqref{rule:generaldivision}, \emph{general resolution}~\eqref{rule:genres}, and \emph{saturation}~\eqref{rule:saturation}}:
 
 \jordi{Actualitzar llista de regles: generalized resolution, general division i weakening}\wilber{saturation...}.
 \newcommand{\tsum}{\textstyle\sum\limits}
@@ -51,9 +51,12 @@ The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
   &\vdash \tsum_i min(a_i,A) \ell_i \geq A 
 \end{alignat}
 
-\wilber{\emph{weakening}~\eqref{rule:weakening}, \emph{general division}~\eqref{rule:generaldivision}, \emph{general resolution}~\eqref{rule:genres}, and \emph{saturation}~\eqref{rule:saturation}}.
 
-where $g\!=\!gcd(a,b)$, $a'\!=\!\frac{a}{g}$, $b'\!=\!\frac{b}{g}$, and $D\!=\!b'A + a'B-ab$.
+\wilber{where $g\!=\!gcd(a,b)$, $a'\!=\!\frac{a}{g}$, $b'\!=\!\frac{b}{g}$, and $D\!=\!b'A + a'B-ab$.
+
+Weakening and generalized resolution only need literal axioms, multiplication
+and addition, whereas general division and saturation also need division.
+}
 
 \jordi{Mencionar com es pot obtenir cada regla a partir de les originals. Weakening amb literal axioms, generalized resolution amb addition i multiplication, i general division amb division, literal axiom and addition.}
 
