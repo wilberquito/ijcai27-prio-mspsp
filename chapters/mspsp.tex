@@ -1,27 +1,27 @@
 \paragraph{The MSPSP.}
 
-An instance has activities $A = \{1, \dots, n\}$ with durations $p_i > 0$,
-and precedences $E$, where $(i, j) \in E$ means that $j$ starts after $i$ ends;
-the dummy activities $0$ and $n+1$, of duration 0, precede and follow all the
-others and mark the start and the end of the project, and $A^{+} = A \cup \{0,
-n+1\}$. It also has a set $R$ of
+An instance has activities $A\!=\!\{1, \dots, n\}$ with durations $p_i\!>\!0$,
+and precedences $E$, where $(i, j)\!\in\!E$ means that $j$ starts after $i$ ends;
+the dummy activities $0$ and $n\!+\!1$, of duration 0, precede and follow all the
+others and mark the start and the end of the project, and $A^{+}\!=\!A \cup \{0,
+n\!+\!1\}$. It also has a set $R$ of
 resources and a set $S$ of skills. Unless stated otherwise, $i$ and $j$ denote
 activities of $A$, $r$ a resource, $s$ a skill and $t$ an instant. Resource $r$
-masters the skills $S(r) \subseteq S$; we write
-$R(s)$ for the resources that master $s$, and $R(S') = \bigcup_{s \in S'} R(s)$.
+masters the skills $S(r)\!\subseteq\!S$; we write
+$R(s)$ for the resources that master $s$, and $R(S')\!=\!\bigcup_{s \in S'}\!R(s)$.
 Activity $i$ needs $b_{i,s}$ resources with skill $s$, and
-$D_i = \sum_{s \in S} b_{i,s}$ in total; $S(i)$ is the set of skills with
-$b_{i,s} > 0$, and $R(i) = R(S(i))$. A resource contributes at most one
+$D_i\!=\!\sum_{s \in S} b_{i,s}$ in total; $S(i)$ is the set of skills with
+$b_{i,s}\!>\!0$, and $R(i)\!=\!R(S(i))$. A resource contributes at most one
 skill to an activity, and serves it during its whole execution. In addition, a resource serves at most
 one activity at a time. The goal is to minimise the makespan, the start time of
-$n+1$.
+$n\!+\!1$.
 
 \paragraph{The time-indexed model.}
 We use the time-indexed model of \citeauthor{BermeoCV26}~\shortcite{BermeoCV26}.
-Let $UB$ be an upper bound on the makespan and $H = \{0, \dots, UB\}$ the set of
-instants. From the precedences and $UB$, each activity $i$ gets a window
-$STW(i) \subseteq H$ of instants at which it can start and a window $RTW(i)
-\subseteq H$ of instants at which it can run. Variable $s_{i}^{t}$ is true iff
+Let $\mathit{UB}$ be an upper bound on the makespan and $H\!=\!\{0, \dots, \mathit{UB}\}$ the set of
+instants. From the precedences and $\mathit{UB}$, each activity $i$ gets a window
+$STW(i)\!\subseteq\!H$ of instants at which it can start and a window $RTW(i)\!
+\subseteq\!H$ of instants at which it can run. Variable $s_{i}^{t}$ is true iff
 $i$ starts at or before $t$, and $x_{i}^{t}$ iff $i$ runs at $t$; $s_{i}^{t}$ is
 the constant 0 before $STW(i)$, and 1 from the last instant of $STW(i)$ on:
 \begin{alignat}{2}
