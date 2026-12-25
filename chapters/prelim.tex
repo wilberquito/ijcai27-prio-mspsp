@@ -27,8 +27,8 @@ would make it conflicting.
 
 \paragraph{Cutting planes in PB solvers.}
 The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
- formula using the deductive rules \emph{literal axioms}, 
-\emph{addition}, \emph{multiplication} and \emph{ division}, see ~\cite{h} for a precise statement of the rules. In practice, PB solvers use other sets of rules which are derived from combinations of the previous ones. In particular, RoundingSat~\cite{ElffersN18} uses the following rules: 
+ formula using the deductive rules: \emph{literal axioms}, 
+\emph{addition}, \emph{multiplication} and \emph{ division}, see ~\cite{h} for a precise statement of the rules. In practice, PB solvers use other sets of rules, which are derived from combinations of the previous ones. In particular, RoundingSat~\cite{ElffersN18} uses: 
 
 \jordi{Actualitzar llista de regles: generalized resolution, general division i weakening}.
 \newcommand{\tsum}{\textstyle\sum\limits}
@@ -39,11 +39,12 @@ The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
     &\vdash
     \tsum_i ca_i\ell_i \geq cA\label{rule:multiplication}\\
     \tsum_i a_i\ell_i \geq A 
-  &\vdash
+  &\vdash_{c \in \mathbb{N^{+\!}}}
   \tsum_i \left\lceil \frac{a_i}{c} \right\rceil \ell_i
   \geq
-  \left\lceil \frac{A}{c} \right\rceil\label{rule:division}\\
-  \tsum_i a_i\ell_i \geq A  &\vdash \tsum_i (a_i\ell_i)\!-\!a_j\ell_j\geq A\!-\!a_j\label{rule:weakening}
+  \left\lceil \frac{A}{c} \right\rceil\label{rule:generaldivision}\\
+  \tsum_i a_i\ell_i \geq A  &\vdash \tsum_i (a_i\ell_i)\!-\!a_j\ell_j\geq A\!-\!a_j\label{rule:weakening} \\
+  
 \end{alignat}
 
 \jordi{Mencionar com es pot obtenir cada regla a partir de les originals. Weakening amb literal axioms, generalized resolution amb addition i multiplication, i general division amb division, literal axiom and addition.}
