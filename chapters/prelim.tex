@@ -38,18 +38,21 @@ The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
     \tsum_i a_i\ell_i \geq A
     &\vdash
     \tsum_i ca_i\ell_i \geq cA\label{rule:multiplication}\\
-    \tsum_i a_i\ell_i \geq A 
+    \tsum_i a_i\ell_i \geq A  &\vdash \tsum_i (a_i\ell_i)\!-\!a_j\ell_j\geq A\!-\!a_j\label{rule:weakening}\\
+  \tsum_i a_i\ell_i \geq A 
   &\vdash_{c \in \mathbb{N^{+\!}}}
   \tsum_i \left\lceil \frac{a_i}{c} \right\rceil \ell_i
   \geq
   \left\lceil \frac{A}{c} \right\rceil\label{rule:generaldivision}\\
-  \tsum_i a_i\ell_i \geq A  &\vdash \tsum_i (a_i\ell_i)\!-\!a_j\ell_j\geq A\!-\!a_j\label{rule:weakening}\\
    a x + \tsum_i a_i\ell_i \geq A\rlap{,} & \nonumber\\
   b\overline{x} + \tsum_i b_i\ell_i \geq B
-  &\vdash \tsum_i (b'a_i\!+\!a'b_i)\ell_i \geq D\label{rule:genres}
+  &\vdash \tsum_i (b'a_i\!+\!a'b_i)\ell_i \geq D\label{rule:genres}\\
+  \tsum_i a_i \ell_i \geq A\label{rule:saturation}
+  &\vdash \tsum_i min(a_i,A) \ell_i \geq A 
 \end{alignat}
 
-\wilber{\emph{weakening}~\eqref{rule:weakening}, \emph{general division}~\eqref{rule:generaldivision}, \emph{general resolution}~\eqref{rule:genres}, and \emph{saturation}}
+\wilber{\emph{weakening}~\eqref{rule:weakening}, \emph{general division}~\eqref{rule:generaldivision}, \emph{general resolution}~\eqref{rule:genres}, and \emph{saturation}~\eqref{rule:saturation}}.
+
 where $g\!=\!gcd(a,b)$, $a'\!=\!\frac{a}{g}$, $b'\!=\!\frac{b}{g}$, and $D\!=\!b'A + a'B-ab$.
 
 \jordi{Mencionar com es pot obtenir cada regla a partir de les originals. Weakening amb literal axioms, generalized resolution amb addition i multiplication, i general division amb division, literal axiom and addition.}
