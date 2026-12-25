@@ -33,11 +33,11 @@ The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
 \jordi{Actualitzar llista de regles: generalized resolution, general division i weakening}\wilber{saturation...}.
 \newcommand{\tsum}{\textstyle\sum\limits}
 \begin{alignat}{1}
-    &\vdash \ell_i\geq 0\label{rule:la}\\[8pt]
-    \tsum_i a_i\ell_i\geq A\rlap{,} & \nonumber\\\tsum_i b_i\ell_i\geq B&\vdash \tsum_i (a_i\!+\!b_i)\ell_i \geq A\!+\!B\label{rule:addition}\\
-    \tsum_i a_i\ell_i \geq A
-    &\vdash
-    \tsum_i ca_i\ell_i \geq cA\label{rule:multiplication}\\
+ %   &\vdash \ell_i\geq 0\label{rule:la}\\[8pt]
+ %   \tsum_i a_i\ell_i\geq A\rlap{,} & \nonumber\\\tsum_i b_i\ell_i\geq B&\vdash \tsum_i (a_i\!+\!b_i)\ell_i \geq A\!+\!B\label{rule:addition}\\
+%    \tsum_i a_i\ell_i \geq A
+%    &\vdash
+%   \tsum_i ca_i\ell_i \geq cA\label{rule:multiplication}\\
     \tsum_i a_i\ell_i \geq A  &\vdash \tsum_i (a_i\ell_i)\!-\!a_j\ell_j\geq A\!-\!a_j\label{rule:weakening}\\
   \tsum_i a_i\ell_i \geq A 
   &\vdash_{c \in \mathbb{N^{+\!}}}
