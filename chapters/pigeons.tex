@@ -1,7 +1,50 @@
-\pending{This section will contain the implied constraints that generate the pigeonhole, with it's cutting planes derivation using the proof system plus the solving algorithm and the proof system by means of an example.}
 
 \wilber{
-In this section we present two new implied constraints, both ties resources to activities. The first implied constraints introduces conditional generalized pigeonholes, and the second implied constraints after shorter derivations using the cutting planes rules it introudces the same conditional generalized pigeonhole. We study then the polynomial refutation of the pigeonholes and we show and example using the rules that RoundinSat uses to show that the gain of such constraints is "devido" that we are attacking the proof system and not the propagation.
+In this section we present two new implied constraints that tie resources to
+activities. The first one, together with resource exclusivity, states a
+conditional pigeonhole. We give a short cutting-planes refutation for it, and
+show with an example how conflict analysis finds it. The second one is more
+compact, and derives the first one in a few steps.
+
+
+\paragraph{Making the pigeonhole explicit.}
+
+By \eqref{eq:cover}, \eqref{eq:oneskill} and \eqref{eq:ar}, activity $i$ uses
+at least $D_i$ distinct resources and, by \eqref{eq:art}, it holds them at
+every instant at which it runs:
+
+\begin{alignat}{2}
+    & x_{i}^{t} \rightarrow \tsum_{r \in R(i)} art_{i,r}^{t}  \ge D_i &\enspace& \forall i, t \in RTW(i)
+    \tag{$\mathcal{I}$4}\label{eq:i4}
+%    & \tsum_{r \in R(i)} ar_{i,r} \ge D_i &\enspace& \forall i
+%    \tag{$\mathcal{I}5$}\label{eq:i5}
+\end{alignat}
+
+
+\paragraph{Cutting planes refutation.}
+
+The implied constraint \eqref{eq:i4} and resource exclusivity \eqref{eq:excl} form
+a generalised pigeonhole formula: at instant $T$, a running activity $i$ brings $D_i$ pigeons
+that need distinct holes in $R(i)$, and each resource is a hole for at most one
+activity. Let $A' \subseteq A$ be a set of activities running at $T$, that
+is, $T \in RTW(i)$ for every $i \in A'$, and let $R(A') = \bigcup_{i \in A'}
+R(i)$ the set of resources that can be used in the running activities. Adding the resulting constraints over $R(A')$ to the PB form of
+\eqref{eq:i4} over $A'$ cancels every $art_{i,r}^{T}$:
+\[
+\begin{array}{r@{\;}l}
+  \sum_{i \in A'} \bigl( D_i\,\overline{x}_{i}^{T} + \sum_{r \in R(i)} art_{i,r}^{T} \bigr)
+    & \ge \sum_{i \in A'} D_i \\
+  \sum_{r \in R(A')} \sum_{i \in A' \,:\, r \in R(i)} art_{i,r}^{T} & \le |R(A')| \\ \hline \\[-10pt]
+  \sum_{i \in A'} D_i\, x_{i}^{T} & \le |R(A')|
+\end{array}
+\]
+If the formula forces all the activities in $A'$ to run at $T$ and $\sum_{i \in
+A'} D_i > |R(A')|$, this is a cutting-planes refutation with a linear number of
+additions; if only the decisions of the solver force them, it is a conflict.
+When $A'$ contains all the activities that can run at $T$, the sum gives
+$\mathcal{I}$2 at $T$, since $|R(A')| \le |R|$. 
+
+
 }
 
 
@@ -19,28 +62,8 @@ Both count the resources assigned to $i$: \eqref{eq:i4} at every instant over
 $art_{i,r}^{t}$, and \eqref{eq:i5} once over $ar_{i,r}$.
 
 
-\paragraph{Cutting planes refutation.}
 
-At an instant $T$, \eqref{eq:i4} and resource exclusivity \eqref{eq:excl} form
-a generalised pigeonhole formula: a running activity $i$ brings $D_i$ pigeons
-that need distinct holes in $R(i)$, and each resource is a hole for at most one
-activity. Let $A' \subseteq A$ be a set of activities that can run at $T$, that
-is, $T \in RTW(i)$ for every $i \in A'$, and let $R(A') = \bigcup_{i \in A'}
-R(i)$. Adding the resulting constraints over $R(A')$ to the PB form of
-\eqref{eq:i4} over $A'$ cancels every $art_{i,r}^{T}$:
-\[
-\begin{array}{r@{\;}l}
-  \sum_{i \in A'} \bigl( D_i\,\overline{x}_{i}^{T} + \sum_{r \in R(i)} art_{i,r}^{T} \bigr)
-    & \ge \sum_{i \in A'} D_i \\
-  \sum_{r \in R(A')} \sum_{i \in A' \,:\, r \in R(i)} art_{i,r}^{T} & \le |R(A')| \\ \hline \\[-10pt]
-  \sum_{i \in A'} D_i\, x_{i}^{T} & \le |R(A')|
-\end{array}
-\]
-If the formula forces all the activities in $A'$ to run at $T$ and $\sum_{i \in
-A'} D_i > |R(A')|$, this is a cutting-planes refutation with a linear number of
-additions; if only the decisions of the solver force them, it is a conflict.
-When $A'$ contains all the activities that can run at $T$, the sum gives
-$\mathcal{I}$2 at $T$, since $|R(A')| \le |R|$. \eqref{eq:i5} leads to the same
+\eqref{eq:i5} leads to the same
 pigeonhole, one step later. For each $i \in A$, $t \in RTW(i)$ and $r \in
 R(i)$, \eqref{eq:art} contains the clause $art_{i,r}^{t} + \overline{ar}_{i,r}
 + \overline{x}_{i}^{t} \ge 1$. Adding these clauses over $R(i)$ to
