@@ -1,44 +1,19 @@
 \wilber{
-This section presents the model of the Multi-Skill Scheduling:
-
 The MSPSP is NP-hard, since it generalizes the RCPSP, which is already
-NP-hard~\cite{BlazewiczLK83}. In addition to when each activity runs, a
-solution must decide which resources serve it, and with which skill.
-
-Planning a project means deciding when to carry out each of its activities and
-who does the work. In the classical Resource-Constrained Project Scheduling
-Problem, resources of the same type are interchangeable, so it is enough to
-count how many of them are in use at each moment. The Multi-Skill Project
-Scheduling Problem (MSPSP) drops this assumption. Its resources are typically
-people, each of whom masters some skills, and an activity asks for a number of
-people with each skill. For instance, developing a feature may require two
-programmers and one tester. A person who masters both skills can take either
-role, but not both at once, and stays with the activity until it finishes. The
-goal is to complete the project as early as possible, while respecting the
-order that some activities impose on others.
-
-This flexibility is what makes the problem hard. Suppose that one activity
-needs a programmer, another needs a tester, and the only person available
-masters both skills. Looking at each skill separately, there is enough staff
-for both activities, yet they cannot run at the same time, since both compete
-for the same person. In general, a set of activities can overlap only if there
-are enough distinct people to cover all their demands together. We return to
-this observation in Section~\ref{sec:pigeons}, where it takes the form of a
-pigeonhole. In this section, we define the MSPSP formally and present the
-model that we start from.
+NP-hard~\cite{BlazewiczLK83}. In the MSPSP, a planning for a project,
+consist on deciding when each activity runs, and the assignment of the resources
+that serve each activity plus the correponding skill used by the resource in the activity. In the MSPSP, resources are typically
+people, each of whom masters some skills, and an activity asks for a number of people with each skill, also, activities have some time duration, that can be minuts, hours days, etc. The kind of skills, activities and the duration of these activities is contextual to the project we deal with. The most interesting planning for MSPSP is frequently the optimal one, such plan minimizes the makespan of the project so no other plan has a smaller makespan. In general, such optimal plan requires that a group of activities overlap in time, parellizing some activities. Of course, parellizing a group of activities can only be done if there is enough distinc people to cover all their demmand. It is interesting to say that the optimal plan does not need to be unique.
 }
 
-\paragraph{The MSPSP.}
 
-
-
-An instance has activities $A\!=\!\{1, \dots, n\}$ with durations $p_i\!>\!0$,
+More formally, an instance of the MSPSP has activities $A\!=\!\{1, \dots, n\}$ with durations $p_i\!>\!0$,
 and precedences $E$, where $(i, j)\!\in\!E$ means that $j$ starts after $i$ ends;
-the dummy activities $0$ and $n\!+\!1$, of duration 0, precede and follow all the
+for convenience we use the dummy activities $0$ and $n\!+\!1$, of duration and demand $0$, correpondently, precede and follow all the
 others and mark the start and the end of the project, and $A^{+}\!=\!A \cup \{0,
 n\!+\!1\}$. It also has a set $R$ of
 resources and a set $S$ of skills. Unless stated otherwise, $i$ and $j$ denote
-activities of $A$, $r$ a resource, $s$ a skill and $t$ an instant. Resource $r$
+activities of, $r$ a resource, $s$ a skill and $t$ an instant. Resource $r$
 masters the skills $S(r)\!\subseteq\!S$; we write
 $R(s)$ for the resources that master $s$, and $R(S')\!=\!\bigcup_{s \in S'}\!R(s)$.
 Activity $i$ needs $b_{i,s}$ resources with skill $s$, and
@@ -49,6 +24,7 @@ one activity at a time. The goal is to minimise the makespan, the start time of
 $n\!+\!1$.
 
 \paragraph{The time-indexed model.}
+
 We use the time-indexed model of \citeauthor{BermeoCV26}~\shortcite{BermeoCV26}.
 Let $\mathit{UB}$ be an upper bound on the makespan and $H\!=\!\{0, \dots, \mathit{UB}\}$ the set of
 instants. From the precedences and $\mathit{UB}$, each activity $i$ gets a window
