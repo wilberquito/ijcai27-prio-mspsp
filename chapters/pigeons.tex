@@ -1,8 +1,7 @@
 In this section we present two new implied constraints that tie resources to
 activities. The first one, together with resource exclusivity, states a
 conditional pigeonhole. We give a short cutting-planes refutation for it, and
-show with an example how conflict analysis finds it. The second one is more
-compact, and derives the first one in a few steps.
+show with an example how a PB solver such as RoundingSat derives it. The second implied constraint is more compact, and we show how it can introduce the pigeonhole structure that the first does but with few steps after.
 
 
 \paragraph{Making the pigeonhole explicit.}
@@ -19,9 +18,7 @@ every instant at which it runs:
 \end{alignat}
 
 
-\paragraph{Cutting planes refutation.}
-
-The implied constraint \eqref{eq:i4} and resource exclusivity \eqref{eq:excl} form
+The implied constraint \eqref{eq:i4} plus the resource exclusivity \eqref{eq:excl} form
 a generalised pigeonhole formula: at instant $T$, a running activity $i$ brings $D_i$ pigeons
 that need distinct holes in $R(i)$, and each resource is a hole for at most one
 activity. Let $A' \subseteq A$ be a set of activities that can run at $T$, that
