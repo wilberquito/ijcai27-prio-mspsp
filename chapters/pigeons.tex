@@ -1,8 +1,8 @@
 In this section we present two new implied constraints that tie resources to
-activities. The first one, together with resource exclusivity, states a
-conditional pigeonhole. We give a short cutting-planes refutation for it, and
-show with an example how a PB solver such as RoundingSat derives it. The second implied constraint is more compact, and we show how it can introduce the pigeonhole structure that the first does but with few steps after.
-
+activities. The first one toguether with resource exclusivity states a conditional generalized pigeonhole explicitly. We give a short cutting-planes refutation of this
+pigeonhole, and show with an example how a PB solver such as RoundingSat
+derives it. The second one is more compact and leaves the pigeonhole implicit:
+a few more cutting-planes steps are needed to recover it.
 
 \paragraph{Making the pigeonhole explicit.}
 
@@ -56,7 +56,7 @@ can also be stated once per activity, without a time index:
 
 This constraint does not form a pigeonhole with resource exclusivity \eqref{eq:excl}, as they share
 no variables, but it has the potential to introduce one through
-\eqref{eq:art}, that binds resources to activities though its execution. The latter constraint contains the clause $art_{i,r}^{t} + \overline{ar}_{i,r}
+\eqref{eq:art}, that binds resources to activities along its execution. The latter constraint introduces the clause $art_{i,r}^{t} + \overline{ar}_{i,r}
 + \overline{x}_{i}^{t} \ge 1$. Adding this clause for each $r \in R(i)$ to
 \eqref{eq:i5} cancels every $ar_{i,r}$:
 
@@ -70,8 +70,8 @@ no variables, but it has the potential to introduce one through
 
 and saturation gives \eqref{eq:i4}. In the cutting-planes proof system, \eqref{eq:i5} is
 therefore enough to obtain the previous refutation with a few more steps, however, a PB
-solver, does not choose which constraints to add freely: conflict analysis
-only combines the conflicting constraint with the reasons that it meets. To
+solver, does not choose which constraints to add freely\wilberr{: conflict analysis
+only combines the conflicting constraint with the reasons that it meets}{I think probably this clarification is not needed}. To
 recover the pigeonhole at $T$, these reasons must include \eqref{eq:art} at $T$
 for the resources involved, but $\overline{ar}_{i,r}$ can be propagated by
 \eqref{eq:art} at any instant at which $i$ runs. The solver may thus combine
