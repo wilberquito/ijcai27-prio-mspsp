@@ -65,18 +65,15 @@ and addition, whereas general division and saturation also need division.
 \paragraph{Conflict-driven PB solving.} 
 
 RoundingSat \cite{ElffersN18} extends
-CDCL to PB constraints. It keeps a trail $\rho$ of assigned literals, grouped
-in decision levels, and the reason of each propagated literal is the constraint
-that propagated it. When a constraint conflicts, conflict analysis walks the
-trail backwards. For each literal $\ell$ whose negation occurs in the current
-constraint, it weakens and divides the reason of $\ell$ so that $\ell$ has
-coefficient one, and adds it, multiplied by the coefficient of
-$\overline{\ell}$, to the \wilber{current falsified constraint}, so that $\ell$ cancels \mateu{lost in translation... sorry}. As in
-CDCL, where analysis stops at the first unique implication point, it stops as
-soon as the current constraint is \emph{asserting}, that is, it propagates some
-literal after backjumping. The solver then learns this constraint and
-backjumps. Every learned constraint thus has a cutting-planes derivation from
-the conflicting constraint and the reasons met on the trail, and from no other
+CDCL to PB constraints. It keeps a trail $\rho$ of variable assignments, grouped
+in decision levels. An assignment $\rho$ is composed by \emph{decisions} or \emph{literals propagated}. For propagating literals, PB solvers use the two watched-literal scheme~\cite{MoskewiczMZZM01} for clauses, for cardinality constraints uses~\cite{ChaiK05} and for PB constraints~\cite{Devriendt20}. In the propagation phase is where a group of constraint may became falsified, the first one detected is the one that triggers conflict analyis. 
+
+In conflict analysis, the trail is visited backwards, for each literal $\ell$ whose negation occurs in the current falsified
+con, the rules of cutting-planes are applied in a specific order so that the derived constraint continue being violated by the current assignment; it weakens and divides the reason of $\ell$ so that $\ell$ cancels using the general resolution. \mateu{lost in translation... sorry}. As in
+SAT CDCL, conflict analysis stops at the first asserting constraint, that is, such constraint propagates some literal after \emph{backjumping}. The derived constraint is saturated and learned. Algorithmically, the solver uses the learned constraint to propage a literal prunning the search space. 
+
+Every learned constraint thus has a cutting-planes derivation from
+the conflicting constraint and the reasons of the propagated literal met on the conflict analyis, and from no other
 constraint.
 
 \paragraph{Propagation order.}
