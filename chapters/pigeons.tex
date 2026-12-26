@@ -26,10 +26,13 @@ every instant at which it runs:
 The implied constraint \eqref{eq:i4} and resource exclusivity \eqref{eq:excl} form
 a generalised pigeonhole formula: at instant $T$, a running activity $i$ brings $D_i$ pigeons
 that need distinct holes in $R(i)$, and each resource is a hole for at most one
-activity. Let $A' \subseteq A$ be a set of activities running at $T$, that
+activity. Let $A' \subseteq A$ be a set of activities that can run at $T$, that
 is, $T \in RTW(i)$ for every $i \in A'$, and let $R(A') = \bigcup_{i \in A'}
-R(i)$ the set of resources that can be used in the running activities. Adding the resulting constraints over $R(A')$ to the PB form of
-\eqref{eq:i4} over $A'$ cancels every $art_{i,r}^{T}$:
+R(i)$ the resources that they can use.  We take \eqref{eq:i4} at $T$ for each
+activity $i \in A'$, and \eqref{eq:excl} at $T$ for each resource
+$r \in R(A')$, weakened to $A'$, for all the resources $r \in R(A')$,
+cancels every $art_{i,r}^{T}$:
+
 \[
 \begin{array}{r@{\;}l}
   \sum_{i \in A'} \bigl( D_i\,\overline{x}_{i}^{T} + \sum_{r \in R(i)} art_{i,r}^{T} \bigr)
@@ -38,13 +41,10 @@ R(i)$ the set of resources that can be used in the running activities. Adding th
   \sum_{i \in A'} D_i\, x_{i}^{T} & \le |R(A')|
 \end{array}
 \]
-If the formula forces all the activities in $A'$ to run at $T$ and $\sum_{i \in
-A'} D_i > |R(A')|$, this is a cutting-planes refutation with a linear number of
-additions; if only the decisions of the solver force them, it is a conflict.
-When $A'$ contains all the activities that can run at $T$, the sum gives
-$\mathcal{I}$2 at $T$, since $|R(A')| \le |R|$. 
 
 
+That is, the total demand of the running activities cannot exceed the number
+of resources that they can use. Notice that When $A'$ needs every resource in $R$, the implied constraint $\mathcal{I}$2 is derived, since $|R(A')| \le |R|$. 
 }
 
 
