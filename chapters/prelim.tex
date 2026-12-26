@@ -27,9 +27,11 @@ would make it conflicting.
 
 
 \paragraph{Cutting planes in PB solvers.}
-The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
- formula using the deductive rules: \emph{literal axioms}, 
-\emph{addition}, \emph{multiplication} and \emph{ division}, see ~\cite{h} for a precise statement of the rules. In practice, PB solvers use other sets of rules\wilberr{, which are derived from combinations of the previous ones}{}. In particular, RoundingSat~\cite{ElffersN18} uses \wilber{\emph{weakening}~\eqref{rule:weakening}, \emph{general division}~\eqref{rule:generaldivision}, \emph{general resolution}~\eqref{rule:genres}, and \emph{saturation}~\eqref{rule:saturation}}:
+The cutting-planes proof system \cite{CookCT87} derives \wilberr{PB}{} constraints \wilberr{from}{implied by} the
+ formula using \wilberr{the}{four} deductive rules: \emph{literal axioms}, 
+\emph{addition}, \emph{multiplication}, and \emph{division}; see~\cite{BussN21} for a precise statement of the rules. \wilber{A derivation of the contradiction $0 \geq 1$ is a \emph{refutation}, such derivation exists iff the formula is unsatisfiable.}
+
+In practice, PB solvers use other sets of rules\wilberr{in \emph{conflict analysis}, which are derived from combinations of the previous ones}{. These rules are derivables by the combination of the four previous ones}. In particular, RoundingSat~\cite{ElffersN18} uses \wilber{\emph{weakening}~\eqref{rule:weakening}, \emph{general division}~\eqref{rule:generaldivision}, \emph{general resolution}~\eqref{rule:genres}, and \emph{saturation}~\eqref{rule:saturation}}:
 
 \jordi{Actualitzar llista de regles: generalized resolution, general division i weakening}\wilber{saturation...}.
 \begin{alignat}{1}
@@ -52,66 +54,17 @@ The cutting-planes proof system \cite{CookCT87} derives PB constraints from the
 \end{alignat}
 
 
-\wilber{where $g\!=\!gcd(a,b)$, $a'\!=\!\frac{a}{g}$, $b'\!=\!\frac{b}{g}$, and $D\!=\!b'A + a'B\!-\!ab'$.
+\wilber{where $g\!=\!gcd(a,b)$, $a'\!=\!\frac{a}{g}$, $b'\!=\!\frac{b}{g}$, and $D\!=\!b'A + a'B - ab'$.
 Weakening and generalized resolution only need literal axioms, multiplication
 and addition, whereas general division and saturation also need division.
 }
 
-\jordi{Mencionar com es pot obtenir cada regla a partir de les originals. Weakening amb literal axioms, generalized resolution amb addition i multiplication, i general division amb division, literal axiom and addition.}
-
-\wilber{On top of the original cutting-planes rules, PB solvers like RoundingSat uses another set of rules in conflict analyisis.
-When a falsified constraints (the \emph{conclict}) is found, each step of the conflict analyisis uses the \emph{generalized resolution}
-which multiples of the falsified constraint and of the reasons
-of the propagated literals, so that the propagated variable cancels until a \emph{lemma} could be learn. 
-Unlike in clausal resolution, the resulting constraint may no longer be falsified by the current assignment. 
-For instance, let the reason be $C_1 : 3x + 2y + 2z \ge 3$ and the conflict be $C2: 2\overline{x} + y + z \ge 2$ under the assignment $\rho = \{ z \mapsto 0 \}$.
-Under the current assignment, $C_1$ is forced to propagate $x \mapsto 1$ because its slack $slack(C_1, \rho) < 2$.
-}
-\wilber{
-
-Unlike in clausal resolution, the result may no longer be falsified by the current assignment, and conflict analysis cannot continue from it. For instance, let the reason be $3x + 2y + 2z \ge 3$ and the conflict be $2\overline{x} + y + z \ge 2$. After deciding $z = 0$, the reason propagates $x = 1$, which falsifies the conflict. Adding twice the reason and three times the conflict gives $7y + 7z \ge 6$, which is not falsified, as it can still be satisfied by $y = 1$.
-
-To avoid this, solvers first \emph{weaken} the reason: they add literal axioms to lower the coefficient of a literal, or to remove it, which lowers the degree by the same amount. Division-based solvers such as RoundingSat weaken the non-falsified literals whose coefficients are not divisible by the coefficient of the propagated literal, and then divide by that coefficient. In the example, adding $2\overline{y} \ge 0$ to the reason gives $3x + 2z \ge 1$, and dividing by $3$ gives $x + z \ge 1$, which still propagates $x$ under $z = 0$. Adding twice this constraint to the conflict gives $y + 3z \ge 2$, which is falsified under $z = 0$, as required.
-
-Solvers also apply the \emph{saturation} rule, which lowers every coefficient larger than the degree to the degree. Here, $y + 3z \ge 2$ becomes $y + 2z \ge 2$. Saturation preserves all $0$--$1$ solutions.
-
-A \emph{refutation} is a derivation of the contradiction $0 \ge 1$ from the formula. Since every derived constraint is implied by the formula, a refutation proves that the formula is unsatisfiable. A solver can derive one when it reaches a conflict without having made any decisions.
-}
+\jordi{Mencionar com es pot obtenir cada regla a partir de les originals. Weakening amb literal axioms, generalized resolution amb addition i multiplication, i general division amb division, literal axiom and addition.} \wilber{I am not sure if detailing the set of rules that make other rules is that interesting...}
 
 
-\wilberr{When a sum contains a literal and its negation they cancel using the equality $\overline{x} = 1 - x$. For instance, adding $x + y + z \ge 1$ and $3\overline{x} + 2y + z \ge 3$
-gives $2\overline{x} + 3y + 2z \ge 3$.
-}{When a sum contains a literal and its negation they cancel using the equality $\overline{x} = 1 - x$. For instance, adding $3x + 2y + z \geq 3$ and $2\overline{x} + 2y + z + w \geq 2$
-gives $x + 4y + z + w \geq 3$. PB solvers apply the \emph{saturation} rule to the constraints derived from conflict analyis, this rule, lowers every coefficient larger than the
-degree to the degree, turning the latest constraint into $x + 3y + z + w \geq 3$. Also, at every general resolution step, they weakean the constraints using literal axioms, for instance, weakining on $z$, $\overline{z} \geq 0, \, x + 3y + z + w \geq 3 \vdash x + 3y + w \geq 2.$
+\paragraph{Conflict-driven PB solving.} 
 
-Furthermore, PB solvers A refutation derives $0 \ge 1$.
-}
-
-
-$$
-3x + 2y + z \geq 3 
-$$
-
-$$
-2\overline{x} + 2y + z + w \geq 2
-$$
-
-$$
-x + 4y + z + w \geq 3
-$$
-
-\mateu{ojo, they cancel però et deixen un 1, no? i si tenen coeficients?}\wilber{Exàctament et deixa un 1, peró l'exemple jo ho mostra, no? Si tene coeficients, per poder simplifcar hi hauria un process de rounding o saturació...}.  The pigeonhole formulas state that $m$
-pigeons fit in $n < m$ holes: every pigeon is in some hole, and every hole
-holds at most one pigeon. Every resolution refutation of their CNF encoding
-has exponential size \cite{Haken85}, whereas cutting planes refutes them in
-polynomial size \cite{CookCT87}. \wilberr{When the holes are stated as cardinality}{When these restrictions are expressed as cardinality constraints}
-constraints\mateu{els forats no son constraints... potser la necessitat que els pigeons estiguin dins els forats}, adding up all the constraints already gives $m \le n$, a
-contradiction. CDCL SAT solvers, and the MaxSAT solvers built on them, learn
-clauses by resolution, so none of their refutations is shorter than the
-shortest resolution refutation.
-
-\paragraph{Conflict-driven PB solving.} RoundingSat \cite{ElffersN18} extends
+RoundingSat \cite{ElffersN18} extends
 CDCL to PB constraints. It keeps a trail $\rho$ of assigned literals, grouped
 in decision levels, and the reason of each propagated literal is the constraint
 that propagated it. When a constraint conflicts, conflict analysis walks the
