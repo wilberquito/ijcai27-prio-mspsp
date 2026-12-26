@@ -74,18 +74,18 @@ constraint, it combines this constraint with the reason of $\ell$ in two steps.
 First, let $c$ be the coefficient of $\ell$ in the reason. The solver weakens
 every non-falsified literal of the reason whose coefficient is not a multiple
 of $c$, and divides the result by $c$, so that $\ell$ gets coefficient 1.
-Second, it applies generalized resolution to cancel $\ell$. After it, the resulting constraint has negative slack, in other words, it is violated by the current assignment, and the analysis can continue. The intermediate and the learned constraint are saturated, which keeps their coefficients small.
+Second, it applies generalized resolution to cancel $\ell$. After it, the
+resulting constraint has negative slack, in other words, it is violated by the
+current assignment, and the analysis can continue. The intermediate and the
+learned constraint are saturated, which keeps their coefficients small.
 
-As in CDCL, conflict analysis stops at the first constraint that is
-\emph{asserting}, that is, that propagates some literal at an earlier decision
-level. The solver learns this constraint, backjumps to that level and
-propagates the literal. If a conflict does not depend on any decision, the
-formula is unsatisfiable. 
-
-Notice that every learned constraint thus has a cutting-planes
-derivation from the conflicting constraint and the reasons met on the trail,
-and from no other constraint.
-
+As in SAT CDCL, conflict analysis in PB solvers stops at the first constraint
+that is \emph{asserting}, that is, that propagates some literal at an earlier
+decision level. The solver learns this constraint, backjumps to that level and
+propagates the literal. Notice that, every learned constraint has a
+cutting-planes derivation from the conflicting constraint and the reasons met
+on the trail, and from no other constraint. If a conflict does not depend on
+any decision, the formula is unsatisfiable. 
 
 
 \paragraph{Propagation order.}
@@ -105,4 +105,4 @@ constraints are conflicting, conflict analysis starts from the first one
 visited. Without a conflict, the order does not change which literals are
 propagated, only their reasons. The order thus decides which constraints
 conflict analysis combines, and with them which constraints the solver can
-learn.
+learn. 

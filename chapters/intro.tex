@@ -6,40 +6,87 @@ separation: every resolution refutation of the pigeonhole formulas has
 exponential size \cite{Haken85}, whereas cutting-planes is able to refute them
 in polynomial size \cite{CookCT87}. However, this theoretical advantage is
 usually not observable in practice when comparing PB and SAT
-solvers~\cite{ElffersGNV18}. This is mainly because, on one hand, the implementations of PB solvers are restricted to a particular subset of the rules of the
-cutting planes system and to a particular strategy to apply them during conflict analysis, and on the other hand,
-the generation of the proof is conflict driven and depends on the particular path followed by the search.
-As a result, some short proofs cannot be generated with PB solvers even if there exists a short cutting planes refutation.
-Taking again pigeonhole formulas as a paradigmatic example, PB solvers are unable to refute them in polynomial time if they are 
-stated in Conjunctive Normal Form, although polynomial cutting planes derivations exist. In fact, PB solving degenerates to CDCL when the input formula
-is in CNF. Short proofs for pigeonhole formulas can only be generated if the pigeonhole formula is stated as (non-clausal) cardinality constraints. Moreover, the implicational completeness of the cutting planes proof system is not preserved in PB solvers,
-and hence some essential constraints to achieve short refutations might not be derived by the solver~\cite{VinyalsEGGN18}.
+solvers~\cite{ElffersGNV18}. This is mainly because, on one hand, the
+implementations of PB solvers are restricted to a particular subset of the
+rules of the cutting planes system and to a particular strategy to apply them
+during conflict analysis, and on the other hand, the generation of the proof is
+conflict driven and depends on the particular path followed by the search. As a
+result, some short proofs cannot be generated with PB solvers even if there
+exists a short cutting planes refutation. Taking again pigeonhole formulas as a
+paradigmatic example, PB solvers are unable to refute them in polynomial time
+if they are stated in Conjunctive Normal Form, although polynomial cutting
+planes derivations exist. In fact, PB solving degenerates to CDCL when the
+input formula is in CNF. Short proofs for pigeonhole formulas can only be
+generated if the pigeonhole formula is stated as (non-clausal) cardinality
+constraints. Moreover, the implicational completeness of the cutting planes
+proof system is not preserved in PB solvers, and hence some essential
+constraints to achieve short refutations might not be derived by the
+solver~\cite{VinyalsEGGN18}.
 
-In this paper we report a successful case of boosting the performance of a PB solver by exploiting the potential
-of the underlying proof system.  In particular we use  the RoundingSat solver. We focus on the Multi-Skill Project Scheduling Problem (MSPSP), which is one of the generalizations of the Resource-Constrained Project Scheduling
-Problem (RCPSP), a fundamental scheduling problem that models a wide range of
-industrial applications~\cite{dike1964project}. The MSPSP is the problem of finding an optimal makespan
-determining the start times of a set of non-preemptive activities while
-respecting their precedences and their skill demands. A limited amount of renewable resources supply these skills. A
-resource can supply only the skills it masters and can contribute at most one
-unit of skill at any given time. Although the MSPSP can be naturally modeled with a set of PB constraints as shown in~\cite{BermeoCV26}, that same work 
-showed experimentally that state-of-the-art MaxSAT solvers clearly outperform state-of-the-art PB solvers on that formulation, 
-even more when the formulation is enriched with implied PB constraints that dramatically improve search pruning. 
+In this paper we report a successful case of boosting the performance of a PB
+solver by exploiting the potential of the underlying proof system.  In
+particular we use  the RoundingSat solver. We focus on the Multi-Skill Project
+Scheduling Problem (MSPSP), which is one of the generalizations of the
+Resource-Constrained Project Scheduling Problem (RCPSP), a fundamental
+scheduling problem that models a wide range of industrial
+applications~\cite{dike1964project}. The MSPSP is the problem of finding an
+optimal makespan determining the start times of a set of non-preemptive
+activities while respecting their precedences and their skill demands. A
+limited amount of renewable resources supply these skills. A resource can
+supply only the skills it masters and can contribute at most one unit of skill
+at any given time. Although the MSPSP can be naturally modeled with a set of cardinality and PB
+constraints as shown in~\cite{BermeoCV26}, that same work showed experimentally
+that state-of-the-art MaxSAT solvers clearly outperform state-of-the-art PB
+solvers on that formulation, even when the formulation is enriched with
+implied PB constraints that improve search pruning. 
 
-Starting from that formulation of the MSPSP, we achieve our goal of boosting PB solving by taking into account the two sides of the model-and-solve process, i.e.\ the problem formulation and the
-solver implementation, and by breaking the division between these two worlds to guide solving process with a-priory knowledge of the modeler. \pending{Idea: it would be nice that to suggest that this idea could be automatized somehow....}
+Starting from that formulation of the MSPSP, we achieve our goal of boosting PB
+solving by taking into account the two sides of the model-and-solve process,
+i.e.\ the problem formulation and the solver implementation, and by breaking
+the division between these two worlds to guide solving process with priory
+knowledge of the modeler. \pending{Idea: it would be nice that to suggest that
+this idea could be automatized somehow....}
 
-On the modeling side, we detect that solving the MSPSP requires facing implicit pigeonhole-like substructures during the search, and these can be made explicit by means of new implied constraints. From a syntactic point of view, these constraints are
-conditional generalizations of pigeonhole formulas. We show that RoundingSat can generate short refutations for the pigeonhole resulting from these implied constraints\pending{Això encara no esta fet.}. Furthermore, such a demonstration is supported experimentally, with a clear improvement in the solving PB process, whereas the addition of such constraints hinders MaxSAT solvers. This suggests that the addition of the new constraints directly exploits the underlying proof system rather than just adding extra search pruning. \pending{Mirar la mida dels encodings generats i tambe mesurar el nombre de conflictes i decisions. Scatter plot between the base and implied per instancia in MaxSAT.}
+On the modeling side, we detect that solving the MSPSP requires facing implicit
+pigeonhole-like substructures during the search, and these can be made explicit
+by means of new implied constraints. From a syntactic point of view, these
+constraints are conditional generalizations of pigeonhole formulas. We show
+that RoundingSat can generate short refutations for the pigeonhole resulting
+from these implied constraints\pending{Això encara no esta fet.}. Furthermore,
+such a demonstration is supported experimentally, with a clear improvement in
+the solving PB process, whereas the addition of such constraints hinders MaxSAT
+solvers. This suggests that the addition of the new implied constraints
+directly exploits the underlying proof system rather than just adding extra
+search pruning. \pending{Mirar la mida dels encodings generats i tambe mesurar
+el nombre de conflictes i decisions. Scatter plot between the base and implied
+per instancia in MaxSAT.}
 
-On the solving side, even when the pigeonhole is
-    suitably stated for PB solvers, conflict analysis starts from the first conflicting constraint found, and only uses the
-    reasons of the propagated literals involved in the conflict. Thus, the solver may  not combine the ones that lead to a short refutation \cite{ElffersGNV18}. Our strategy to deal with this issue is to control the order in which constraints are propagated: those that define a pigeonhole are propagated first, steering the solver to use them as the reasons for propagations and towards conflicts on them before any others. To this purpouse we  introduce priorities: the modeller marks prioritized groups of constraints, so the solver propagates first the marked ones to a fixpoint before
-any other. Thus, to help the solver find short refutations of the pigehonhole, we mark the constraints that define the pigeonholes as prioritized.
+On the solving side, even when the pigeonhole is suitably stated for PB
+solvers, conflict analysis starts from the first conflicting constraint found,
+and only uses the reasons of the propagated literals involved in the conflict.
+Thus, the solver may  not combine the ones that lead to a short refutation
+\cite{ElffersGNV18}. Our strategy to deal with this issue is to control the
+order in which constraints are propagated: those that define a pigeonhole are
+propagated first, steering the solver to use them as the reasons for
+propagations and towards conflicts on them before any others. To this purpouse
+we  introduce priorities: the modeller marks prioritized groups of constraints,
+so the solver propagates first the marked ones to a fixpoint before any other.
+Thus, to help the solver find short refutations of the pigehonhole, we mark the
+constraints that define the pigeonholes as prioritized.
 
 \pending{Paragraf resumint els resultats.}
 
-The remaining of the paper is structured as follow: Section~\ref{sec:prelim} contains preliminary concepts; Section~\ref{sec:mspsp} defines the MSPSP, and presents the baseline formulation; Section~\ref{sec:pigeons} introduces the new implied constraints that make explicit pigeonhole-like substructures and studies the refutations that RoundingSat can derive from them; Section~\ref{sec:priorities} describes the modifications to RoundingSAT to achieve priority propagation; Section~\ref{sec:experiments} reports a comprehensive experimental evaluation of our contributions; Section~\ref{sec:related} summarises related work; Section~\ref{sec:conclusions} presents the conclusions and future research directions derived from our work.
+The remaining of the paper is structured as follow: Section~\ref{sec:prelim}
+contains preliminary concepts; Section~\ref{sec:mspsp} defines the MSPSP, and
+presents the baseline formulation; Section~\ref{sec:pigeons} introduces the new
+implied constraints that make explicit pigeonhole-like substructures and
+studies the refutation by means of cutting-planes and the algorithm refutation
+that RoundingSat can derive from them; Section~\ref{sec:priorities} describes
+the modifications to RoundingSat to achieve priority propagation;
+Section~\ref{sec:experiments} reports a comprehensive experimental evaluation
+of our contributions; Section~\ref{sec:related} summarises related work;
+Section~\ref{sec:conclusions} presents the conclusions and future research
+directions derived from our work.
 
 
 

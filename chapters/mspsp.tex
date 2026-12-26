@@ -1,4 +1,36 @@
+\wilber{
+This section presents the model of the Multi-Skill Scheduling:
+
+The MSPSP is NP-hard, since it generalizes the RCPSP, which is already
+NP-hard~\cite{BlazewiczLK83}. In addition to when each activity runs, a
+solution must decide which resources serve it, and with which skill.
+
+Planning a project means deciding when to carry out each of its activities and
+who does the work. In the classical Resource-Constrained Project Scheduling
+Problem, resources of the same type are interchangeable, so it is enough to
+count how many of them are in use at each moment. The Multi-Skill Project
+Scheduling Problem (MSPSP) drops this assumption. Its resources are typically
+people, each of whom masters some skills, and an activity asks for a number of
+people with each skill. For instance, developing a feature may require two
+programmers and one tester. A person who masters both skills can take either
+role, but not both at once, and stays with the activity until it finishes. The
+goal is to complete the project as early as possible, while respecting the
+order that some activities impose on others.
+
+This flexibility is what makes the problem hard. Suppose that one activity
+needs a programmer, another needs a tester, and the only person available
+masters both skills. Looking at each skill separately, there is enough staff
+for both activities, yet they cannot run at the same time, since both compete
+for the same person. In general, a set of activities can overlap only if there
+are enough distinct people to cover all their demands together. We return to
+this observation in Section~\ref{sec:pigeons}, where it takes the form of a
+pigeonhole. In this section, we define the MSPSP formally and present the
+model that we start from.
+}
+
 \paragraph{The MSPSP.}
+
+
 
 An instance has activities $A\!=\!\{1, \dots, n\}$ with durations $p_i\!>\!0$,
 and precedences $E$, where $(i, j)\!\in\!E$ means that $j$ starts after $i$ ends;
