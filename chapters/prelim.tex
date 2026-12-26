@@ -64,17 +64,29 @@ and addition, whereas general division and saturation also need division.
 
 \paragraph{Conflict-driven PB solving.} 
 
-RoundingSat \cite{ElffersN18} extends
-CDCL to PB constraints. It keeps a trail $\rho$ of variable assignments, grouped
-in decision levels. An assignment $\rho$ is composed by \emph{decisions} or \emph{literals propagated}. For propagating literals, PB solvers use the two watched-literal scheme~\cite{MoskewiczMZZM01} for clauses, for cardinality constraints uses~\cite{ChaiK05} and for PB constraints~\cite{Devriendt20}. In the propagation phase is where a group of constraint may became falsified, the first one detected is the one that triggers conflict analyis. 
+RoundingSat~\cite{ElffersN18} extends CDCL to PB constraints. It alternates
+decisions and propagation, and keeps the assignment $\rho$ as a trail of
+literals grouped in decision levels. Each propagated literal has a
+\emph{reason}, the constraint that propagated it. When propagation finds a
+conflicting constraint, \emph{conflict analysis} starts from it and visits the
+trail backwards. For each literal $\ell$ whose negation occurs in the current
+constraint, it combines this constraint with the reason of $\ell$ in two steps.
+First, let $c$ be the coefficient of $\ell$ in the reason. The solver weakens
+every non-falsified literal of the reason whose coefficient is not a multiple
+of $c$, and divides the result by $c$, so that $\ell$ gets coefficient 1.
+Second, it applies generalized resolution to cancel $\ell$. After it, the resulting constraint has negative slack, in other words, it is violated by the current assignment, and the analysis can continue. The intermediate and the learned constraint are saturated, which keeps their coefficients small.
 
-In conflict analysis, the trail is visited backwards, for each literal $\ell$ whose negation occurs in the current falsified
-con, the rules of cutting-planes are applied in a specific order so that the derived constraint continue being violated by the current assignment; it weakens and divides the reason of $\ell$ so that $\ell$ cancels using the general resolution. \mateu{lost in translation... sorry}. As in
-SAT CDCL, conflict analysis stops at the first asserting constraint, that is, such constraint propagates some literal after \emph{backjumping}. The derived constraint is saturated and learned. Algorithmically, the solver uses the learned constraint to propage a literal prunning the search space. 
+As in CDCL, conflict analysis stops at the first constraint that is
+\emph{asserting}, that is, that propagates some literal at an earlier decision
+level. The solver learns this constraint, backjumps to that level and
+propagates the literal. If a conflict does not depend on any decision, the
+formula is unsatisfiable. 
 
-Every learned constraint thus has a cutting-planes derivation from
-the conflicting constraint and the reasons of the propagated literal met on the conflict analyis, and from no other
-constraint.
+Notice that every learned constraint thus has a cutting-planes
+derivation from the conflicting constraint and the reasons met on the trail,
+and from no other constraint.
+
+
 
 \paragraph{Propagation order.}
 
@@ -82,13 +94,12 @@ Propagation in conflict-driven PB solvers follows the watched-literal scheme
 \cite{MoskewiczMZZM01}: a head $q$ runs over the trail, and for each literal
 $\ell$ it passes, the solver visits the constraints that watch
 $\overline{\ell}$. A clause watches two literals, as in SAT, and a cardinality
-constraint of degree $d$ watches $d+1$, so that it cannot propagate while none
-of them is falsified \cite{ChaiK05}. For a general PB constraint, RoundingSat
+constraint of degree $d$ watches $d\!+\!1$ literals~\cite{ChaiK05}. For a general PB constraint, RoundingSat
 uses counting or watched propagation \cite{Devriendt20}, which keep the slack
-over all the literals of the constraint or over its watched literals only. When
-several constraints could propagate the same literal, the first one visited
-becomes its reason, and when several are conflicting, the first one visited is
+over all the literals or over its watched literals only. 
+
+When
+several constraints could propagate the same literal, the first constraint visited
+becomes its reason, and when several constraints became falsified under the current assignment, the first visited constraint is
 the conflict from which conflict analysis starts. Without a conflict, the order
-does not change which literals are propagated, only their reasons. Thus, the
-order in which watches are visited, decides which constraints conflict analysis
-combines.
+does not change which literals became propagated, but it does change the reasons of those propaged literals. Thus, order in which constraints are visited for propagating and for conflict detection matters because such constraints are the ones that conflict analysis combine.
