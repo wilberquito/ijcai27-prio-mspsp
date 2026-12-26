@@ -90,16 +90,19 @@ and from no other constraint.
 
 \paragraph{Propagation order.}
 
-Propagation in conflict-driven PB solvers follows the watched-literal scheme
-\cite{MoskewiczMZZM01}: a head $q$ runs over the trail, and for each literal
-$\ell$ it passes, the solver visits the constraints that watch
-$\overline{\ell}$. A clause watches two literals, as in SAT, and a cardinality
-constraint of degree $d$ watches $d\!+\!1$ literals~\cite{ChaiK05}. For a general PB constraint, RoundingSat
-uses counting or watched propagation \cite{Devriendt20}, which keep the slack
-over all the literals or over its watched literals only. 
+Propagation in conflict-driven PB solvers follows the watched-literal
+scheme~\cite{MoskewiczMZZM01}: a head $q$ runs over the trail and, for each
+literal $\ell$ that it passes, the solver visits the constraints that watch
+$\overline{\ell}$, which is now falsified. A clause watches two literals, and a
+cardinality constraint of degree $d$ watches $d\!+\!1$ literals~\cite{ChaiK05}.
+For a general PB constraint, RoundingSat keeps its slack updated, either over
+all its literals (\emph{counting propagation}) or only over the watched ones
+(\emph{watched propagation})~\cite{Devriendt20}.
 
-When
-several constraints could propagate the same literal, the first constraint visited
-becomes its reason, and when several constraints became falsified under the current assignment, the first visited constraint is
-the conflict from which conflict analysis starts. Without a conflict, the order
-does not change which literals became propagated, but it does change the reasons of those propaged literals. Thus, order in which constraints are visited for propagating and for conflict detection matters because such constraints are the ones that conflict analysis combine.
+The order of these visits matters. When several constraints can propagate the
+same literal, the first one visited becomes its reason. When several
+constraints are conflicting, conflict analysis starts from the first one
+visited. Without a conflict, the order does not change which literals are
+propagated, only their reasons. The order thus decides which constraints
+conflict analysis combines, and with them which constraints the solver can
+learn.
