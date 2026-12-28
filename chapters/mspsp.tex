@@ -15,7 +15,7 @@ An MSPSP instance has a set $A\!=\!\{1, \dots, n\}$ of activities, with duration
 and precedences $E$, where $(i, j)\!\in\!E$ means that $j$ starts after $i$ ends;
 for convenience, we use the dummy activities $A_0$ and $A_{n+1}$ with duration and skill demand of $0$; the activity $A_0$ precede and the activity  $A_{n+1}$ follow all 
 others and mark the start and end of the project correspondently. We denote the set $A^{+}\!=\!A \cup \{A_0,
-A_{n\!+\!1}\}$ as the set of activities that incorporate the dummy ones. An MSPSP instance, also has a set $R$ of
+A_{n+1}\}$ as the set of activities that incorporate the dummy ones. An MSPSP instance, also has a set $R$ of
 resources and a set $S$ of skills. Resource $r$
 masters the skills $S(r)\!\subseteq\!S$; we write
 $R(s)$ for the resources that master $s$, and $R(S')\!=\!\bigcup_{s \in S'}\!R(s)$.
@@ -36,11 +36,11 @@ $i$ starts at or before $t$, and $x_{i}^{t}$ iff $i$ runs at $t$:
 \begin{alignat}{2}
     & s_{0}^{0} \ge 1 &&
         \label{eq:s0} \\
-    & \overline{s}_{i}^{t} + s_{i}^{t+1} \ge 1 &\enspace& \forall i \in A^{+}, t \in STW(i)
+    & \overline{s}_{i}^{t} + s_{i}^{t+1} \ge 1 &\enspace& \forall i\!\in\!A^{+}, \ \forall t\!\in\!STW(i)
         \label{eq:mono} \\
-    & \overline{s}_{j}^{t} + s_{i}^{t-p_i} \ge 1 &\enspace& \forall (i, j) \in E, t \in STW(j)
+    & \overline{s}_{j}^{t} + s_{i}^{t-p_i} \ge 1 &\enspace& \forall (i, j)\!\in\!E, \ \forall t\!\in\!STW(j)
         \label{eq:prec} \\
-    & x_{i}^{t} \leftrightarrow s_{i}^{t} + \overline{s}_{i}^{t-p_i} \ge 2 &\enspace& \forall i, t \in RTW(i)
+    & x_{i}^{t} \leftrightarrow s_{i}^{t} + \overline{s}_{i}^{t-p_i} \ge 2 &\enspace& \forall i\!\in\!A, \ \forall t\!\in\!RTW(i)
         \label{eq:x}
 \end{alignat}
 where \eqref{eq:s0} fixes activity $0$ at time 0, \eqref{eq:mono} keeps
@@ -49,16 +49,16 @@ precedences and \eqref{eq:x} defines $x_{i}^{t}$. Variable $ar_{i,r}$ is true if
 $ars_{i,r,s}$ iff it uses $r$ for skill $s$, and $art_{i,r}^{t}$ iff it uses
 $r$ at $t$:
 \begin{alignat}{2}
-    & \tsum_{r \in R(s)} ars_{i,r,s} \ge b_{i,s} &\enspace& \forall i, s \in S(i)
+    & \tsum_{r \in R(s)} ars_{i,r,s} \ge b_{i,s} &\enspace& \forall i\!\in\!A,\  \forall s\!\in\!S(i)
     \label{eq:cover} \\
-    & \tsum_{s \in S(i) \cap S(r)} ars_{i,r,s} \le 1 &\enspace& \forall i, r \in R(i)
+    & \tsum_{s \in S(i) \cap S(r)} ars_{i,r,s} \le 1 &\enspace& \forall i\!\in\!A, \ \forall r\!\in\!R(i)
     \label{eq:oneskill} \\
-    & ar_{i,r} \leftrightarrow \tsum_{s \in S(i) \cap S(r)} ars_{i,r,s} \ge 1 &\enspace& \forall i, r \in R(i)
+    & ar_{i,r} \leftrightarrow \tsum_{s \in S(i) \cap S(r)} ars_{i,r,s} \ge 1 &\enspace& \forall i\!\in\!A, \forall r\!\in\!R(i)
         \label{eq:ar} \\
-    & art_{i,r}^{t} \leftrightarrow ar_{i,r} + x_{i}^{t} \ge 2 &\enspace& \forall i, r \in R(i), \notag \\
-    & && t \in RTW(i)
+    & art_{i,r}^{t} \leftrightarrow ar_{i,r} + x_{i}^{t} \ge 2 &\enspace& \forall i\!\in\!A, \ \forall r\!\in\!R(i), \notag \\
+    & && \forall t \in RTW(i)
         \label{eq:art} \\
-    & \tsum_{i \,:\, r \in R(i),\, t \in RTW(i)} art_{i,r}^{t} \le 1 &\enspace& \forall r \in R, t \in H
+    & \tsum_{i \,:\, r \in R(i),\, t \in RTW(i)} art_{i,r}^{t} \le 1 &\enspace& \forall r \in R, \forall t \in H
         \label{eq:excl} \\
     & \min \tsum_{t \in H} \overline{s}_{n+1}^{t} &&
         \label{eq:obj}
@@ -82,6 +82,7 @@ of them,
     \le |R(S')| \enspace \forall S' \!\subseteq\! S, t \!\in\! H \tag{$\mathcal{I}$3}\label{eq:i3}
 \end{equation}
 We call $\mathcal{I}$2 the case $S'\!=\!S$, which bounds the total demand by $|R|$. For $\mathcal{I}3$,
-the subsets dominated by others are removed \cite{montoya2012multi}. Notice
-that these implied constraints bound the demand of the running activities
-by a number of resources fixed before the search, so no solver can reason on the taken resources.
+the subsets dominated by others are removed \cite{montoya2012multi}. Notice that these implied constraints reason on the running activities,
+but not on the resources picked to serve them: given the activities running at
+$t$, they can only propagate that other activities do not run at $t$,
+regardless of which resources are already taken.

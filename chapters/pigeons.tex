@@ -1,7 +1,7 @@
 In this section we present two new implied constraints that tie resources to
-activities. The first one toguether with resource exclusivity states a conditional generalized pigeonhole explicitly. We give a short cutting-planes refutation of this
-pigeonhole, and show with an example how a PB solver such as RoundingSat
-derives it. The second one is more compact and leaves the pigeonhole implicit:
+activities. The first one to deal with resource exclusivity explicitly states a conditional generalised pigeonhole. We give a short cutting-planes refutation of this
+pigeonhole-like structure, and show with an example how a PB solver such as RoundingSat
+derives it. The second implied constraint leaves the pigeonhole implicit:
 a few more cutting-planes steps are needed to recover it.
 
 \paragraph{Making the pigeonhole explicit.}
@@ -11,21 +11,20 @@ at least $D_i$ distinct resources and, by \eqref{eq:art}, it holds them at
 every instant at which it runs:
 
 \begin{alignat}{2}
-    & x_{i}^{t} \rightarrow \tsum_{r \in R(i)} art_{i,r}^{t}  \ge D_i &\enspace& \forall i, t \in RTW(i)
+    & x_{i}^{t} \rightarrow \tsum_{r \in R(i)} art_{i,r}^{t}  \ge D_i &\enspace& \forall i, \ \forall t \in RTW(i)
     \tag{$\mathcal{I}$4}\label{eq:i4}
 %    & \tsum_{r \in R(i)} ar_{i,r} \ge D_i &\enspace& \forall i
 %    \tag{$\mathcal{I}5$}\label{eq:i5}
 \end{alignat}
 
 
-The implied constraint \eqref{eq:i4} plus the resource exclusivity \eqref{eq:excl} form
-a generalised pigeonhole formula: at instant $T$, a running activity $i$ brings $D_i$ pigeons
-that need distinct holes in $R(i)$, and each resource is a hole for at most one
-activity. Let $A' \subseteq A$ be a set of activities that can run at $T$, that
-is, $T \in RTW(i)$ for every $i \in A'$, and let $R(A') = \bigcup_{i \in A'}
+The implied constraint \eqref{eq:i4} plus the exclusivity of the resources \eqref{eq:excl} presents a pigeohole-like structure: at some instant $T$, a running activity $i$ brings $D_i$ pigeons
+that need different holes in $R(i)$, and each resource is a hole for at most one
+activity. Let $A'\!\subseteq\!A$ be a set of activities that can run at $T$, that
+is, $T\!\in\!RTW(i)$ for every $i\!\in\!A'$, and let $R(A')\!=\!\bigcup_{i \in A'}
 R(i)$ the resources that they can use.  We take \eqref{eq:i4} at $T$ for each
-activity $i \in A'$, and \eqref{eq:excl} at $T$ for each resource
-$r \in R(A')$, weakened to $A'$, for all the resources $r \in R(A')$,
+activity $i\!\in\!A'$, and \eqref{eq:excl} at $T$ for each resource
+$r\!\in\!R(A')$, weakened to $A'$, for all the resources $r\!\in\!R(A')$,
 cancels every $art_{i,r}^{T}$:
 
 \[
