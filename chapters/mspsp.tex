@@ -7,13 +7,15 @@ people, each of whom masters some skills, and an activity asks for a number of p
 }
 
 
-More formally, an instance of the MSPSP has activities $A\!=\!\{1, \dots, n\}$ with durations $p_i\!>\!0$,
-and precedences $E$, where $(i, j)\!\in\!E$ means that $j$ starts after $i$ ends;
-for convenience we use the dummy activities $0$ and $n\!+\!1$, of duration and demand $0$, correpondently, precede and follow all the
-others and mark the start and the end of the project, and $A^{+}\!=\!A \cup \{0,
-n\!+\!1\}$. It also has a set $R$ of
+\paragraph{Formal description of the MSPSP}
+
+An MSPSP instance has a set $A\!=\!\{1, \dots, n\}$ of activities, with durations $p_i\!>\!0$ 
+and precedences $E$, where $(A_i, A_j)\!\in\!E$ means that $A_j$ starts after $A_i$ ends;
+for convenience, we use the dummy activities $A_0$ and $A_{n\!+\!1}$ with duration and skill demand of $0$; the activity $A_0$ precede and the activity  $A_{n+1}$ follow all 
+others and mark the start and end of the project correspondently. We denote the set $A^{+}\!=\!A \cup \{A_0,
+A_{n\!+\!1}\}$ as the set of activities that incorporate the dummy ones. An MSPSP instance, also has a set $R$ of
 resources and a set $S$ of skills. Unless stated otherwise, $i$ and $j$ denote
-activities of, $r$ a resource, $s$ a skill and $t$ an instant. Resource $r$
+activities, $r$ a resource, $s$ a skill and $t$ an instant. Resource $r$
 masters the skills $S(r)\!\subseteq\!S$; we write
 $R(s)$ for the resources that master $s$, and $R(S')\!=\!\bigcup_{s \in S'}\!R(s)$.
 Activity $i$ needs $b_{i,s}$ resources with skill $s$, and
