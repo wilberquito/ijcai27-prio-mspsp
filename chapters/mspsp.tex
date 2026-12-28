@@ -34,13 +34,13 @@ $STW(i)\!\subseteq\!H$ of instants at which it can start and a window $RTW(i)\!
 \subseteq\!H$ of instants at which it can run. Variable $s_{i}^{t}$ is true iff
 $i$ starts at or before $t$, and $x_{i}^{t}$ iff $i$ runs at $t$:
 \begin{alignat}{2}
-    & s_{0}^{0} \ge 1 &&
+    s_{0}^{0} & \ge 1 &&
         \label{eq:s0} \\
-    & \overline{s}_{i}^{t} + s_{i}^{t+1} \ge 1 &\enspace& \forall i\!\in\!A^{+}, \ \forall t\!\in\!STW(i)
+    \overline{s}_{i}^{t} + s_{i}^{t+1} & \ge 1 &\quad& \forall i\!\in\!A^{+}, t\!\in\!STW(i)
         \label{eq:mono} \\
-    & \overline{s}_{j}^{t} + s_{i}^{t-p_i} \ge 1 &\enspace& \forall (i, j)\!\in\!E, \ \forall t\!\in\!STW(j)
+    \overline{s}_{j}^{t} + s_{i}^{t-p_i} & \ge 1 &\quad& \forall (i, j)\!\in\!E, t\!\in\!STW(j)
         \label{eq:prec} \\
-    & x_{i}^{t} \leftrightarrow s_{i}^{t} + \overline{s}_{i}^{t-p_i} \ge 2 &\enspace& \forall i\!\in\!A, \ \forall t\!\in\!RTW(i)
+    x_{i}^{t} \leftrightarrow s_{i}^{t} + \overline{s}_{i}^{t-p_i} & \ge 2 &\quad& \forall i, t\!\in\!RTW(i)
         \label{eq:x}
 \end{alignat}
 where \eqref{eq:s0} fixes activity $0$ at time 0, \eqref{eq:mono} keeps
@@ -49,18 +49,17 @@ precedences and \eqref{eq:x} defines $x_{i}^{t}$. Variable $ar_{i,r}$ is true if
 $ars_{i,r,s}$ iff it uses $r$ for skill $s$, and $art_{i,r}^{t}$ iff it uses
 $r$ at $t$:
 \begin{alignat}{2}
-    & \tsum_{r \in R(s)} ars_{i,r,s} \ge b_{i,s} &\enspace& \forall i\!\in\!A,\  \forall s\!\in\!S(i)
-    \label{eq:cover} \\
-    & \tsum_{s \in S(i) \cap S(r)} ars_{i,r,s} \le 1 &\enspace& \forall i\!\in\!A, \ \forall r\!\in\!R(i)
-    \label{eq:oneskill} \\
-    & ar_{i,r} \leftrightarrow \tsum_{s \in S(i) \cap S(r)} ars_{i,r,s} \ge 1 &\enspace& \forall i\!\in\!A, \forall r\!\in\!R(i)
+    \csum{r \in R(s)} ars_{i,r,s} & \ge b_{i,s} &\quad& \forall i, s\!\in\!S(i)
+        \label{eq:cover} \\
+    \csum{s \in S(i) \cap S(r)} ars_{i,r,s} & \le 1 &\quad& \forall i, r\!\in\!R(i)
+        \label{eq:oneskill} \\
+    ar_{i,r} \leftrightarrow \csum{s \in S(i) \cap S(r)} ars_{i,r,s} & \ge 1 &\quad& \forall i, r\!\in\!R(i)
         \label{eq:ar} \\
-    & art_{i,r}^{t} \leftrightarrow ar_{i,r} + x_{i}^{t} \ge 2 &\enspace& \forall i\!\in\!A, \ \forall r\!\in\!R(i), \notag \\
-    & && \forall t \in RTW(i)
+    art_{i,r}^{t} \leftrightarrow ar_{i,r} + x_{i}^{t} & \ge 2 &\quad& \forall i, r\!\in\!R(i), t\!\in\!RTW(i)
         \label{eq:art} \\
-    & \tsum_{i \,:\, r \in R(i),\, t \in RTW(i)} art_{i,r}^{t} \le 1 &\enspace& \forall r \in R, \forall t \in H
+    \csum{i \,:\, r \in R(i),\, t \in RTW(i)} art_{i,r}^{t} & \le 1 &\quad& \forall r\!\in\!R, t\!\in\!H
         \label{eq:excl} \\
-    & \min \tsum_{t \in H} \overline{s}_{n+1}^{t} &&
+    \min \csum{t \in H} \overline{s}_{n+1}^{t} & &&
         \label{eq:obj}
 \end{alignat}
 Constraint \eqref{eq:cover} covers the demand of each skill,
