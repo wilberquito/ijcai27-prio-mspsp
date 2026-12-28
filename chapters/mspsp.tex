@@ -7,33 +7,32 @@ people, each of whom masters some skills, and an activity asks for a number of p
 }
 
 
-\paragraph{Formal description of the MSPSP}
+\paragraph{Formal description.}
 
+For brevity, we write $i, j$ for activities, $r$ for resources,
+$s$ for skills and $t$ for instants, without restating their domains.
 An MSPSP instance has a set $A\!=\!\{1, \dots, n\}$ of activities, with durations $p_i\!>\!0$ 
-and precedences $E$, where $(A_i, A_j)\!\in\!E$ means that $A_j$ starts after $A_i$ ends;
-for convenience, we use the dummy activities $A_0$ and $A_{n\!+\!1}$ with duration and skill demand of $0$; the activity $A_0$ precede and the activity  $A_{n+1}$ follow all 
+and precedences $E$, where $(i, j)\!\in\!E$ means that $j$ starts after $i$ ends;
+for convenience, we use the dummy activities $A_0$ and $A_{n+1}$ with duration and skill demand of $0$; the activity $A_0$ precede and the activity  $A_{n+1}$ follow all 
 others and mark the start and end of the project correspondently. We denote the set $A^{+}\!=\!A \cup \{A_0,
 A_{n\!+\!1}\}$ as the set of activities that incorporate the dummy ones. An MSPSP instance, also has a set $R$ of
-resources and a set $S$ of skills. Unless stated otherwise, $i$ and $j$ denote
-activities, $r$ a resource, $s$ a skill and $t$ an instant. Resource $r$
+resources and a set $S$ of skills. Resource $r$
 masters the skills $S(r)\!\subseteq\!S$; we write
 $R(s)$ for the resources that master $s$, and $R(S')\!=\!\bigcup_{s \in S'}\!R(s)$.
-Activity $i$ needs $b_{i,s}$ resources with skill $s$, and
-$D_i\!=\!\sum_{s \in S} b_{i,s}$ in total; $S(i)$ is the set of skills with
-$b_{i,s}\!>\!0$, and $R(i)\!=\!R(S(i))$. A resource contributes at most one
+Activity $i$ needs $b_{i,s}$ resources with skill $s$, and a total demand of
+$D_i\!=\!\sum_{s \in S} b_{i,s}$; $S(i)$ is the set of skills with
+$b_{i,s}\!>\!0$, and $R(i)\!=\!R(S(i))$ is the resources usuful for the activity $i$. A resource contributes at most one
 skill to an activity, and serves it during its whole execution. In addition, a resource serves at most
-one activity at a time. The goal is to minimise the makespan, the start time of
-$n\!+\!1$.
+one activity at a time. The goal is to minimise the makespan by forcing $A_{n+1}$ to start as soon as possible.
 
 \paragraph{The time-indexed model.}
 
 We use the time-indexed model of \citeauthor{BermeoCV26}~\shortcite{BermeoCV26}.
-Let $\mathit{UB}$ be an upper bound on the makespan and $H\!=\!\{0, \dots, \mathit{UB}\}$ the set of
+Let $\mathit{UB}$ be an upper bound on the makespan and $H\!=\!\{0,\!\dots\!,\!\mathit{UB}\}$ the set of
 instants. From the precedences and $\mathit{UB}$, each activity $i$ gets a window
 $STW(i)\!\subseteq\!H$ of instants at which it can start and a window $RTW(i)\!
 \subseteq\!H$ of instants at which it can run. Variable $s_{i}^{t}$ is true iff
-$i$ starts at or before $t$, and $x_{i}^{t}$ iff $i$ runs at $t$; $s_{i}^{t}$ is
-the constant 0 before $STW(i)$, and 1 from the last instant of $STW(i)$ on:
+$i$ starts at or before $t$, and $x_{i}^{t}$ iff $i$ runs at $t$:
 \begin{alignat}{2}
     & s_{0}^{0} \ge 1 &&
         \label{eq:s0} \\
@@ -70,23 +69,19 @@ Constraints \eqref{eq:ar} and \eqref{eq:art} define $ar_{i,r}$ and
 $art_{i,r}^{t}$; since $ar_{i,r}$ has no time index, \eqref{eq:art} keeps a
 resource with its activity during its whole execution, and \emph{resource
 exclusivity} \eqref{eq:excl} lets it serve one activity at a time. The
-objective \eqref{eq:obj} counts the instants before $n+1$ starts, which is the
+objective \eqref{eq:obj} minimises the count of instants before $A_{n+1}$ starts, which is the
 makespan.
 
 \paragraph{Known implied constraints.}
 
-
-\citeauthor{BermeoCV26}~\shortcite{BermeoCV26} add as implied constraints the
-cumulative cuts of \citeauthor{montoya2012multi}~\shortcite{montoya2012multi}:
-at each instant, the demand of the running activities for the skills of a
+In this work, we use the most powerful implied constraints used by~\citeauthor{BermeoCV26}~\shortcite{BermeoCV26}. It is worth to say that, originally such reasoning was presented by~\citeauthor{montoya2012multi}~\shortcite{montoya2012multi} as cumulative cuts: at each instant, the demand for running activities for the skills of a
 subset $S' \subseteq S$ cannot exceed the number of resources that master one
 of them,
 \begin{equation}
     \tsum_{i \,:\, t \in RTW(i)} \bigl(\tsum_{s \in S'} b_{i,s}\bigr)\, x_{i}^{t}
     \le |R(S')| \enspace \forall S' \!\subseteq\! S, t \!\in\! H \tag{$\mathcal{I}$3}\label{eq:i3}
 \end{equation}
-$\mathcal{I}$1 is the case of a single skill, $S' = \{s\}$, and $\mathcal{I}$2
-the case $S' = S$, which bounds the total demand by $|R|$; for $\mathcal{I}3$,
+We call $\mathcal{I}$2 the case $S'\!=\!S$, which bounds the total demand by $|R|$. For $\mathcal{I}3$,
 the subsets dominated by others are removed \cite{montoya2012multi}. Notice
-that all three implied constraints bound the demand of the running activities
+that these implied constraints bound the demand of the running activities
 by a number of resources fixed before the search, so no solver can reason on the taken resources.
