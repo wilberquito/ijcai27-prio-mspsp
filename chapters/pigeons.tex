@@ -11,22 +11,19 @@ at least $D_i$ distinct resources and, by \eqref{eq:art}, it holds them at
 every instant at which it runs:
 
 \begin{alignat}{2}
-    & x_{i}^{t} \rightarrow \tsum_{r \in R(i)} art_{i,r}^{t}  \ge D_i &\enspace& \forall i, \ \forall t \in RTW(i)
+    & x_{i}^{t} \rightarrow \tsum_{r \in R(i)} art_{i,r}^{t}  \ge D_i &\enspace& \forall i, t \in RTW(i)
     \tag{$\mathcal{I}$4}\label{eq:i4}
 %    & \tsum_{r \in R(i)} ar_{i,r} \ge D_i &\enspace& \forall i
 %    \tag{$\mathcal{I}5$}\label{eq:i5}
 \end{alignat}
-
-
-The implied constraint \eqref{eq:i4} plus the exclusivity of the resources \eqref{eq:excl} presents a pigeohole-like structure: at some instant $T$, a running activity $i$ brings $D_i$ pigeons
+The implied constraint \eqref{eq:i4} plus the exclusivity of the resources \eqref{eq:excl} presents a local pigeohole-like structure: at some instant $T$, a running activity $i$ brings $D_i$ pigeons
 that need different holes in $R(i)$, and each resource is a hole for at most one
 activity. Let $A'\!\subseteq\!A$ be a set of activities that can run at $T$, that
 is, $T\!\in\!RTW(i)$ for every $i\!\in\!A'$, and let $R(A')\!=\!\bigcup_{i \in A'}
-R(i)$ the resources that they can use.  We take \eqref{eq:i4} at $T$ for each
+R(i)$ the resources usuful for them.  We take \eqref{eq:i4} at $T$ for each
 activity $i\!\in\!A'$, and \eqref{eq:excl} at $T$ for each resource
-$r\!\in\!R(A')$, weakened to $A'$, for all the resources $r\!\in\!R(A')$,
+$r\!\in\!R(A')$, summing up these constraints,
 cancels every $art_{i,r}^{T}$:
-
 \[
 \begin{array}{r@{\;}l}
   \sum_{i \in A'} \bigl( D_i\,\overline{x}_{i}^{T} + \sum_{r \in R(i)} art_{i,r}^{T} \bigr)
@@ -35,30 +32,24 @@ cancels every $art_{i,r}^{T}$:
   \sum_{i \in A'} D_i\, x_{i}^{T} & \le |R(A')|
 \end{array}
 \]
-
-
 That is, the total demand of the running activities cannot exceed the number
-of resources that they can use. Notice that When $A'$ needs every resource in $R$, the implied constraint $\mathcal{I}$2 is derived, since $|R(A')| \le |R|$. 
+of resources that they can use. Notice that When $A'$ needs every resource in $R$, the implied constraint $\mathcal{I}$2 is derived, since $|R(A')| \le |R|$. \wilber{I believe that if I4 would reason of subset needed by activity i this would lead to i3...}
 
 
 \paragraph{Conflict-driven refutation.} \pending{I guess this is something we will do with Jordi...}
 
 \paragraph{An implicit pigeonhole.}
 
-Since an activity keeps its resources during its whole execution, their number
-can also be stated once per activity, without a time index:
-
+Since an activity keeps its resources during its whole execution, the number of needed resources can also be stated once per activity:
 \begin{alignat}{2}
     & \tsum_{r \in R(i)} ar_{i,r} \ge D_i &\enspace& \forall i
     \tag{$\mathcal{I}$5}\label{eq:i5}
 \end{alignat}
-
-This constraint does not form a pigeonhole with resource exclusivity \eqref{eq:excl}, as they share
+Including~\eqref{eq:i5} do not form a pigeonhole with resource exclusivity \eqref{eq:excl}, as they share
 no variables, but it has the potential to introduce one through
 \eqref{eq:art}, that binds resources to activities along its execution. The latter constraint introduces the clause $art_{i,r}^{t} + \overline{ar}_{i,r}
 + \overline{x}_{i}^{t} \ge 1$. Adding this clause for each $r \in R(i)$ to
 \eqref{eq:i5} cancels every $ar_{i,r}$:
-
 \[
 \begin{array}{r@{\;}l}
   \sum_{r \in R(i)} ar_{i,r} & \ge D_i \\
@@ -66,14 +57,8 @@ no variables, but it has the potential to introduce one through
   |R(i)|\,\overline{x}_{i}^{t} + \sum_{r \in R(i)} art_{i,r}^{t} & \ge D_i
 \end{array}
 \]
-
-and saturation gives \eqref{eq:i4}. In the cutting-planes proof system, \eqref{eq:i5} is
-therefore enough to obtain the previous refutation with a few more steps, however, a PB
-solver, does not choose which constraints to add freely\wilberr{: conflict analysis
-only combines the conflicting constraint with the reasons that it meets}{I think probably this clarification is not needed}. To
-recover the pigeonhole at $T$, these reasons must include \eqref{eq:art} at $T$
-for the resources involved, but $\overline{ar}_{i,r}$ can be propagated by
-\eqref{eq:art} at any instant at which $i$ runs. The solver may thus combine
-clauses of different instants, and never derive the pigeonhole. 
+and saturation gives \eqref{eq:i4} which introduces a local pigeonhole. Using the cutting-planes rules, \eqref{eq:i5} is
+therefore enough to make appear local pigeonhole structures, but it requires few more steps. However, a PB
+solver does not choose which constraints to add freely potentially never deriving such constraints.
 
 
