@@ -93,7 +93,7 @@ scheme~\cite{MoskewiczMZZM01}: a head $q$ runs over the trail and, for each
 literal $\ell$ that it passes, the solver visits the constraints that watch
 $\overline{\ell}$, which is now falsified. A clause watches two literals, and a
 cardinality constraint of degree $d$ watches $d\!+\!1$ literals~\cite{ChaiK05}.
-For a general PB constraint, RoundingSat keeps its slack updated, either over
+For any other PB constraint, RoundingSat keeps its slack updated, either over
 all its literals (\emph{counting propagation}) or only over the watched ones
 (\emph{watched propagation})~\cite{Devriendt20}.
 

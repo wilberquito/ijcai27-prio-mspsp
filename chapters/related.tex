@@ -11,3 +11,13 @@ propagation to PB solvers, with a different aim. PriPro prioritises the clauses
 that its heuristic deems useful, to make a SAT solver faster, and that
 heuristic is generic: it knows nothing of the model or of the proof system. We
 prioritise the constraints of the encoding that form the pigeonhole, so that PB solvers are steered towards the short cutting-planes derivations that resolution lacks.
+
+The mechanism differs too. First, PriPro has two priorities, prioritised or not,
+whereas our propagation works with $N$ priorities. Second, PriPro has no slack to
+recover, because a clause watch keeps no counter, whereas the constraints that
+use counting or watched propagation need their slack restored separately for
+each priority (Section~\ref{sec:slack}).
+Third, the priorities of PriPro are dynamic: it prioritises every new learned
+clause, upgrades resolvents of LBD at most 6 when they take part in a conflict,
+and downgrades all prioritised clauses at once at fixed events. Ours are set
+once, when the constraint is added, and never change afterwards.
