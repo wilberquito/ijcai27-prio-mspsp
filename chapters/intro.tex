@@ -40,9 +40,9 @@ that state-of-the-art MaxSAT solvers clearly outperform state-of-the-art PB
 solvers on that formulation, even when the formulation is enriched with
 implied PB constraints that improve search pruning. 
 
-Starting from that formulation of the MSPSP, we achieve our goal of boosting PB
-solving by taking into account the two sides of the model-and-solve process,
-i.e.\ the problem formulation and the solver implementation, and by breaking
+\mateur{Starting from that formulation of the MSPSP,}{In this work} we achieve our goal of boosting \mateur{PB
+solving}{MSPSP solving with PB}  by taking into account the two sides of the model-and-solve process,
+i.e.\ the problem formulation and the solver implementation, and by \mateur{breaking}{???}
 the division between these two worlds to guide solving process with priory
 knowledge of the modeler. \pending{Idea: it would be nice that to suggest that
 this idea could be automatized somehow....}
@@ -59,7 +59,7 @@ solvers. This suggests that the addition of the new implied constraints
 directly exploits the underlying proof system rather than just adding extra
 search pruning. \pending{Mirar la mida dels encodings generats i tambe mesurar
 el nombre de conflictes i decisions. Scatter plot between the base and implied
-per instancia in MaxSAT.}
+per instancia in MaxSAT.}\mateu{POdria ser que el PH fotessin més mal a les instancies dures? podríem caracteritzar d'alguna manera quan realment ens ajuden o és una ajuda general?}
 
 On the solving side, even when the pigeonhole is suitably stated for PB
 solvers, conflict analysis starts from the first conflicting constraint found,

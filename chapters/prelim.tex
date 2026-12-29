@@ -16,12 +16,10 @@ cardinality constraint is a PB with  every $a_i = 1$, and a clause is a cardinal
 implication $z \!\rightarrow\! C$ can be equivalently rewritten as one constraint, and the
 equivalence $z \!\leftrightarrow\! C$ as two \cite{BogaertsGMN23}. An assignment is a mapping from variables to 1 or 0. Under a partial
 assignment $\rho$, the \emph{slack} of a constraint $C$ is:
-
 \[
   slack(C; \rho) = \tsum_{i \,:\, \ell_i \text{ not falsified by } \rho} a_i - d.
 \]
-
-$C$ is \emph{conflicting} when $slack(C; \rho)\!<\!0$, and a PB solver can \emph{propagate} every
+$C$ is \emph{conflicting} when $slack(C; \rho)\!<\!0$, and a PB solver can \mateu{(unit) això tb se'n diu unit propagation?}\wilber{Jo n'he vist dels dos tipus}\emph{propagate} every
 unassigned literal $\ell_j$ in $C$ with $a_j \!>\! slack(C; \rho)$, since falsifying $\ell_j$
 would make it conflicting.
 

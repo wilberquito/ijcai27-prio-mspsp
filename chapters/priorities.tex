@@ -1,14 +1,15 @@
 % Sec. 3 body, \input from main.tex. How priorities work in RoundingSat (rs-prio-dl).
 % No measured results here: those go to Sec. 5.
 
-The order in which propagation visits the constraints decides the reasons and
-the conflict, and with them which constraints conflict analysis combines.
-PriPro~\cite{KaiserCM23} makes this order a choice for
+The order in which constraints are visited in the propagation phase in CDCL-based solvers, dictates the reasons and
+the conflict from which conflict analysis phase starts, and with that, which constraints conflict analysis combines.
+
+\wilberr{PriPro~\cite{KaiserCM23} makes this order a choice for
 CDCL SAT solvers: every clause has a priority, and the solver propagates the
 high-priority clauses to a fixpoint before it visits any low-priority one,
-returning to them as soon as a low-priority clause propagates a literal. We
+returning to them as soon as a low-priority clause propagates a literal.}{} In order to modified the order in which constraints are visited first, we
 bring priorities to PB solvers to capitalize the cutting-planes proof system;
-when the modeller knows that a set of constraints forms a pigeonhole, giving
+when the modeller knows that a set of constraints forms a pigeonhole-like structure, giving
 them high priority makes them the first to propagate and conflict, so that
 conflict analysis combines them and the solver is steered towards the short
 refutation that the default order may miss.
