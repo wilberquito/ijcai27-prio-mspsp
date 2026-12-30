@@ -69,36 +69,22 @@ RoundingSat
 \cite{ElffersN18}\footnote{\url{https://gitlab.com/MIAOresearch/software/roundingsat},
 commit \texttt{a5c28f99}.} and our version of it with priorities
 (Section~\ref{sec:priorities}).\footnote{\pending{Anonymous URL and commit of our
-solver.}} For resolution, we use the 2024 version of
-EvalMaxSAT \cite{Avellaneda20,Avellaneda24}. We also tried MaxCDCL
-\cite{LiXCMHH21}, which combines clause learning with branch and bound, but in
+solver.}} For resolution we report results of
+EvalMaxSAT \cite{Avellaneda20,Avellaneda24} presented in the 2024 MaxSAT competition. We also tried MaxCDCL
+\cite{LiXCMHH21} of the same competition, but in
 preliminary runs it solved fewer instances with each of the five choices of
-implied constraints below. EvalMaxSAT only supports core-guided search, so we use
-this strategy in RoundingSat too, although it also supports linear and hybrid
-search, where priorities helped to a similar extent in preliminary runs. Finally,
+implied constraints below. EvalMaxSAT only supports core-guided, so we only report the results of that core-guided in RoundingSat too, although it also supports linear and hybrid
+search, where priorities adaptation helped to a similar extent in preliminary runs. Finally,
 we turn off the integer programming solver that EvalMaxSAT can call and the
 linear programming solver of RoundingSat.
 
-We experimented with two MaxSAT solvers, in their 2024 versions: EvalMaxSAT
-\cite{Avellaneda20,Avellaneda24}, which is core-guided, and MaxCDCL \cite{LiXCMHH21}, which
-combines clause learning with branch and bound. We report the results of EvalMaxSAT: in preliminary runs it solved more instances than MaxCDCL with each
-of the five choices of implied constraints below. From PB we use RoundingSat
-\cite{ElffersN18} and our version of it with priorities
-(Section~\ref{sec:priorities}). Linear and hybrid optimization is supported for the priorities, but
-we report the core-guided results as it is the only strategy that EvalMaxSAT supports. It is fair to say that in preliminaries runs, the priority strategy helped similar the three kinds of optimizations.
-The reason of choosing such configuration to focus
-on the proof system and not in how they search for the optimum.
-To compare the proof systems and not the engines around
-them, we turn off the integer programming solver that EvalMaxSAT can call and
-the linear programming solver of RoundingSat.
 
 \paragraph{Encodings.} Both kinds of solver start from the model of
 Section~\ref{sec:mspsp} and from the same five choices of implied constraints:
 none; \eqref{eq:i3}, \eqref{eq:i4} and \eqref{eq:i5}, each alone. Furthermore,
 we study \eqref{eq:i3} with \eqref{eq:i4}, to see what the pigeonhole adds to
 an encoding that already bounds the demand. In preliminary runs, adding
-\eqref{eq:i5} to these two did not increase the number of instances solved by
-EvalMaxSAT or by RoundingSat. RoundingSat reads the constraints as they are.
+\eqref{eq:i5} to \eqref{eq:i3} and \eqref{eq:i4} increased in very few  optimal found in both solvers. RoundingSat only requires to normalize the constraints and transform the reified variables over constraints into its corresponding constraints (Section~\ref{sec:prelim}).
 For MaxSAT we translate them to CNF. We tried six translations: three encodings
 of the at-most-one constraints (quadratic, logarithmic and Heule's), each with
 two encodings of the PB constraints with coefficients. The first one is a
