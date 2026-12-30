@@ -21,8 +21,8 @@ pigeonhole constraints helps solver to solve more instances?
 
 An implied constraint can help a solver in two ways. It can propagate literals
 that the rest of the encoding does not, which prunes the search of any solver.
-It can also take part in conflict analysis, and what the solver learns from it
-then depends on its proof system. To tell the two apart, we give the same model,
+\wilberr{It can also take part in conflict analysis, and what the solver learns from it
+then depends on its proof system}{It can also state structures that are involved in the conflict analyis and from which, depending on the proof system it can generate short or large refutations}. To tell the two apart, we give the same model,
 with the same implied constraints, to solvers with different proof systems.
 EvalMaxSAT is built on a CDCL SAT solver. It is highly engineered
 and outperformed PB solvers on the MSPSP \cite{BermeoCV26}, but it learns by
@@ -222,7 +222,7 @@ Table~\ref{tab:res-prio} the priorities. \pending{Discussion of the results.}
 \toprule
 & \multicolumn{3}{c}{EvalMaxSAT} & \multicolumn{3}{c}{RoundingSat} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
-Implied & Solved & Time & Confl. & Solved & Time & Confl. \\
+Implied & Solved & Time & Confl. & Solved & Time (median) & Confl. (not t.o) f \\
 \midrule
 none & \pending{--} & 1 & 1 & \pending{--} & 1 & 1 \\
 $\mathcal{I}$3 & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
