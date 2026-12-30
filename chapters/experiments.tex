@@ -1,8 +1,9 @@
 % Sec. 5 body, \input from main.tex. Design only: every run is redone on the lai nodes
 % (whole node), the priority ones with rs-prio-dl-410971e, so no result is claimed here yet.
-% Masks (I1..I5): 00000, 00100, 00010, 00001, and 00110 without priorities. Search: core-guided. Groups of --prio-groups:
-%   I4: unary-time,imp4 and ~unary-time,imp4 (default, inherit, lift 0.2, 0.5, 0.8)
-%   I5: art,imp5 (default, inherit)      I3: imp3 (default, inherit)
+% Masks (I1..I5): 00000, 00100, 00010, 00001, and 00110 and 00111 without priorities. Search: core-guided. Groups of --prio-groups:
+%   I4: unary-time,imp4 and ~unary-time,imp4      I3: imp3
+%   I5: art,unary-time,imp5                       I3+I4+I5: unary-time,imp4
+%   Policies, in every group: default, inherit, lift 0.2, 0.5, 0.8
 %   No run with --prio-groups none: the baseline of the priorities is the stock roundingsat
 % No lift 1: it marks the same share of learned constraints as 0.8 (about 4% on I4, lsi1 runs).
 % Never mix these times with the lsi1 runs (1 core, 5 GB).
@@ -21,17 +22,17 @@ pigeonhole constraints helps solver to solve more instances?
 
 An implied constraint can help a solver in two ways. It can propagate literals
 that the rest of the encoding does not, which prunes the search of any solver.
-\wilberr{It can also take part in conflict analysis, and what the solver learns from it
-then depends on its proof system}{It can also state structures that are involved in the conflict analyis and from which, depending on the proof system it can generate short or large refutations}. To tell the two apart, we give the same model,
-with the same implied constraints, to solvers with different proof systems.
-\wilber{In specific, we study the effect of such implied constraints on MaxSAT solvers that learns by resolution, and CDCL PB solvers laveraging cutting planes. Comparing both
-kinds of solver on \eqref{eq:i3}, which bounds the demand by a constant, and on
-\eqref{eq:i4}, which states the pigeonhole, shows whether an encoding has to be
-designed for the proof system as well as for propagation. \eqref{eq:i5} is the
-case in between: it has the potential to make appear local pigeonholes (Section~\ref{sec:pigeons}), but only if the solver
-combines it with \eqref{eq:art}, so it shows whether the pigeonhole has to be
-stated explicitly.
-}
+To tell the two apart, we give the same model, with the same implied
+constraints, to solvers with different proof systems. \wilber{In specific, we
+    study the effect of such implied constraints on MaxSAT solvers that learns
+    by resolution, and CDCL PB solvers laveraging cutting planes. Comparing
+    both kinds of solver on \eqref{eq:i3}, which bounds the demand by a
+    constant, and on \eqref{eq:i4}, which states the pigeonhole, shows whether
+    an encoding has to be designed for the proof system as well as for
+    propagation. \eqref{eq:i5} is the case in between: it has the potential to
+    make appear local pigeonholes (Section~\ref{sec:pigeons}), but only if the
+    solver combines it with \eqref{eq:art}, so it shows whether the pigeonhole
+has to be stated explicitly. }
 
 \paragraph{Priorities on and off the pigeonhole.}
 
@@ -39,15 +40,14 @@ Stating the pigeonhole does not ensure that the solver uses it, since conflict
 analysis combines only the conflicting constraint and the reasons it meets
 (Section~\ref{sec:priorities}). Our encoder labels each constraint with its
 group, one per family of constraints of Section~\ref{sec:mspsp}, and we choose
-the priorities of those groups. To exploit the cutting-planes proof system, we experiment with $N\!=\!2$ priorities, and call the two partitions \emph{low-priority} and \emph{high-priority}. We therefore use them in both directions. Marking the
-pigeonhole and leaving out the rest tests whether propagating it first steers
-the solver towards the short refutation. Marking the rest and leaving
-out the pigeonhole is the control: the formula, and the lifting mechanism
-are the same, and only the role of the pigeonhole changes as they are visited last. \wilberr{Priorities are not useful
-by themselves. They help when the constraints that they put first have a short
-refutation in the proof system of the solver, as the pigeonhole has in cutting
-planes. \eqref{eq:i3} prunes the search, but it states no pigeonhole, so we
-expect no gain from propagating it first.}{Maybe I should move this to the result section}
+the priorities of those groups. To exploit the cutting-planes proof system, we
+experiment with $N\!=\!2$ priorities, and call the two partitions
+\emph{low-priority} and \emph{high-priority}. We therefore use them in both
+directions. Marking the pigeonhole and leaving out the rest tests whether
+propagating it first steers the solver towards the short refutation. Marking
+the rest and leaving out the pigeonhole is the control: the formula, and the
+lifting mechanism are the same, and only the role of the pigeonhole changes as
+they are visited last.
 
 \subsection{Setup}\label{sec:exp-setup}
 
@@ -72,28 +72,37 @@ commit \texttt{a5c28f99}.} and our version of it with priorities
 solver.}} For resolution we report results of
 EvalMaxSAT \cite{Avellaneda20,Avellaneda24} presented in the 2024 MaxSAT competition. We also tried MaxCDCL
 \cite{LiXCMHH21} of the same competition, but in
-preliminary runs it solved fewer instances than EvalMaxSAT with each of the five choices of
+preliminary runs it solved fewer instances than EvalMaxSAT with each of the six choices of
 implied constraints below. As EvalMaxSAT only supports core-guided optimization, we only report the results of core-guided for RoundingSat and the adapted version that supports priorities, although both, the stock and the variant also supports linear and hybrid
 optimization. Finally,
 we turn off the integer programming solver that EvalMaxSAT can call and the
 linear programming solver of RoundingSat.
 
 
-\paragraph{Encodings.} Both kinds of solver start from the model of
-Section~\ref{sec:mspsp} and from the same five choices of implied constraints:
-none; \eqref{eq:i3}, \eqref{eq:i4} and \eqref{eq:i5}, each alone. Furthermore,
-we study \eqref{eq:i3} with \eqref{eq:i4}, to see what the pigeonhole adds to
-an encoding that already bounds the demand. In preliminary runs, adding
-\eqref{eq:i5} to \eqref{eq:i3} with \eqref{eq:i4} increased the help very little, so it will not appear in the result section. 
-
+\paragraph{Encodings.}
 To use the model of the MSPSP presented in Section~\ref{sec:mspsp}, a PB solver only requires to normalize the constraints and transform the reified variables over constraints into its corresponding constraints (Section~\ref{sec:prelim}).
-For a MaxSAT solver, we need to translate the model to CNF. We tried six different ways to encode it: three encodings
-of the at-most-one constraints (quadratic, logarithmic and Heule's), each with
-two encodings of the PB constraints with coefficients. The first one is a
-binary decision diagram (BDD) \cite{AbioNORM12}. The second one is a
-multivalued decision diagram (MDD) with at-most-one detection
-\cite{BofillCNSUV22}. We report the results of quadratic encoding and MDD as it is the best configuration, finding more optimal results in
-each implied constraints selection.
+For a MaxSAT solver, we need to translate the model to CNF. Constraints
+\eqref{eq:s0}--\eqref{eq:x}, \eqref{eq:ar} and \eqref{eq:art} are directly
+written as clauses. For each of the other groups, we tried the following
+encodings:
+\begin{itemize}
+    \item \emph{At-most-one constraints}, \eqref{eq:oneskill} and
+        \eqref{eq:excl}: the quadratic, the logarithmic and Heule's encodings.
+    \item \emph{PB constraints with coefficients}, \eqref{eq:i3}: binary
+        decision diagrams (BDD)~\cite{AbioNORM12}, and multivalued decision
+        diagrams (MDD) with at-most-one detection~\cite{BofillCNSUV22}.
+    \item \emph{At-least-$k$ constraints}, \eqref{eq:cover}, \eqref{eq:i4} and
+        \eqref{eq:i5}: cardinality networks~\cite{AsinNOR11}, which are sorting
+        networks that only compute the outputs that the constraint needs. Since
+        \eqref{eq:i4} is conditional, we add $\overline{x}_{i}^{t}$ to every
+        clause of its network, so that all of them are satisfied when $i$ does
+        not run at $t$. Adding it only to the clause that enforces the bound
+        $D_i$ makes unit propagation stronger, but in preliminary runs it solved
+        fewer instances.
+\end{itemize}
+In preliminary runs, the quadratic encoding solved the most instances for every
+choice of implied constraints, and MDD whenever \eqref{eq:i3} is present, so we
+report the results of this combination.
 
 \paragraph{Measures.}
 
@@ -104,64 +113,85 @@ constraint is added to respect to the instances solved by the based solver.
 
 \paragraph{Configurations compared.}
 
-Table~\ref{tab:configs} lists the 24 configurations, each run on the 1142
-instances. The first block compares the proof systems. The second one studies the
-priorities, against the stock RoundingSat on the same encoding.
+We run two groups of configurations, each on the 1142 instances. The first one
+compares the proof systems: EvalMaxSAT and the stock RoundingSat start from the
+model of Section~\ref{sec:mspsp}, with the same six choices of implied
+constraints: none; \eqref{eq:i3}, \eqref{eq:i4} and \eqref{eq:i5}, each alone;
+\eqref{eq:i3} with \eqref{eq:i4}, to see what the pigeonhole adds to an
+encoding that already bounds the demand; and these two with \eqref{eq:i5}, to
+see whether the implicit pigeonhole still helps when the explicit one is
+present. The second group studies the priorities, against the stock
+RoundingSat with the same implied constraints.
+
+\paragraph{Priority settings.}
+We split the constraints of the input into the studied group $\mathcal{P}$ and
+the rest of the encoding $\overline{\mathcal{P}}$, and run two settings. In
+the \emph{$\mathcal{P}$-first} setting, $\mathcal{P}$ has high priority and
+$\overline{\mathcal{P}}$ low priority. In the \emph{$\mathcal{P}$-last} setting,
+$\mathcal{P}$ has low priority and $\overline{\mathcal{P}}$ high priority. The
+baseline of both is the stock RoundingSat, which has no priorities.
+
+We study four groups, and each one answers a different question:
+\begin{itemize}
+    \item \emph{Explicit pigeonhole.} With \eqref{eq:i4}, $\mathcal{P}$ is the
+        pigeonhole: \eqref{eq:excl} and \eqref{eq:i4}. Does it matter when the
+        solver propagates it? This is the main case, and the only one that we
+        run in both settings: the formula is the same, and only the role of the
+        pigeonhole changes.
+    \item \emph{No pigeonhole.} With \eqref{eq:i3}, $\mathcal{P}$ is
+        \eqref{eq:i3} alone. Are priorities useful by themselves? We expect them
+        to help only when the constraints that they put first have a short
+        refutation in the proof system of the solver, as the pigeonhole has in
+        cutting planes. Since \eqref{eq:i3} prunes the search but states no
+        pigeonhole, we expect little or no gain.
+    \item \emph{Implicit pigeonhole.} With \eqref{eq:i5}, $\mathcal{P}$ is
+        \eqref{eq:art}, \eqref{eq:excl} and \eqref{eq:i5}. Can priorities make
+        the pigeonhole appear? The solver can derive \eqref{eq:i4} from
+        \eqref{eq:art} and \eqref{eq:i5} (Section~\ref{sec:pigeons}), and
+        \eqref{eq:excl} completes the pigeonhole. Since \eqref{eq:art} has one
+        reification per activity, resource and instant, this $\mathcal{P}$ is
+        most of the formula.
+    \item \emph{All the implied constraints.} With \eqref{eq:i3}, \eqref{eq:i4}
+        and \eqref{eq:i5}, $\mathcal{P}$ is again \eqref{eq:excl} and
+        \eqref{eq:i4}. Do priorities still help when \eqref{eq:i3} already
+        prunes the search?
+\end{itemize}
+We run each group with the five policies for the learned constraints: default,
+inherit, and lift with $\lambda \in \{0.2, 0.5, 0.8\}$.
+Table~\ref{tab:configs} lists the resulting 25 configurations.
 
 \begin{table}[t]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lllr@{}}
+\begin{tabular}{@{}lllcc@{}}
 \toprule
-Implied & Studied group $\mathcal{P}$ & Settings & Conf. \\
+Implied & Pigeonhole & $\mathcal{P}$ & First & Last \\
 \midrule
-\multicolumn{4}{@{}l}{\emph{EvalMaxSAT and stock RoundingSat}} \\
-\multicolumn{3}{@{}l}{none, $\mathcal{I}$3, $\mathcal{I}$4, $\mathcal{I}$5, $\mathcal{I}$3 with $\mathcal{I}$4} & 10 \\
-\midrule
-\multicolumn{4}{@{}l}{\emph{RoundingSat with priorities}} \\
-$\mathcal{I}$4 & \eqref{eq:excl}, \eqref{eq:i4} & first, last & 10 \\
-$\mathcal{I}$5 & \eqref{eq:art}, \eqref{eq:i5} & first & 2 \\
-$\mathcal{I}$3 & \eqref{eq:i3} & first & 2 \\
+$\mathcal{I}$4 & explicit & \eqref{eq:excl}, \eqref{eq:i4} & 5 & 5 \\
+$\mathcal{I}$3 & none & \eqref{eq:i3} & 5 & -- \\
+$\mathcal{I}$5 & implicit & \eqref{eq:art}, \eqref{eq:excl}, \eqref{eq:i5} & 5 & -- \\
+$\mathcal{I}$3, $\mathcal{I}$4, $\mathcal{I}$5 & explicit & \eqref{eq:excl}, \eqref{eq:i4} & 5 & -- \\
 \bottomrule
 \end{tabular}
-\caption{Configurations. Each setting runs once per policy for the learned
-constraints: default, inherit and, only for $\mathcal{I}$4, lift with $\lambda
-\in \{0.2, 0.5, 0.8\}$.}
+\caption{Configurations of RoundingSat with priorities: the implied constraints,
+how they state the pigeonhole, the studied group $\mathcal{P}$, and the number of
+configurations, one per policy, in the $\mathcal{P}$-first and $\mathcal{P}$-last
+settings.}
 \label{tab:configs}
 \end{table}
-
-\paragraph{Priority settings.}
-We split the constraints of the input into the studied group $\mathcal{P}$ and
-the rest of the encoding $\overline{\mathcal{P}}$, and run two settings. In
-the \emph{pigeonhole-first} setting, $\mathcal{P}$ has high priority and
-$\overline{\mathcal{P}}$ low priority. In the \emph{pigeonhole-last} setting,
-$\mathcal{P}$ has low priority and $\overline{\mathcal{P}}$ high priority. The
-baseline of both is the stock RoundingSat, which has no priorities.
-
-With \eqref{eq:i4}, $\mathcal{P}$ is the pigeonhole: \eqref{eq:excl} and
-\eqref{eq:i4}. With \eqref{eq:i5}, $\mathcal{P}$ is \eqref{eq:i5} and
-\eqref{eq:art}, the constraints that derive \eqref{eq:i4}
-(Section~\ref{sec:mspsp}), to see whether priorities make the solver take that
-step. Since \eqref{eq:art} has one reification per activity, resource and
-instant, this $\mathcal{P}$ is most of the formula. With \eqref{eq:i3}, which
-states no pigeonhole, $\mathcal{P}$ is \eqref{eq:i3} alone. It is the contrast
-to the pigeonhole. We run
-the pigeonhole-last setting and the lift policy only on \eqref{eq:i4}, the main
-case. For \eqref{eq:i5} and \eqref{eq:i3} we compare $\mathcal{P}$ first, with
-the default and inherit policies, against the baseline.
 
 \paragraph{The default priority.}
 
 Only the constraints of the input belong to $\mathcal{P}$ or
 $\overline{\mathcal{P}}$. The constraints that the solver creates
 (Section~\ref{sec:prio-learned}) are not studied, so the default priority is
-the priority of $\overline{\mathcal{P}}$: low in the pigeonhole-first setting
-and high in the pigeonhole-last one. A single option of the solver sets it, and
+the priority of $\overline{\mathcal{P}}$: low in the $\mathcal{P}$-first setting
+and high in the $\mathcal{P}$-last one. A single option of the solver sets it, and
 our experiment scripts derive it from the same choice that marks the input, so
 it always matches the priority of $\overline{\mathcal{P}}$. A fixed low
 priority would instead put the bounds on the objective, the cores and the other
-constraints for optimization next to the pigeonhole whenever the pigeonhole has
+constraints for optimization next to $\mathcal{P}$ whenever $\mathcal{P}$ has
 low priority, and mix their effect with the one we measure. The constraints
 that fix the dummy activities and the bound on the makespan are propagated
 before the first decision whatever their priority, so they keep low priority in
@@ -169,25 +199,25 @@ both settings.
 
 \paragraph{Learned constraints.}
 The three policies of Section~\ref{sec:prio-learned} keep their definitions in
-both settings. In the pigeonhole-first setting, a learned constraint joins $\mathcal{P}$
+both settings. In the $\mathcal{P}$-first setting, a learned constraint joins $\mathcal{P}$
 only if the lift or inherit policy gives it high priority. In the
-pigeonhole-last setting, the high-priority constraints are those of
+$\mathcal{P}$-last setting, the high-priority constraints are those of
 $\overline{\mathcal{P}}$, the constraints for optimization and the learned constraints
 lifted before, so lift keeps a learned constraint with the rest of the encoding
-when it is derived mostly from it, and lets it join the pigeonhole otherwise.
+when it is derived mostly from it, and lets it join $\mathcal{P}$ otherwise.
 The default policy gives a learned constraint low priority in the
-pigeonhole-first setting and high priority in the pigeonhole-last one, so that
-it goes with the constraints that are not studied rather than with the
-pigeonhole. Table~\ref{tab:complement} summarises both settings.
+$\mathcal{P}$-first setting and high priority in the $\mathcal{P}$-last one, so that
+it goes with the constraints that are not studied rather than with
+$\mathcal{P}$. Table~\ref{tab:complement} summarises both settings.
 
 \begin{table}[t]
 \centering
 \small
 \begin{tabular}{@{}lcc@{}}
 \toprule
-Constraints & Pigeonhole first & Pigeonhole last \\
+Constraints & $\mathcal{P}$-first & $\mathcal{P}$-last \\
 \midrule
-Pigeonhole ($\mathcal{P}$) & high & low \\
+Studied group ($\mathcal{P}$) & high & low \\
 Rest of the input ($\overline{\mathcal{P}}$) & low & high \\
 For optimization, cores & low & high \\
 Learned, \emph{default} policy & low & high \\
@@ -215,47 +245,61 @@ Table~\ref{tab:res-prio} the priorities. \pending{Discussion of the results.}
 \toprule
 & \multicolumn{3}{c}{EvalMaxSAT} & \multicolumn{3}{c}{RoundingSat} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
-Implied & Solved & Time & Confl. & Solved & Time (median) & Confl. (not t.o) f \\
+Implied & Solved & Time & Confl & Solved & Time & Confl \\
 \midrule
 none & \pending{--} & 1 & 1 & \pending{--} & 1 & 1 \\
 $\mathcal{I}$3 & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
 $\mathcal{I}$4 & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
 $\mathcal{I}$5 & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
 $\mathcal{I}$3, $\mathcal{I}$4 & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
+$\mathcal{I}$3, $\mathcal{I}$4, $\mathcal{I}$5 & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
 \bottomrule
 \end{tabular}
 \caption{Effect of the implied constraints. \emph{Solved} is out of 1142
 instances. \emph{Time} and \emph{Confl.} are ratios to the same solver without
-implied constraints, and for $\mathcal{I}$3, $\mathcal{I}$4 to the same solver with
-$\mathcal{I}$3 (geometric mean on the instances that both solve; below 1 is better).}
+implied constraints, except in the last two rows, where they are ratios to the
+same solver without the last constraint of the row (geometric mean on the instances that both solve; below 1 is better).}
 \label{tab:res-proof}
 \end{table}
 
 \begin{table}[t]
 \centering
 \small
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
-& & \multicolumn{3}{c}{$\mathcal{P}$ first} & \multicolumn{3}{c}{$\mathcal{P}$ last} \\
+& & \multicolumn{3}{c}{$\mathcal{P}$-first} & \multicolumn{3}{c}{$\mathcal{P}$-last} \\
 \cmidrule(lr){3-5}\cmidrule(l){6-8}
-& Policy & Solved & Time & Confl. & Solved & Time & Confl. \\
+Implied, $\mathcal{P}$ & Policy & Solved & Time & Confl. & Solved & Time & Confl. \\
 \midrule
 $\mathcal{I}$4 & default & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
- & inherit & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
+\eqref{eq:excl}, \eqref{eq:i4} & inherit & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
  & lift $0.2$ & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
  & lift $0.5$ & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
  & lift $0.8$ & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
 \midrule
-$\mathcal{I}$5 & default & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
- & inherit & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
-\midrule
 $\mathcal{I}$3 & default & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
- & inherit & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+\eqref{eq:i3} & inherit & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+ & lift $0.2$ & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+ & lift $0.5$ & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+ & lift $0.8$ & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+\midrule
+$\mathcal{I}$5 & default & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+\eqref{eq:art}, \eqref{eq:excl}, \eqref{eq:i5} & inherit & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+ & lift $0.2$ & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+ & lift $0.5$ & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+ & lift $0.8$ & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+\midrule
+$\mathcal{I}$3, $\mathcal{I}$4, $\mathcal{I}$5 & default & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+\eqref{eq:excl}, \eqref{eq:i4} & inherit & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+ & lift $0.2$ & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+ & lift $0.5$ & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
+ & lift $0.8$ & \pending{--} & \pending{--} & \pending{--} & -- & -- & -- \\
 \bottomrule
 \end{tabular}
-\caption{Effect of the priorities. \emph{Time} and \emph{Confl.} are ratios to
-the stock RoundingSat with the same implied constraint
+\caption{Effect of the priorities. The first column has the implied constraints
+and, below, the group $\mathcal{P}$. \emph{Time} and \emph{Confl.} are ratios to
+the stock RoundingSat with the same implied constraints
 (Table~\ref{tab:res-proof}), computed as there.}
 \label{tab:res-prio}
 \end{table}
