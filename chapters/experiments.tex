@@ -62,6 +62,20 @@ caches or the memory bandwidth. A solver has 600 seconds of wall-clock time per
 instance.
 
 \paragraph{Solvers.}
+
+In order to compare the effects of the implied constraints on the correponding proof system, we choose solvers and settings that
+differ as little as possible in everything else. For cutting planes, we use
+RoundingSat \cite{ElffersN18} and our version of it with priorities
+(Section~\ref{sec:priorities}). For resolution, we use the 2024 version of
+EvalMaxSAT \cite{Avellaneda20,Avellaneda24}. We also tried MaxCDCL
+\cite{LiXCMHH21}, which combines clause learning with branch and bound, but in
+preliminary runs it solved fewer instances with each of the five choices of
+implied constraints below. EvalMaxSAT only supports core-guided search, so we use
+this strategy in RoundingSat too, although it also supports linear and hybrid
+search, where priorities helped to a similar extent in preliminary runs. Finally,
+we turn off the integer programming solver that EvalMaxSAT can call and the
+linear programming solver of RoundingSat.
+
 We experimented with two MaxSAT solvers, in their 2024 versions: EvalMaxSAT
 \cite{Avellaneda20,Avellaneda24}, which is core-guided, and MaxCDCL \cite{LiXCMHH21}, which
 combines clause learning with branch and bound. We report the results of EvalMaxSAT: in preliminary runs it solved more instances than MaxCDCL with each
