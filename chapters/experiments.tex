@@ -24,19 +24,14 @@ that the rest of the encoding does not, which prunes the search of any solver.
 \wilberr{It can also take part in conflict analysis, and what the solver learns from it
 then depends on its proof system}{It can also state structures that are involved in the conflict analyis and from which, depending on the proof system it can generate short or large refutations}. To tell the two apart, we give the same model,
 with the same implied constraints, to solvers with different proof systems.
-EvalMaxSAT is built on CaDiCaL~\cite{BiereFFFFP24}, a CDCL SAT solver. It is highly engineered
-and outperformed PB solvers on the MSPSP \cite{BermeoCV26}, but it learns by
-resolution, and no engineering makes its refutation of a pigeonhole shorter
-than resolution allows (Section~\ref{sec:prelim}). RoundingSat is the opposite
-case: its propagation and its conflict analysis cost more, but it learns by
-cutting planes. It can make up for its lower speed only where the encoding
-states a structure that cutting planes refutes in few steps. Comparing both
+\wilber{In specific, we study the effect of such implied constraints on MaxSAT solvers that learns by resolution, and CDCL PB solvers laveraging cutting planes. Comparing both
 kinds of solver on \eqref{eq:i3}, which bounds the demand by a constant, and on
 \eqref{eq:i4}, which states the pigeonhole, shows whether an encoding has to be
 designed for the proof system as well as for propagation. \eqref{eq:i5} is the
-case in between: it gives the same pigeonhole, but only after the solver
+case in between: it has the potential to make appear local pigeonholes (Section~\ref{sec:pigeons}), but only if the solver
 combines it with \eqref{eq:art}, so it shows whether the pigeonhole has to be
 stated explicitly.
+}
 
 \paragraph{Priorities on and off the pigeonhole.}
 
@@ -44,19 +39,15 @@ Stating the pigeonhole does not ensure that the solver uses it, since conflict
 analysis combines only the conflicting constraint and the reasons it meets
 (Section~\ref{sec:priorities}). Our encoder labels each constraint with its
 group, one per family of constraints of Section~\ref{sec:mspsp}, and we choose
-which groups get high priority. Priorities are relative: marking every group
-would give the stock order back, so the groups that we leave out matter as much
-as those that we mark. We therefore use them in both directions. Marking the
+the priorities of those groups. To exploit the cutting-planes proof system, we experiment with $N\!=\!2$ priorities, and call the two partitions \emph{low-priority} and \emph{high-priority}. We therefore use them in both directions. Marking the
 pigeonhole and leaving out the rest tests whether propagating it first steers
-conflict analysis towards the short refutation. Marking the rest and leaving
-out the pigeonhole is the control: the formula, the solver and the mechanism
-are the same, and only the role of the pigeonhole changes. If any split into
-two priorities helped, both directions would improve on the stock order; if the
-pigeonhole is what helps, only the first one should. Priorities are not useful
+the solver towards the short refutation. Marking the rest and leaving
+out the pigeonhole is the control: the formula, and the lifting mechanism
+are the same, and only the role of the pigeonhole changes as they are visited last. \wilberr{Priorities are not useful
 by themselves. They help when the constraints that they put first have a short
 refutation in the proof system of the solver, as the pigeonhole has in cutting
 planes. \eqref{eq:i3} prunes the search, but it states no pigeonhole, so we
-expect no gain from propagating it first.
+expect no gain from propagating it first.}{Maybe I should move this to the result section}
 
 \subsection{Setup}\label{sec:exp-setup}
 
@@ -73,13 +64,13 @@ instance.
 \paragraph{Solvers.}
 We experimented with two MaxSAT solvers, in their 2024 versions: EvalMaxSAT
 \cite{Avellaneda20,Avellaneda24}, which is core-guided, and MaxCDCL \cite{LiXCMHH21}, which
-combines clause learning with branch and bound. We report EvalMaxSAT, the best
-of the two: in preliminary runs it solved more instances than MaxCDCL with each
+combines clause learning with branch and bound. We report the results of EvalMaxSAT: in preliminary runs it solved more instances than MaxCDCL with each
 of the five choices of implied constraints below. From PB we use RoundingSat
 \cite{ElffersN18} and our version of it with priorities
-(Section~\ref{sec:priorities}). Both also support linear and hybrid search, but
-we run them with core-guided search, the strategy of EvalMaxSAT, so that the
-solvers differ in the proof system and not in how they search for the optimum.
+(Section~\ref{sec:priorities}). Linear and hybrid optimization is supported for the priorities, but
+we report the core-guided results as it is the only strategy that EvalMaxSAT supports. It is fair to say that in preliminaries runs, the priority strategy helped similar the three kinds of optimizations.
+The reason of choosing such configuration to focus
+on the proof system and not in how they search for the optimum.
 To compare the proof systems and not the engines around
 them, we turn off the integer programming solver that EvalMaxSAT can call and
 the linear programming solver of RoundingSat.

@@ -16,7 +16,7 @@ $q_p$ per priority $p$.
 
 \paragraph{Priority by decision level}
 At the last decision level, the pending heads of higher priorities are advanced first, and hence the constraints of priority $p$ are visited only
-when those of every higher priority are at a fixpoint (Algorithm~\ref{alg:prio}). As soon as a literal is propagated, the solver returns to the highest priority $p$ that satisfies $q_p\!<\!|\rho|$. It is not difficult to see that, this variant allows us to propagate and conflict over the constraints that form the pigeonhole structure (Section~\ref{sec:pigeons}) first, in order to stear the solver to generate the shorter refutations that its proof system allows.\wilberr{To exploit the cutting-planes proof system, we experiment with $N\!=\!2$, and call the two partitions \emph{low-priority} and \emph{high-priority}.}{Probably this should be mention on the results.}
+when those of every higher priority are at a fixpoint (Algorithm~\ref{alg:prio}). As soon as a literal is propagated, the solver returns to the highest priority $p$ that satisfies $q_p\!<\!|\rho|$. It is not difficult to see that, this variant allows us to propagate and conflict over the constraints that form the pigeonhole structure (Section~\ref{sec:pigeons}) first, in order to stear the solver to generate the shorter refutations that its proof system allows.
 
 
 \begin{algorithm}[t]
