@@ -65,8 +65,11 @@ instance.
 
 In order to compare the effects of the implied constraints on the correponding proof system, we choose solvers and settings that
 differ as little as possible in everything else. For cutting planes, we use
-RoundingSat \cite{ElffersN18} and our version of it with priorities
-(Section~\ref{sec:priorities}). For resolution, we use the 2024 version of
+RoundingSat
+\cite{ElffersN18}\footnote{\url{https://gitlab.com/MIAOresearch/software/roundingsat},
+commit \texttt{a5c28f99}.} and our version of it with priorities
+(Section~\ref{sec:priorities}).\footnote{\pending{Anonymous URL and commit of our
+solver.}} For resolution, we use the 2024 version of
 EvalMaxSAT \cite{Avellaneda20,Avellaneda24}. We also tried MaxCDCL
 \cite{LiXCMHH21}, which combines clause learning with branch and bound, but in
 preliminary runs it solved fewer instances with each of the five choices of
