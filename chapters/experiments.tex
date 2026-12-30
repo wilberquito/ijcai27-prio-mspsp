@@ -181,6 +181,32 @@ settings.}
 \label{tab:configs}
 \end{table}
 
+\pending{I si que pasa que 13,12,I5. Acabar per explotar el pigeonhole}
+
+\pending{I3,I4,I5}
+
+\pending{I3,I4,I5,priotize pigeon}
+
+\paragraph{Priority settings.}
+We split the constraints of the input into the studied group $\mathcal{P}$ and
+the rest of the encoding $\overline{\mathcal{P}}$, and run two settings. In
+the \emph{pigeonhole-first} setting, $\mathcal{P}$ has high priority and
+$\overline{\mathcal{P}}$ low priority. In the \emph{pigeonhole-last} setting,
+$\mathcal{P}$ has low priority and $\overline{\mathcal{P}}$ high priority. The
+baseline of both is the stock RoundingSat, which has no priorities.
+
+With \eqref{eq:i4}, $\mathcal{P}$ is the pigeonhole: \eqref{eq:excl} and
+\eqref{eq:i4}. With \eqref{eq:i5}, $\mathcal{P}$ is \eqref{eq:i5} and
+\eqref{eq:art}, the constraints that derive \eqref{eq:i4}
+(Section~\ref{sec:mspsp}), to see whether priorities make the solver take that
+step. Since \eqref{eq:art} has one reification per activity, resource and
+instant, this $\mathcal{P}$ is most of the formula. With \eqref{eq:i3}, which
+states no pigeonhole, $\mathcal{P}$ is \eqref{eq:i3} alone. It is the contrast
+to the pigeonhole. We run
+the pigeonhole-last setting and the lift policy only on \eqref{eq:i4}, the main
+case. For \eqref{eq:i5} and \eqref{eq:i3} we compare $\mathcal{P}$ first, with
+the default and inherit policies, against the baseline.
+
 \paragraph{The default priority.}
 
 Only the constraints of the input belong to $\mathcal{P}$ or

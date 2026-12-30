@@ -89,6 +89,8 @@ analysis have it, and the lowest one otherwise. With \emph{default}, the derived
 \emph{default priority}, which is parameter of the solver that we set. The latest policy is usuful not only to force the priority of the learned constraint but also to force the priority of generated constraints not derived by conflict analysis. For example, when optimizing, the solver derives constraints that bounds on the objective, the unit
 constraints that harden its literals and, in core-guided search, the cores and
 the constraints that reformulate the objective. 
+\wilber{Parlar aqui sobre els constraints que es poden derivar per LP}
+
 
 \mateu{
 One of the weird questions arising could be why are we not prioritizing also the lemmas learnt due to a conflict with a constraint participating in a pigeon hole, for this learnt lemma may be necessary for proving the pigeon-hole. A possible explanation is that the participation of this learnt lemma in the unsatisfiability proof has already happened since the learnt lemma is the one use for unit propagation in backjumping. THIS NEEDS to be CHECKED and SHOWN.
