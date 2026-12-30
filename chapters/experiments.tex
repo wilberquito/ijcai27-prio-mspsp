@@ -72,9 +72,9 @@ commit \texttt{a5c28f99}.} and our version of it with priorities
 solver.}} For resolution we report results of
 EvalMaxSAT \cite{Avellaneda20,Avellaneda24} presented in the 2024 MaxSAT competition. We also tried MaxCDCL
 \cite{LiXCMHH21} of the same competition, but in
-preliminary runs it solved fewer instances with each of the five choices of
-implied constraints below. EvalMaxSAT only supports core-guided, so we only report the results of that core-guided in RoundingSat too, although it also supports linear and hybrid
-search, where priorities adaptation helped to a similar extent in preliminary runs. Finally,
+preliminary runs it solved fewer instances than EvalMaxSAT with each of the five choices of
+implied constraints below. As EvalMaxSAT only supports core-guided optimization, we only report the results of core-guided for RoundingSat and the adapted version that supports priorities, although both, the stock and the variant also supports linear and hybrid
+optimization. Finally,
 we turn off the integer programming solver that EvalMaxSAT can call and the
 linear programming solver of RoundingSat.
 
@@ -84,24 +84,23 @@ Section~\ref{sec:mspsp} and from the same five choices of implied constraints:
 none; \eqref{eq:i3}, \eqref{eq:i4} and \eqref{eq:i5}, each alone. Furthermore,
 we study \eqref{eq:i3} with \eqref{eq:i4}, to see what the pigeonhole adds to
 an encoding that already bounds the demand. In preliminary runs, adding
-\eqref{eq:i5} to \eqref{eq:i3} and \eqref{eq:i4} increased in very few  optimal found in both solvers. RoundingSat only requires to normalize the constraints and transform the reified variables over constraints into its corresponding constraints (Section~\ref{sec:prelim}).
-For MaxSAT we translate them to CNF. We tried six translations: three encodings
+\eqref{eq:i5} to \eqref{eq:i3} with \eqref{eq:i4} increased the help very little, so it will not appear in the result section. 
+
+To use the model of the MSPSP presented in Section~\ref{sec:mspsp}, a PB solver only requires to normalize the constraints and transform the reified variables over constraints into its corresponding constraints (Section~\ref{sec:prelim}).
+For a MaxSAT solver, we need to translate the model to CNF. We tried six different ways to encode it: three encodings
 of the at-most-one constraints (quadratic, logarithmic and Heule's), each with
 two encodings of the PB constraints with coefficients. The first one is a
 binary decision diagram (BDD) \cite{AbioNORM12}. The second one is a
 multivalued decision diagram (MDD) with at-most-one detection
-\cite{BofillCNSUV22}. We report the results of quadratic encoding and MDD as in
-preliminary runs it was the best configuration, solving more instances in
+\cite{BofillCNSUV22}. We report the results of quadratic encoding and MDD as it is the best configuration, finding more optimal results in
 each implied constraints selection.
 
 \paragraph{Measures.}
 
-For each configuration we report the instances solved to optimality, the solving
-time and the number of conflicts. We compare times and conflicts only on the
-instances that both configurations solve. A conflict does not cost the same in
-both kinds of solver, nor does it learn the same, so between EvalMaxSAT and
-RoundingSat we compare how the number of conflicts changes when an implied
-constraint is added, and not the numbers themselves.
+For each configuration we report the instances solved to optimality, and the solving time and the number of conflicts. Due to the fact that, propagation,  conflict analysis does not cost the same in
+both kinds of solver, nor does they learn the same, between EvalMaxSAT and
+RoundingSat we compare how the number of conflicts changes and <i miss a metric here> when an implied
+constraint is added to respect to the instances solved by the based solver. 
 
 \paragraph{Configurations compared.}
 
