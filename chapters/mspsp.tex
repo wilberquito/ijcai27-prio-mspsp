@@ -21,7 +21,7 @@ Activity $i$ needs $b_{i,s}$ resources with skill $s$, and a total demand of
 $D_i\!=\!\sum_{s \in S} b_{i,s}$; $S(i)$ is the set of skills with
 $b_{i,s}\!>\!0$, and $R(i)\!=\!R(S(i))$ is the resources usuful for the activity $i$. A resource contributes at most one
 skill to an activity, and serves it during its whole execution. In addition, a resource serves at most
-one activity at a time. The goal is to minimise the makespan by forcing $A_{n+1}$ to start as soon as possible.
+one activity at a time. The goal is to minimise the project's makespan by forcing $A_{n+1}$ to start as soon as possible.
 
 \paragraph{The time-indexed model.}
 
@@ -41,7 +41,7 @@ $i$ starts at or before $t$, and $x_{i}^{t}$ iff $i$ runs at $t$:
     x_{i}^{t} \leftrightarrow s_{i}^{t} + \overline{s}_{i}^{t-p_i} & \ge 2 &\quad& \forall i, t\!\in\!RTW(i)
         \label{eq:x}
 \end{alignat}
-where \eqref{eq:s0} fixes activity $0$ at time 0, \eqref{eq:mono} keeps
+where \eqref{eq:s0} fixes activity $A_0$ at time 0, \eqref{eq:mono} keeps
 $s_{i}^{t}$ true from the start of $i$ onwards, \eqref{eq:prec} enforces the
 precedences and \eqref{eq:x} defines $x_{i}^{t}$. Variable $ar_{i,r}$ is true iff $i$ uses resource $r$,
 $ars_{i,r,s}$ iff it uses $r$ for skill $s$, and $art_{i,r}^{t}$ iff it uses
@@ -66,8 +66,7 @@ Constraints \eqref{eq:ar} and \eqref{eq:art} define $ar_{i,r}$ and
 $art_{i,r}^{t}$; since $ar_{i,r}$ has no time index, \eqref{eq:art} keeps a
 resource with its activity during its whole execution, and \emph{resource
 exclusivity} \eqref{eq:excl} lets it serve one activity at a time. The
-objective \eqref{eq:obj} minimises the count of instants before $A_{n+1}$ starts, which is the
-makespan.
+objective \eqref{eq:obj} minimises the count of instants before $A_{n+1}$ starts, which is the project's makespan.
 
 \paragraph{Known implied constraints.}
 
