@@ -57,25 +57,30 @@ solutions found.
 
 \paragraph{Measures.}
 For each configuration we report the number of instances solved to optimality,
-the solving time and the number of conflicts. Due to the fact that, propagation and
+the PAR2 score, the solving time and the number of conflicts. Due to the fact that, propagation and
 conflict analysis do not cost the same in EvalMaxSAT and RoundingSat, and the
 solver's refutations are different, we do not compare the times and the
 conflicts of them directly, but how they change in each solver when an implied
 constraint is added. When studying the effect of the priorities for PB, the
 comparation is to the stock RoundingSat with the same implied constraints.
 
-For the time, we report the geometric mean of the speed-ups. The speed-up of an
-instance is the time of the reference divided by the time of the configuration,
-so above 1 the configuration is faster. With the geometric mean, being twice as
-fast on one instance and twice as slow on another cancel out, and a few hard
-instances do not dominate the result. We consider the instances solved by at
-least one of the configurations that we compare, including the reference, and a
-timeout counts as 600 seconds. All of them are thus compared on the same
-instances, and when neither the configuration nor the reference solves one, its
-speed-up is 1. For the conflicts we do the same, dividing those of the reference
-by those of the configuration, so above 1 the configuration has fewer conflicts.
-A run that times out has no final number of conflicts, so here we consider only
-the instances that both solve.
+The PAR2 score is the mean solving time over all the instances, where a run that
+times out counts as 1200 seconds, twice the limit. Together with the number of
+solved instances, it measures the overall performance, and these are the only
+two values that we compare directly between the solvers.
+
+For the time and the conflicts, we divide the value of the reference by that of
+the configuration in each instance, so above 1 the configuration is faster, or
+has fewer conflicts. We report the geometric mean of these factors: being twice
+as fast on one instance and twice as slow on another cancel out, and a few hard
+instances do not dominate the result. Both means are over the same instances,
+those that the reference solves. If the configuration times out on one of them,
+we count 600 seconds and the conflicts until then. We do not extend these means
+to all the instances because of the conflicts. When a run times out, its
+conflicts tell how many the solver makes in 600 seconds, not how many it needs.
+If neither run finishes, a configuration that only makes each conflict slower
+would thus seem to need fewer. The instances that only the configuration solves
+are not in the means, but in the number of solved instances and in PAR2.
 
 \subsection{Implied Constraints and Proof Systems}\label{sec:exp-implied}
 An implied constraint can help a solver in two ways. It can propagate literals
@@ -101,42 +106,58 @@ the model of Section~\ref{sec:mspsp} with six choices of implied constraints:
 
 \paragraph{Results.}
 In Table~\ref{tab:res-proof} we report the result of the effect of the implied constraints on each solver.
-Without implied constraints, EvalMaxSAT solves 90 instances more than
-RoundingSat (531 against 441). The explicit pigeonhole reverses this gap: with
-\eqref{eq:i4} alone, RoundingSat solves 51 instances more than EvalMaxSAT (593
-against 542). The implicit pigeonhole reduces it, but less: with \eqref{eq:i5},
-the gap drops from 90 to 58 instances (549 against 491). In contrast,
-\eqref{eq:i3} states no pigeonhole: it helps both solvers, and the gap does not
-drop (98 instances, 724 against 626). When we add \eqref{eq:i4} to it, the gap
-drops from 98 to 30 instances (726 against 696). It is also 30 with all the
-implied constraints, the best configuration of both solvers (727 against 697).
+We compare the solvers with two values. The \emph{gap} is how many instances
+RoundingSat solves more ($+$) or less ($-$) than EvalMaxSAT. The \emph{conflict
+ratio} is the factor by which RoundingSat reduces its conflicts divided by that
+of EvalMaxSAT.
 
-Summing up, the raw power of MaxSAT still dominating PB, but not in all cases, when the pigeonhole alone is stated, RoundingSat outperforma EvalMaxSAT. When the difference of number of reduced conflicts compare to its contrapart is significant, is where we PB can close the gap and "girarlo" complemente. Notice for example I3, it is the only case where geometric mean compare to the alternative is not that big and it is the only case where the gap increases, where are the others, such is different is huge and the gap closes. This is somehow what justifies the next steps of having shorter refutations...
+Without implied constraints, the gap is $-$90 instances. The explicit pigeonhole
+reverses it: with \eqref{eq:i4} alone, the gap is $+$51, and it is also the only choice where RoundingSat has the
+better PAR2 score. The conflicts suggest
+why: RoundingSat has fewer conflicts with \eqref{eq:i4}, whereas EvalMaxSAT has
+more and is slower, which gives a conflict ratio of $\times$5.4. The implicit
+pigeonhole goes in the same direction, but its effect is smaller: with
+\eqref{eq:i5}, the gap is $-$58 and the ratio $\times$1.9.
+
+In contrast, \eqref{eq:i3} states no pigeonhole. It reduces the conflicts of
+both solvers by a similar factor ($\times$1.3), and it is the only case where the gap grows
+($-$98). When we add \eqref{eq:i4} to it, RoundingSat benefits much more again
+($\times$2.9), and the gap drops to $-$30. Adding \eqref{eq:i5} as well gives
+the best configuration of both solvers, but each one solves only one more
+instance. Such result points to that adding constraints that may
+introduce already state pigeonholes is not worth it.
+
+Summing up, EvalMaxSAT still solves more instances in most cases, but the larger
+the conflict ratio, the more the gap closes, until it is reversed when only the
+pigeonhole is stated. This is consistent with the short refutations that cutting
+planes has for the pigeonhole, and it motivates our next question: whether
+priorities can steer the solver towards them.
 
 \pending{Discussion of the results.}
 
 \begin{table}[t]
 \centering
 \small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrrrr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
-& \multicolumn{3}{c}{EvalMaxSAT} & \multicolumn{3}{c}{RoundingSat} \\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
-Implied & $n$ & Time & Confl & $n$ & Time & Confl \\
+& \multicolumn{4}{c}{EvalMaxSAT} & \multicolumn{4}{c}{RoundingSat} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Implied & $n$ & PAR2 & Time & Confl & $n$ & PAR2 & Time & Confl \\
 \midrule
-none & \textbf{531} & 1 & 1 & 441 & 1 & 1 \\
-$\mathcal{I}$3 & \textbf{724} & 4.01 & 9.14 & 626 & \textbf{9.62} & \textbf{12.03} \\
-$\mathcal{I}$4 & 542 & 0.74 & 0.86 & \textbf{593} & \textbf{4.39} & \textbf{4.60} \\
-$\mathcal{I}$5 & \textbf{549} & 1.06 & 0.90 & 491 & \textbf{1.68} & \textbf{1.73} \\
-$\mathcal{I}$3, $\mathcal{I}$4 & \textbf{726} & 2.70 & 7.83 & 696 & \textbf{18.08} & \textbf{22.91} \\
-$\mathcal{I}$3, $\mathcal{I}$4, $\mathcal{I}$5 & \textbf{727} & 2.63 & 8.28 & 697 & \textbf{17.61} & \textbf{22.57} \\
+none & \textbf{531} & \textbf{656} & 1 & 1 & 441 & 749 & 1 & 1 \\
+$\mathcal{I}$3 & \textbf{724} & \textbf{463} & 2.32 & 9.06 & 626 & 556 & \textbf{6.50} & \textbf{12.03} \\
+$\mathcal{I}$4 & 542 & 646 & 0.60 & 0.86 & \textbf{593} & \textbf{595} & \textbf{3.14} & \textbf{4.60} \\
+$\mathcal{I}$5 & \textbf{549} & \textbf{638} & 0.96 & 0.89 & 491 & 696 & \textbf{1.59} & \textbf{1.72} \\
+$\mathcal{I}$3, $\mathcal{I}$4 & \textbf{726} & \textbf{464} & 1.48 & 7.78 & 696 & 485 & \textbf{7.31} & \textbf{22.91} \\
+$\mathcal{I}$3, $\mathcal{I}$4, $\mathcal{I}$5 & \textbf{727} & \textbf{464} & 1.45 & 8.23 & 697 & 485 & \textbf{7.24} & \textbf{22.57} \\
 \bottomrule
 \end{tabular}
 \caption{Effect of the implied constraints. $n$ is the number of instances, out
-of 1142, solved to optimality. \emph{Time} and \emph{Confl} are how many
-times faster, and with how many fewer conflicts, the solver is than
-without implied constraints using the geometric mean.}
+of 1142, solved to optimality, and PAR2 is in seconds (lower is better). \emph{Time} and \emph{Confl} are how many times
+faster the solver is, and how many times fewer conflicts it has, than without
+implied constraints: geometric means over the instances that it solves without
+them.}
 \label{tab:res-proof}
 \end{table}
 
@@ -155,8 +176,8 @@ without implied constraints using the geometric mean.}
     {\small (b) RoundingSat}
 \end{minipage}
 \caption{\pending{Version 1, from all the instances.} Speed-up (geometric mean) with respect to the model
-without implied constraints, on the instances that take at least $t$ seconds
-without them. In brackets, the number of instances.}
+without implied constraints, on the instances that the solver solves without
+them in at least $t$ seconds. In brackets, the number of instances.}
 \label{fig:speedup-all}
 \end{figure*}
 
@@ -175,8 +196,8 @@ without them. In brackets, the number of instances.}
     {\small (b) RoundingSat}
 \end{minipage}
 \caption{\pending{Version 2, from 1 second.} Speed-up (geometric mean) with respect to the model
-without implied constraints, on the instances that take at least $t$ seconds
-without them. In brackets, the number of instances. We leave out the
+without implied constraints, on the instances that the solver solves without
+them in at least $t$ seconds. In brackets, the number of instances. We leave out the
 instances that take less than 1 second without implied constraints.}
 \label{fig:speedup-1s}
 \end{figure*}
