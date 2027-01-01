@@ -1,39 +1,9 @@
 We evaluate the two parts of this paper, the encoding and the search, on the
 MSPSP as an optimization problem, with two questions. First, does the benefit
 of an implied constraint depend on the proof system of the solver, and not only
-on what the constraint propagates? Second, does prioritizing visiting the
-pigeonhole constraints helps solver to solve more instances?
-
-\paragraph{MaxSAT against PB.}
-
-An implied constraint can help a solver in two ways. It can propagate literals
-that the rest of the encoding does not, which prunes the search of any solver.
-To tell the two apart, we give the same model, with the same implied
-constraints, to solvers with different proof systems. In specific, we
-    study the effect of such implied constraints on MaxSAT solvers that learns
-    by resolution, and CDCL PB solvers laveraging cutting planes. Comparing
-    both kinds of solver on \eqref{eq:i3}, which bounds the demand by a
-    constant, and on \eqref{eq:i4}, which states the pigeonhole, shows whether
-    an encoding has to be designed for the proof system as well as for
-    propagation. \eqref{eq:i5} is the case in between: it has the potential to
-    make appear local pigeonholes (Section~\ref{sec:pigeons}), but only if the
-    solver combines it with \eqref{eq:art}, so it shows whether the pigeonhole
-has to be stated explicitly. 
-
-\paragraph{Priorities on and off the pigeonhole.}
-
-Stating the pigeonhole does not ensure that the solver uses it, since conflict
-analysis combines only the conflicting constraint and the reasons it meets
-(Section~\ref{sec:priorities}). Our encoder labels each constraint with its
-group, one per family of constraints of Section~\ref{sec:mspsp}, and we choose
-the priorities of those groups. To exploit the cutting-planes proof system, we
-experiment with $N\!=\!2$ priorities, and call the two partitions
-\emph{low-priority} and \emph{high-priority}. We therefore use them in both
-directions. Marking the pigeonhole and leaving out the rest tests whether
-propagating it first steers the solver towards the short refutation. Marking
-the rest and leaving out the pigeonhole is the control: the formula, and the
-lifting mechanism are the same, and only the role of the pigeonhole changes as
-they are visited last.
+on what the constraint propagates (Section~\ref{sec:exp-implied})? Second, does
+giving priority to the constraints of the pigeonhole help the solver to solve
+more instances (Section~\ref{sec:exp-priorities})?
 
 \subsection{Setup}\label{sec:exp-setup}
 
@@ -44,8 +14,8 @@ We use the 1142 publicly available MSPSP instances of
 cluster of 21 identical nodes, each with a 4-core Intel Xeon E-2234 processor
 at 3.6~GHz (up to 4.8~GHz) and 15~GB of memory available to the run. Every run
 of every solver has a whole node for itself, so no other job competes for the
-caches or the memory bandwidth. A solver has 600 seconds of wall-clock time per
-instance.
+caches or the memory bandwidth. The solver has a timeout of 600 seconds of
+wall-clock per instance.
 
 \paragraph{Solvers.}
 
@@ -78,172 +48,54 @@ encodings:
         decision diagrams (BDD)~\cite{AbioNORM12}, and multivalued decision
         diagrams (MDD) with at-most-one detection~\cite{BofillCNSUV22}.
     \item \emph{At-least-$k$ constraints}, \eqref{eq:cover}, \eqref{eq:i4} and
-        \eqref{eq:i5}: cardinality networks~\cite{AsinNOR11}, which are sorting
-        networks that only compute the outputs that the constraint needs. Since
-        \eqref{eq:i4} is conditional, we add $\overline{x}_{i}^{t}$ to every
-        clause of its network, so that all of them are satisfied when $i$ does
-        not run at $t$. Adding it only to the clause that enforces the bound
-        $D_i$ makes unit propagation stronger, but in preliminary runs it solved
-        fewer instances.
+        \eqref{eq:i5}: use sorting networks~\cite{AsinNOR11}. Since
+        \eqref{eq:i4} is conditional $x \rightarrow C$, we add $\overline{x}$ to every
+        resulting clause from encoding $C$.
 \end{itemize}
-In preliminary runs, the quadratic encoding solved the most instances for every
-choice of implied constraints, and MDD whenever \eqref{eq:i3} is present, so we
-report the results of this combination.
+
+We report the encoding combination for MaxSAT; quadratic encoding, MDD and
+sorting networks, as in preliminary runs, it was the one that more optimal
+solutions found.
 
 \paragraph{Measures.}
 
-For each configuration we report the instances solved to optimality, and the solving time and the number of conflicts. Due to the fact that, propagation,  conflict analysis does not cost the same in
-both kinds of solver, nor does they learn the same, between EvalMaxSAT and
-RoundingSat we compare how the number solving time and the number of conflicts changes when implied
-constraint are added to respect to the model without implied constraints. 
+For each configuration we report the number of timed out instances, the solving
+time and the number of conflicts. Due to the fact that, propagation and
+conflict analysis do not cost the same in EvalMaxSAT and RoundingSat, and the
+solver's refutations are different, we do not compare the times and the
+conflicts of them directly, but how they change in each solver when an implied
+constraint is added. When studying the effect of the priorities for PB, the
+comparation is to the stock RoundingSat with the same implied constraints.
 
-\paragraph{Configurations compared.}
+\subsection{Implied Constraints and Proof Systems}\label{sec:exp-implied}
 
-We run two groups of configurations, each in the 1142 instances. The first 
-compares the proof systems: EvalMaxSAT and the stock RoundingSat start from the model presented in Section~\ref{sec:mspsp}, and the six choices of implied
-constraints: none; \eqref{eq:i3}, \eqref{eq:i4} and \eqref{eq:i5}, each alone, and
-\eqref{eq:i3} with \eqref{eq:i4}, to see what the pigeonhole adds to an
-encoding that already bounds the demand; and these two with \eqref{eq:i5}, to
-see whether the implicit pigeonhole still helps when the explicit one is
-present. The second configuration group studies the effect of priority
-policies and when priorities makes sense to use.
-
-\paragraph{Priority settings.}
-
-
-We partitionate the constraints in two groups, where $\mathcal{P}$ is the group of constraints under study; such constraints are either from the original formula and those that join the group after confict analyis, and $\overline{\mathcal{P}}$ are the rest of constraints, also comming from the orignal formula and constraints comming from conflict analyis or derivated by optimization. The group $\mathcal{P}$ is categorised in \emph{$\mathcal{P}$-first} and \emph{$\mathcal{P}$-last}, such categorisation 
-indicates the priority of the constraints in the group and those outside of it. Constraints in $\mathcal{P}-first$ are always visited for propagation and conflict detection first than those in $\mathcal{\overline{P}}-last$ (Table~\ref{tab:complement}).
-
-We study four groups, and each one answers a different question:
+An implied constraint can help a solver in two ways. It can propagate literals
+that the rest of the encoding does not, which prunes the search of any solver,
+or it can allow a shorter refutation, which depends on the proof system. To tell
+the two apart, we give the same model to EvalMaxSAT, which learns by resolution,
+and to the stock RoundingSat, which learns with cutting planes. We run both on
+the model of Section~\ref{sec:mspsp} with six choices of implied constraints:
 \begin{itemize}
-    \item \emph{Explicit pigeonhole.} With \eqref{eq:i4}, $\mathcal{P}$ is the
-        pigeonhole: \eqref{eq:excl} and \eqref{eq:i4}. Does it matter when the
-        solver propagates it? This is the main case, and the only one that we
-        run in both settings: the formula is the same, and only the role of the
-        pigeonhole changes.
-    \item \emph{No pigeonhole.} With \eqref{eq:i3}, $\mathcal{P}$ is
-        \eqref{eq:i3} alone. Are priorities useful by themselves? We expect them
-        to help only when the constraints that they put first have a short
-        refutation in the proof system of the solver, as the pigeonhole has in
-        cutting planes. Since \eqref{eq:i3} prunes the search but states no
-        pigeonhole, we expect little or no gain.
-    \item \emph{Implicit pigeonhole.} With \eqref{eq:i5}, $\mathcal{P}$ is
-        \eqref{eq:art}, \eqref{eq:excl} and \eqref{eq:i5}. Can priorities make
-        the pigeonhole appear? The solver can derive \eqref{eq:i4} from
-        \eqref{eq:art} and \eqref{eq:i5} (Section~\ref{sec:pigeons}), and
-        \eqref{eq:excl} completes the pigeonhole. Since \eqref{eq:art} has one
-        reification per activity, resource and instant, this $\mathcal{P}$ is
-        most of the formula.
-    \item \emph{All the implied constraints.} With \eqref{eq:i3}, \eqref{eq:i4}
-        and \eqref{eq:i5}, $\mathcal{P}$ is again \eqref{eq:excl} and
-        \eqref{eq:i4}. Do priorities still help when \eqref{eq:i3} already
-        prunes the search?
+    \item \emph{None}, the reference for each constraint alone.
+    \item \eqref{eq:i3}, \eqref{eq:i4} and \eqref{eq:i5}, each alone.
+        \eqref{eq:i3} bounds the demand by a constant, whereas \eqref{eq:i4}
+        states the pigeonhole. Comparing them shows whether an encoding has to
+        be designed for the proof system as well as for propagation.
+        \eqref{eq:i5} is the case in between: the pigeonhole appears only if the
+        solver combines it with \eqref{eq:art} (Section~\ref{sec:pigeons}), so
+        it shows whether the pigeonhole has to be stated explicitly.
+    \item \eqref{eq:i3} with \eqref{eq:i4}, to see what the pigeonhole adds to an
+        encoding that already bounds the demand.
+    \item \eqref{eq:i3}, \eqref{eq:i4} and \eqref{eq:i5}, to see whether the
+        implicit pigeonhole still helps when the explicit one is present.
 \end{itemize}
-We run each group with the five policies for the learned constraints: default,
-inherit, and lift with $\lambda \in \{0.2, 0.5, 0.8\}$.
-Table~\ref{tab:configs} lists the resulting 25 configurations.
 
-
-\begin{table}[t]
-\centering
-\small
-\begin{tabular}{@{}lcc@{}}
-\toprule
-Constraints & $\mathcal{P}$-first & $\mathcal{P}$-last \\
-\midrule
-Studied group ($\mathcal{P}$) & high & low \\
-Rest of the input ($\overline{\mathcal{P}}$) & low & high \\
-For optimization, cores & low & high \\
-Learned, \emph{default} policy & low & high \\
-Learned, \emph{lift} $\lambda$ & \multicolumn{2}{c}{high iff $\geq \lambda$ of the analysis is high} \\
-Learned, \emph{inherit} & \multicolumn{2}{c}{that of the conflicting constraint} \\
-\bottomrule
-\end{tabular}
-\caption{Priorities in the two settings. Every constraint that is not studied
-and whose priority no policy decides has the priority of $\overline{\mathcal{P}}$.}
-\label{tab:complement}
-\end{table}
-
-
-\begin{table}[t]
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lllcc@{}}
-\toprule
-Implied & $\mathcal{P}$ & Pigeon \\
-\midrule
-$\mathcal{I}$4  & \eqref{eq:excl}, \eqref{eq:i4} & explicit \\
-$\mathcal{I}$3 & \eqref{eq:i3} & none \\
-$\mathcal{I}$5  & \eqref{eq:art}, \eqref{eq:excl}, \eqref{eq:i5} & implicit \\
-$\mathcal{I}$3, $\mathcal{I}$4, $\mathcal{I}$5 & \eqref{eq:excl}, \eqref{eq:i4} & explicit / implicit \\
-\bottomrule
-\end{tabular}
-\caption{Configurations to study the effect of priorities in RoundingSat: \emph{Implied} states the implied constraints introduced to the formula. $\mathcal{P}$ is the group of constraints under study. \emph{Pigeon} indicates the kind of pigeonhole formula introduced.}
-\label{tab:configs}
-\end{table}
-
-\pending{I si que pasa que 13,12,I5. Acabar per explotar el pigeonhole}
-
-\pending{I3,I4,I5}
-
-\pending{I3,I4,I5,priotize pigeon}
-
-\paragraph{Priority settings.}
-We split the constraints of the input into the studied group $\mathcal{P}$ and
-the rest of the encoding $\overline{\mathcal{P}}$, and run two settings. In
-the \emph{pigeonhole-first} setting, $\mathcal{P}$ has high priority and
-$\overline{\mathcal{P}}$ low priority. In the \emph{pigeonhole-last} setting,
-$\mathcal{P}$ has low priority and $\overline{\mathcal{P}}$ high priority. The
-baseline of both is the stock RoundingSat, which has no priorities.
-
-With \eqref{eq:i4}, $\mathcal{P}$ is the pigeonhole: \eqref{eq:excl} and
-\eqref{eq:i4}. With \eqref{eq:i5}, $\mathcal{P}$ is \eqref{eq:i5} and
-\eqref{eq:art}, the constraints that derive \eqref{eq:i4}
-(Section~\ref{sec:mspsp}), to see whether priorities make the solver take that
-step. Since \eqref{eq:art} has one reification per activity, resource and
-instant, this $\mathcal{P}$ is most of the formula. With \eqref{eq:i3}, which
-states no pigeonhole, $\mathcal{P}$ is \eqref{eq:i3} alone. It is the contrast
-to the pigeonhole. We run
-the pigeonhole-last setting and the lift policy only on \eqref{eq:i4}, the main
-case. For \eqref{eq:i5} and \eqref{eq:i3} we compare $\mathcal{P}$ first, with
-the default and inherit policies, against the baseline.
-
-\paragraph{The default priority.}
-
-Only the constraints of the input belong to $\mathcal{P}$ or
-$\overline{\mathcal{P}}$. The constraints that the solver creates
-(Section~\ref{sec:prio-learned}) are not studied, so the default priority is
-the priority of $\overline{\mathcal{P}}$: low in the $\mathcal{P}$-first setting
-and high in the $\mathcal{P}$-last one. A single option of the solver sets it, and
-our experiment scripts derive it from the same choice that marks the input, so
-it always matches the priority of $\overline{\mathcal{P}}$. A fixed low
-priority would instead put the bounds on the objective, the cores and the other
-constraints for optimization next to $\mathcal{P}$ whenever $\mathcal{P}$ has
-low priority, and mix their effect with the one we measure. The constraints
-that fix the dummy activities and the bound on the makespan are propagated
-before the first decision whatever their priority, so they keep low priority in
-both settings.
-
-\paragraph{Learned constraints.}
-The three policies of Section~\ref{sec:prio-learned} keep their definitions in
-both settings. In the $\mathcal{P}$-first setting, a learned constraint joins $\mathcal{P}$
-only if the lift or inherit policy gives it high priority. In the
-$\mathcal{P}$-last setting, the high-priority constraints are those of
-$\overline{\mathcal{P}}$, the constraints for optimization and the learned constraints
-lifted before, so lift keeps a learned constraint with the rest of the encoding
-when it is derived mostly from it, and lets it join $\mathcal{P}$ otherwise.
-The default policy gives a learned constraint low priority in the
-$\mathcal{P}$-first setting and high priority in the $\mathcal{P}$-last one, so that
-it goes with the constraints that are not studied rather than with
-$\mathcal{P}$. Table~\ref{tab:complement} summarises both settings.
-
-\subsection{Results}\label{sec:exp-results}
+\paragraph{Results.}
 
 % Fill in from the runs on the lai nodes only. Ratios: geometric mean over the instances
 % that both configurations solve.
-Table~\ref{tab:res-proof} compares the proof systems, and
-Table~\ref{tab:res-prio} the priorities. \pending{Discussion of the results.}
+Table~\ref{tab:res-proof} compares the proof systems.
+\pending{Discussion of the results.}
 
 \begin{table}[t]
 \centering
@@ -270,13 +122,89 @@ same solver without the last constraint of the row (geometric mean on the instan
 \label{tab:res-proof}
 \end{table}
 
+\subsection{Priorities}\label{sec:exp-priorities}
+
+Stating the pigeonhole does not ensure that the solver uses it, since conflict
+analysis combines only the conflicting constraint and the reasons it meets
+(Section~\ref{sec:priorities}). We study whether priorities can steer the solver
+towards it, with $N\!=\!2$ priorities, \emph{high} and \emph{low}.
+
+\paragraph{Priority settings.}
+
+We split the constraints of the input into two groups: $\mathcal{P}$, the
+constraints under study, and $\overline{\mathcal{P}}$, the rest. We run two
+settings. In \emph{$\mathcal{P}$-high}, $\mathcal{P}$ has high priority and
+$\overline{\mathcal{P}}$ low priority; in \emph{$\mathcal{P}$-low}, it is the
+opposite. Low-priority constraints are visited only when the high-priority ones
+have nothing left to propagate. The constraints that the solver adds for
+optimization have the priority of $\overline{\mathcal{P}}$, and the priority of a
+learned constraint depends on the policy (Table~\ref{tab:complement}).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Policy & $\mathcal{P}$-high & $\mathcal{P}$-low \\
+\midrule
+Default & low & high \\
+Inherit & \multicolumn{2}{c}{that of the conflicting constraint} \\
+Lift $\lambda$ & \multicolumn{2}{c}{high if $h \geq \lambda$, low otherwise} \\
+\bottomrule
+\end{tabular}
+\caption{Priority of a learned constraint with each policy, where $h$ is the
+fraction of high-priority constraints among those combined in its conflict
+analysis (the conflicting constraint and the reasons).}
+\label{tab:complement}
+\end{table}
+
+\paragraph{Groups under study.}
+
+We study four groups, and each one answers a different question:
+
+\begin{itemize}
+    \item \emph{Explicit pigeonhole.} With \eqref{eq:i4}, $\mathcal{P}$ is the
+        pigeonhole: \eqref{eq:excl} and \eqref{eq:i4}. Does it matter when the
+        solver propagates it? This is the main case, and the only one that we
+        run in both settings. $\mathcal{P}$-high tests whether propagating the
+        pigeonhole first steers the solver towards the short refutation, and
+        $\mathcal{P}$-low is the control: the formula is the same, and only the
+        role of the pigeonhole changes.
+    \item \emph{No pigeonhole.} With \eqref{eq:i3}, $\mathcal{P}$ is
+        \eqref{eq:i3} alone. Are priorities useful by themselves? We expect them
+        to help only when the constraints that they put first have a short
+        refutation in the proof system of the solver, as the pigeonhole has in
+        cutting planes. Since \eqref{eq:i3} prunes the search but states no
+        pigeonhole, we expect little or no gain.
+    \item \emph{Implicit pigeonhole.} With \eqref{eq:i5}, $\mathcal{P}$ is
+        \eqref{eq:art}, \eqref{eq:excl} and \eqref{eq:i5}. Can priorities make
+        the pigeonhole appear? The solver can derive \eqref{eq:i4} from
+        \eqref{eq:art} and \eqref{eq:i5} (Section~\ref{sec:pigeons}), and
+        \eqref{eq:excl} completes the pigeonhole. Since \eqref{eq:art} has one
+        reification per activity, resource and instant, this $\mathcal{P}$ is
+        most of the formula.
+    \item \emph{All the implied constraints.} With \eqref{eq:i3}, \eqref{eq:i4}
+        and \eqref{eq:i5}, $\mathcal{P}$ is again \eqref{eq:excl} and
+        \eqref{eq:i4}. Do priorities still help when \eqref{eq:i3} already
+        prunes the search?
+\end{itemize}
+We run each group with the five policies for the learned constraints: default,
+inherit, and lift with $\lambda \in \{0.2, 0.5, 0.8\}$.
+With $\mathcal{P}$-low only for \eqref{eq:i4}, this gives 25 configurations.
+
+\paragraph{Results.}
+
+Table~\ref{tab:res-prio} compares the priorities with the stock RoundingSat.
+\pending{Discussion of the results.}
+
 \begin{table}[t]
 \centering
 \small
 \setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
-& & \multicolumn{3}{c}{$\mathcal{P}$-first} & \multicolumn{3}{c}{$\mathcal{P}$-last} \\
+& & \multicolumn{3}{c}{$\mathcal{P}$-high} & \multicolumn{3}{c}{$\mathcal{P}$-low} \\
 \cmidrule(lr){3-5}\cmidrule(l){6-8}
 Implied, $\mathcal{P}$ & Policy & Solved & Time & Confl. & Solved & Time & Confl. \\
 \midrule
