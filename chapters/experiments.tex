@@ -105,7 +105,7 @@ Table~\ref{tab:res-proof} compares the proof systems.
 \toprule
 & \multicolumn{3}{c}{EvalMaxSAT} & \multicolumn{3}{c}{RoundingSat} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
-Implied & Solved & Time & Confl & Solved & Time & Confl \\
+Implied & t.o. & Time & Confl & t.o. & Time & Confl \\
 \midrule
 none & \pending{--} & 1 & 1 & \pending{--} & 1 & 1 \\
 $\mathcal{I}$3 & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
@@ -115,10 +115,7 @@ $\mathcal{I}$3, $\mathcal{I}$4 & \pending{--} & \pending{--} & \pending{--} & \p
 $\mathcal{I}$3, $\mathcal{I}$4, $\mathcal{I}$5 & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
 \bottomrule
 \end{tabular}
-\caption{Effect of the implied constraints. \emph{Solved} is out of 1142
-instances. \emph{Time} and \emph{Confl.} are ratios to the same solver without
-implied constraints, except in the last two rows, where they are ratios to the
-same solver without the last constraint of the row (geometric mean on the instances that both solve; below 1 is better).}
+\caption{Effect of the implied constraints. \emph{t.o.} is the number of instances that timeod out. \emph{Time} and \emph{Confl.} is the geometric mean ratio of optimal found instance to the same solver without implied constraints.}
 \label{tab:res-proof}
 \end{table}
 
@@ -206,7 +203,7 @@ Table~\ref{tab:res-prio} compares the priorities with the stock RoundingSat.
 \toprule
 & & \multicolumn{3}{c}{$\mathcal{P}$-high} & \multicolumn{3}{c}{$\mathcal{P}$-low} \\
 \cmidrule(lr){3-5}\cmidrule(l){6-8}
-Implied, $\mathcal{P}$ & Policy & Solved & Time & Confl. & Solved & Time & Confl. \\
+Implied, $\mathcal{P}$ & Policy & t.o. & Time & Confl. & t.o. & Time & Confl. \\
 \midrule
 $\mathcal{I}$4 & default & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
 \eqref{eq:excl}, \eqref{eq:i4} & inherit & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} \\
