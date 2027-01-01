@@ -57,23 +57,16 @@ solutions found.
 
 \paragraph{Measures.}
 For each configuration we report the number of instances solved to optimality,
-the PAR2 score, the solving time and the number of conflicts. Due to the fact that, propagation and
+the PAR2, the solving time and conflict factors that uses the geometric mean.
+
+The number of optimal instances and the PAR2, serve as metrics for a direct raw comparative of the performance of the solver on the MSPSP on the different configuration of implied constraints. 
+
+Due to the fact that, propagation and
 conflict analysis do not cost the same in EvalMaxSAT and RoundingSat, and the
-solver's refutations are different, we do not compare the times and the
-conflicts of them directly, but how they change in each solver when an implied
-constraint is added. When studying the effect of the priorities for PB, the
-comparation is to the stock RoundingSat with the same implied constraints.
-
-The PAR2 score is the mean solving time over all the instances, where a run that
-times out counts as 1200 seconds, twice the limit. Together with the number of
-solved instances, it measures the overall performance, and these are the only
-two values that we compare directly between the solvers.
-
-For the time and the conflicts, we divide the value of the reference by that of
+proof system are different, we use the solving time and the conflict factors to zoom out on the effect of implied constraints on each solver. When studying the effect of the priorities for PB, the
+comparation is to the stock RoundingSat with the same implied constraints. For both factors, we divide the value of the reference by that of
 the configuration in each instance, so above 1 the configuration is faster, or
-has fewer conflicts. We report the geometric mean of these factors: being twice
-as fast on one instance and twice as slow on another cancel out, and a few hard
-instances do not dominate the result. Both means are over the same instances,
+has fewer conflicts. Both means are over the same instances,
 those that the reference solves. If the configuration times out on one of them,
 we count 600 seconds and the conflicts until then. We do not extend these means
 to all the instances because of the conflicts. When a run times out, its
