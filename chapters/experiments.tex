@@ -100,9 +100,7 @@ the model of Section~\ref{sec:mspsp} with six choices of implied constraints:
 \end{itemize}
 
 \paragraph{Results.}
-
-% Runs on the lai nodes. Time: column "all" of the speed-up table of the analysis notebooks.
-Table~\ref{tab:res-proof} compares the proof systems.
+In Table~\ref{tab:res-proof} we report the result of the effect of the implied constraints on each solver.
 Without implied constraints, EvalMaxSAT solves 90 instances more than
 RoundingSat (531 against 441). The explicit pigeonhole reverses this gap: with
 \eqref{eq:i4} alone, RoundingSat solves 51 instances more than EvalMaxSAT (593
@@ -112,6 +110,9 @@ the gap drops from 90 to 58 instances (549 against 491). In contrast,
 drop (98 instances, 724 against 626). When we add \eqref{eq:i4} to it, the gap
 drops from 98 to 30 instances (726 against 696). It is also 30 with all the
 implied constraints, the best configuration of both solvers (727 against 697).
+
+Summing up, the raw power of MaxSAT still dominating PB, but not in all cases, when the pigeonhole alone is stated, RoundingSat outperforma EvalMaxSAT. When the difference of number of reduced conflicts compare to its contrapart is significant, is where we PB can close the gap and "girarlo" complemente. Notice for example I3, it is the only case where geometric mean compare to the alternative is not that big and it is the only case where the gap increases, where are the others, such is different is huge and the gap closes. This is somehow what justifies the next steps of having shorter refutations...
+
 \pending{Discussion of the results.}
 
 \begin{table}[t]
@@ -135,8 +136,7 @@ $\mathcal{I}$3, $\mathcal{I}$4, $\mathcal{I}$5 & \textbf{727} & 2.63 & 8.28 & 69
 \caption{Effect of the implied constraints. $n$ is the number of instances, out
 of 1142, solved to optimality. \emph{Time} and \emph{Confl} are how many
 times faster, and with how many fewer conflicts, the solver is than
-without implied constraints (geometric means). Higher is better in all the
-columns.}
+without implied constraints using the geometric mean.}
 \label{tab:res-proof}
 \end{table}
 
