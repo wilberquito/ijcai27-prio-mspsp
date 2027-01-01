@@ -1,23 +1,21 @@
-\wilber{
-The MSPSP is NP-hard, since it generalizes the RCPSP, which is already
-NP-hard~\cite{BlazewiczLK83}. In the MSPSP, a schedule for a project,
+\mateur{The MSPSP is NP-hard, since it generalizes the RCPSP, which is already
+NP-hard~\cite{BlazewiczLK83}.}{} In the MSPSP, a schedule \mateur{for a project,}{}
 consist on deciding when each activity runs, and the assignment of the resources
-that serve each activity plus the correponding skill used by the resource in the activity. In the MSPSP, resources are typically
+that serve each activity plus the correponding skill used by the resource in the activity. \mateu{A schedule needs to respect existing precedence constraints between activities, and also their skill demands, taking into account resource masteries and the fact that a resource cannot be assigned to two activities or two skills at the same time. } In the MSPSP, resources are typically
 people, each of whom masters some skills, and an activity asks for a number of people with each skill, also, activities have some time duration, that can be minuts, hours days, etc. The kind of skills, activities and the duration of these activities is contextual to the project we deal with. The most interesting schedule for MSPSP is frequently the optimal one, such plan minimizes the makespan of the project so no other plan has a smaller makespan. In general, such optimal plan requires that a group of activities overlap in time, parellizing some activities. Of course, parellizing a group of activities can only be done if there is enough distinc people to cover all their demmand. It is interesting to say that the optimal plan does not need to be unique.
-}
 
 
 \paragraph{Formal description.}
 
 For brevity, we write $i, j$ for activities, $r$ for resources,
 $s$ for skills and $t$ for instants, without restating their domains.
-An MSPSP instance has a set $A\!=\!\{1, \dots, n\}$ of activities, with durations $p_i\!>\!0$ 
+An MSPSP instance has a set $A\!=\!\{1, \dots, n\}$ of \mateu{non-preemptive} activities, with durations $p_i\!>\!0$ 
 and precedences $E$, where $(i, j)\!\in\!E$ means that $j$ starts after $i$ ends;
 for convenience, we use the dummy activities $A_0$ and $A_{n+1}$ with duration and skill demand of $0$; the activity $A_0$ precede and the activity  $A_{n+1}$ follow all 
 others and mark the start and end of the project correspondently. We denote the set $A^{+}\!=\!A \cup \{A_0,
 A_{n+1}\}$ as the set of activities that incorporate the dummy ones. An MSPSP instance, also has a set $R$ of
 resources and a set $S$ of skills. Resource $r$
-masters the skills $S(r)\!\subseteq\!S$; we write
+masters the skills \mateu{i pq no $M(r)$ de mastering?} $S(r)\!\subseteq\!S$; we write
 $R(s)$ for the resources that master $s$, and $R(S')\!=\!\bigcup_{s \in S'}\!R(s)$.
 Activity $i$ needs $b_{i,s}$ resources with skill $s$, and a total demand of
 $D_i\!=\!\sum_{s \in S} b_{i,s}$; $S(i)$ is the set of skills with
@@ -27,7 +25,7 @@ one activity at a time. The goal is to minimise the makespan by forcing $A_{n+1}
 
 \paragraph{The time-indexed model.}
 
-We use the time-indexed model of \citeauthor{BermeoCV26}~\shortcite{BermeoCV26}.
+We use the time-indexed model of \citeauthor{BermeoCV26}~\shortcite{BermeoCV26}. \mateu{En algun lloc estaria be dir que les time-indexed van molt bé \cite{ARTIGUES2017154}, potser tb un a nostra.}
 Let $\mathit{UB}$ be an upper bound on the makespan and $H\!=\!\{0,\!\dots\!,\!\mathit{UB}\}$ the set of
 instants. From the precedences and $\mathit{UB}$, each activity $i$ gets a window
 $STW(i)\!\subseteq\!H$ of instants at which it can start and a window $RTW(i)\!

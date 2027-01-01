@@ -1,11 +1,11 @@
 % Sec. 3 body, \input from main.tex. How priorities work in RoundingSat (rs-prio-dl).
 % No measured results here: those go to Sec. 5.
 
-As seen in Section~\ref{sec:prelim}, the order in which propagation visits the
-constraints decides which ones conflict analysis combines. In order to take advantage of the proof system of PB solvers, we introduce priority propagation for PB solvers. Priority propagation allows the modeller to
+The order in which propagation visits the
+constraints decides which ones conflict analysis combines (Section~\ref{sec:prelim}). In order to take advantage of the proof system of PB solvers, we introduce priority propagation for PB solvers. Priority propagation allows the modeller to
 control which constraints propagate and are detected as conflictive first: when the modeller knows that a set of constraints forms a
 pigeonhole-like structure, giving them high priority makes them the first to
-propagate and conflict, so that conflict analysis combines them, as it happen to be the reasons of propagated literal and the conflict. Forcing to propagated and detect conflict first on constraints of pigeonhole like structure helps the solver towards the short refutation that the default propagation order may miss.
+propagate and conflict, so that conflict analysis combines them, as it happen to be the reasons of propagated literal and the conflict. Forcing to propagated and detect conflict first on constraints of pigeonhole-like stears the solver towards the short refutation that the default propagation order may miss.
 
 \subsection{Priority Propagation}\label{sec:prio-prop}
 
@@ -14,13 +14,13 @@ literal solved fewer instances than priority by decision level, and no more than
 lists of its own priority, and the propagation head $q$ is replaced by one head
 $q_p$ per priority $p$.
 
-\paragraph{Priority by decision level}
+\paragraph{Priority by decision level.}
 At the last decision level, the pending heads of higher priorities are advanced first, and hence the constraints of priority $p$ are visited only
-when those of every higher priority are at a fixpoint (Algorithm~\ref{alg:prio}). As soon as a literal is propagated, the solver returns to the highest priority $p$ that satisfies $q_p\!<\!|\rho|$. It is not difficult to see that, this variant allows us to propagate and conflict over the constraints that form the pigeonhole structure (Section~\ref{sec:pigeons}) first, in order to stear the solver to generate the shorter refutations that its proof system allows.
+when those of every higher priority has traversed each corresponding watch list (Algorithm~\ref{alg:prio}). As soon as a literal is propagated, the solver returns to the highest priority $p$ that satisfies $q_p\!<\!|\rho|$. Notice that, this propagation variant allows us to propagate and conflict first on groups of constraints that are of studying interest, for example; on the constraints that form a pigeonhole-like structure.
 
 
 \begin{algorithm}[t]
-\caption{Priority by decision level}
+\caption{Priority by decision level.}
 \label{alg:prio}
 \begin{algorithmic}[1]
 \REQUIRE trail $\rho$, heads $q_1 = \dots = q_N$
@@ -33,50 +33,32 @@ when those of every higher priority are at a fixpoint (Algorithm~\ref{alg:prio})
 \end{algorithmic}
 \end{algorithm}
 
-\paragraph{Priority by literal}
+\paragraph{Priority by literal.}
 Per each literal in the last decision level,
 we visit its watch lists from the highest priority to the lowest. 
 Notice that, a high-priority constraint that becomes unit or falsified through a later propagated literal in the trail, waits
-behind the low-priority watches of every literal before it. That is probably the reason why this variant did not fit with our goal to generate shorter refutations of the pigeonhole.
+behind the low-priority watches of every literal before it, and we are conjencture that it is the reason why this propagation variant did not fit with our goal to stear the solver to shorter refutations of the pigeonhole.
 
 \subsection{Recovering the Slack}\label{sec:slack}
 
-Only the constraints that use counting or watched propagation
-(Section~\ref{sec:prelim}) keep a slack. The solver updates it when it visits
-their watches, so the slack depends on the propagation head. With a single head $q$,
-the coefficient of a watched literal has been subtracted from the slack if and
-only if the literal was falsified at a position of the trail below $q$. With
-priorities, this invariant holds for each constraint with the head $q_p$ of its
-own priority. Since the heads of higher priorities run ahead, a literal between
-two heads has been subtracted from the slacks of the higher priority, but not yet
-from those of the lower one. The slack must therefore be restored separately for
-each priority, at two points:
+For PB constraints, PB solvers may use counting or watched propagation
+(Section~\ref{sec:prelim}), and for that, keeping track of the constraint's slack
+is necessary. When a watch is visited, the coefficient of the watched literal is
+subtracted from the slack of the constraint where the watch occurs, and it is
+added back after a conflict and during backjumping. With a single head $q$, the
+coefficient of a watched literal has been subtracted from the slack if and only
+if the literal was falsified at a position of the trail below $q$. With
+priorities, this invariant holds for each constraint with respect to the head
+$q_p$ of its own priority.
 
-\begin{itemize}
-
-    \item \emph{Conflict.} Propagation stops in the middle of the watch list of
-        a literal $\ell$ for some priority $p$. Only the watches of that list already
-        visited are restored, and only $q_p$ steps back before $\ell$.
-
-    \item \emph{Backjumping.} When a literal is removed from the trail, its
-        watches of priority $p$ are restored, and $q_p$ steps back, only if $q_p$
-        has passed the literal.
-
-\end{itemize}
-
-For instance, let $\ell_1, \dots, \ell_5$ be the literals of the last decision
-level, all of them passed by the high-priority head, and suppose that a
-low-priority constraint conflicts while the watches of $\ell_3$ are visited. The
-conflict restores the visited low-priority watches of $\ell_3$. Backjumping then
-restores only the high-priority watches of $\ell_5$, $\ell_4$ and $\ell_3$, and
-the watches of both priorities of $\ell_2$ and $\ell_1$.
-
-In the priority propagation by decision level, the heads of the different
-priorities may differ only within the last decision level, and conflict
-analysis backjumps below it, so all heads are equal again when the next
-propagation phase starts. Notice that, without a correct recovery of the
-slacks, the solver could propagate literals, report false conflicts or miss
-real ones with respect to the search path dictated by the trail.
+Suppose there are only two priority levels, and let $\ell_1, \dots, \ell_5$ be
+the literals of the last decision level, all of them passed by the high-priority
+head. Suppose also that a low-priority constraint conflicts while the watches of
+$\ell_3$ are being visited. Upon conflict, the slack of the constraints watched
+in the low-priority list of $\ell_3$ must be restored. Backjumping then restores
+the slack of the constraints watched in the high-priority lists of $\ell_5$,
+$\ell_4$ and $\ell_3$. Finally, for $\ell_2$ and $\ell_1$, the slack of the
+constraints watched in both the high- and low-priority lists must be restored.
 
 \subsection{Priority of the Constraints}\label{sec:prio-learned}
 
@@ -86,7 +68,7 @@ three policies. With \emph{inherit}, it takes the priority of the conflicting
 constraint. With \emph{lift}, it gets the highest priority if at least a
 fraction $\lambda$, of the constraints combined (conflictive constraint and reasons) in its conflict
 analysis have it, and the lowest one otherwise. With \emph{default}, the derived constraint from conflict analysis, takes the
-\emph{default priority}, which is parameter of the solver that we set. The latest policy is usuful not only to force the priority of the learned constraint but also to force the priority of generated constraints not derived by conflict analysis. For example, when optimizing, the solver derives constraints that bounds on the objective, the unit
+\emph{default priority}, which is a parameter of the solver that we can set. The latest policy is usuful not only to force the priority of the learned constraint but also to force the priority of generated constraints not derived by conflict analysis. For example, when optimizing, the solver derives constraints that bounds on the objective, the unit
 constraints that harden its literals and, in core-guided search, the cores and
 the constraints that reformulate the objective. 
 \wilber{Parlar aqui sobre els constraints que es poden derivar per LP}

@@ -32,7 +32,7 @@ cancels every $art_{i,r}^{T}$:
   \sum_{i \in A'} D_i\, x_{i}^{T} & \le |R(A')|
 \end{array}
 \]
-\pending{Normalize the previous constraints} That is, the total demand of the running activities cannot exceed the number
+That is, the total demand of the running activities cannot exceed the number
 of resources that they can use. Notice that When $A'$ needs every resource in $R$, the implied constraint $\mathcal{I}$2 is derived, since $|R(A')| \le |R|$. \wilber{I believe that if I4 would reason of subset needed by activity i this would lead to i3...}
 
 
@@ -59,6 +59,6 @@ no variables, but it has the potential to introduce one through
 \]
 and saturation gives \eqref{eq:i4}, which forms the local pigeonhole together
 with \eqref{eq:excl}. In the cutting-planes proof system, \eqref{eq:i5} is
-therefore enough to recover these pigeonholes by
-additions and one saturation for each activity and instant. However, a PB
+therefore enough to recover the local pigeonholes by applying
+additions and one saturation for each activity. However, a PB
 solver does not choose freely which constraints to combine, so it may never derive \eqref{eq:i4}.

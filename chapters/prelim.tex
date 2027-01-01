@@ -62,7 +62,7 @@ decisions and propagation, and keeps the assignment $\rho$ as a trail of
 literals grouped in decision levels. Each propagated literal has a
 \emph{reason}, the constraint that propagated it. When propagation finds a
 conflicting constraint, \emph{conflict analysis} starts from it and visits the
-trail backwards. For each literal $\ell$ whose negation occurs in the current
+trail backwards. For each literal $\ell$ whose negation occurs in the current \mateu{current de que? hem d'indicar que farem servir uns constraint a partir de "modificacions" del conflictiu fins a arribar a un up, o donar sentit al current dalguna manera}
 constraint, it combines this constraint with the reason of $\ell$ in two steps.
 First, let $c$ be the coefficient of $\ell$ in the reason. The solver weakens
 every non-falsified literal of the reason whose coefficient is not a multiple
@@ -90,7 +90,7 @@ $\overline{\ell}$, which is now falsified. A clause watches two literals, and a
 cardinality constraint of degree $d$ watches $d\!+\!1$ literals~\cite{ChaiK05}.
 For any other PB constraint, RoundingSat keeps its slack updated, either over
 all its literals (\emph{counting propagation}) or only over the watched ones
-(\emph{watched propagation})~\cite{Devriendt20}.
+(\emph{watched propagation})~\cite{Devriendt20}.\mateu{dius dues maneres però quina fa el roundignsat que fem servir?}
 
 The order of these visits matters. When several constraints can propagate the
 same literal, the first one visited becomes its reason. When several
